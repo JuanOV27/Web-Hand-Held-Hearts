@@ -1,0 +1,706 @@
+/* 
+ * Estilos para la vista pública del drop
+ * Ubicación: public/css/style-drop-public.css
+ */
+
+.drop-public-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Hero Section del Drop */
+.drop-hero {
+    position: relative;
+    height: 60vh;
+    min-height: 400px;
+    overflow: hidden;
+    border-radius: 0 0 30px 30px;
+    margin-bottom: 30px;
+}
+
+.drop-hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.hero-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, 
+        rgba(155, 77, 202, 0.8) 0%, 
+        rgba(125, 46, 174, 0.9) 100%);
+}
+
+.drop-hero-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    padding: 40px 20px;
+}
+
+.drop-meta {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.drop-code {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.category-badge {
+    background: rgba(255, 152, 0, 0.9);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.drop-title {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    line-height: 1.2;
+}
+
+.drop-description {
+    font-size: 1.2rem;
+    margin-bottom: 25px;
+    max-width: 600px;
+    line-height: 1.5;
+    opacity: 0.95;
+}
+
+.drop-stats {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 10px 16px;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-item img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+.stat-item span {
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.drop-offer-banner {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    padding: 15px 25px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    animation: pulse-offer 2s infinite;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@keyframes pulse-offer {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+.drop-offer-banner img {
+    width: 24px;
+    height: 24px;
+}
+
+.offer-countdown {
+    font-weight: bold;
+    color: #ffeb3b;
+    margin-left: 10px;
+}
+
+/* Navegación del Drop */
+.drop-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 20px;
+    margin: 0 20px 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.nav-btn.active,
+.nav-btn:hover {
+    background: var(--primary-purple, #9b4dca);
+    color: white;
+    border-color: var(--primary-purple, #9b4dca);
+    transform: translateY(-2px);
+}
+
+.nav-btn img {
+    width: 18px;
+    height: 18px;
+    filter: brightness(0) saturate(100%) invert(44%) sepia(12%) saturate(218%) hue-rotate(174deg) brightness(94%) contrast(86%);
+}
+
+.nav-btn.active img,
+.nav-btn:hover img {
+    filter: brightness(0) invert(1);
+}
+
+.drop-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn-back,
+.btn-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    font-size: 0.9rem;
+}
+
+.btn-back {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-share {
+    background: var(--yellow-accent, #f8d52a);
+    color: #333;
+}
+
+.btn-back:hover,
+.btn-share:hover {
+    transform: translateY(-2px);
+    color: white;
+}
+
+.btn-back:hover {
+    background: #5a6268;
+    color: white;
+}
+
+.btn-share:hover {
+    background: #e9c922;
+}
+
+.btn-back img,
+.btn-share img {
+    width: 16px;
+    height: 16px;
+}
+
+/* Contenido del Drop */
+.drop-content {
+    padding: 0 20px;
+}
+
+.products-section {
+    margin-bottom: 40px;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.drop-product {
+    background: var(--primary-purple, #9b4dca);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(155, 77, 202, 0.2);
+    color: white;
+}
+
+.drop-product:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 25px rgba(155, 77, 202, 0.3);
+}
+
+.drop-product .product-image {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+}
+
+.drop-product .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.drop-product:hover .product-image img {
+    transform: scale(1.05);
+}
+
+.custom-badge,
+.featured-badge.large {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.custom-badge img,
+.featured-badge.large img {
+    width: 12px;
+    height: 12px;
+}
+
+.featured-badge.large {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+}
+
+.custom-badge {
+    background: linear-gradient(135deg, #4caf50, #388e3c);
+}
+
+.drop-product .product-info {
+    padding: 20px;
+}
+
+.drop-product .product-info h3 {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+    line-height: 1.3;
+}
+
+.delivery-info,
+.custom-delivery {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.delivery-info img,
+.custom-delivery img {
+    width: 14px;
+    height: 14px;
+    filter: brightness(0) invert(1);
+}
+
+.drop-product .product-price small {
+    display: block;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+.btn-customize {
+    background: linear-gradient(135deg, #4caf50, #388e3c);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+}
+
+.btn-customize:hover {
+    background: linear-gradient(135deg, #388e3c, #2e7d32);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Secciones especiales */
+.featured-product {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+}
+
+.custom-product {
+    background: linear-gradient(135deg, #4caf50, #388e3c);
+}
+
+.custom-info-banner {
+    background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #a5d6a7;
+}
+
+.custom-info-banner img {
+    width: 32px;
+    height: 32px;
+    filter: hue-rotate(120deg);
+}
+
+.custom-info-banner h3 {
+    color: #2e7d32;
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+}
+
+.custom-info-banner p {
+    color: #388e3c;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Estado vacío */
+.empty-products {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.empty-products img {
+    width: 80px;
+    height: 80px;
+    opacity: 0.3;
+    margin-bottom: 20px;
+}
+
+.empty-products h3 {
+    color: #495057;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.empty-products p {
+    font-size: 1.1rem;
+}
+
+/* Drops relacionados */
+.related-drops {
+    margin-top: 60px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 20px;
+}
+
+.related-drops h2 {
+    text-align: center;
+    color: var(--primary-purple, #9b4dca);
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.related-drops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.related-drop-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.related-drop-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.related-drop-image {
+    height: 150px;
+    overflow: hidden;
+}
+
+.related-drop-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.drop-placeholder.small {
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary-purple, #9b4dca), var(--dark-purple, #7d2eae));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.related-drop-info {
+    padding: 15px;
+    text-align: center;
+}
+
+.related-drop-info h4 {
+    color: #495057;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.related-drop-info p {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.btn-view-related {
+    background: var(--primary-purple, #9b4dca);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-view-related:hover {
+    background: var(--dark-purple, #7d2eae);
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .drop-hero {
+        height: 50vh;
+        min-height: 350px;
+    }
+    
+    .drop-title {
+        font-size: 2rem;
+    }
+    
+    .drop-stats {
+        gap: 15px;
+    }
+    
+    .stat-item {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+    
+    .drop-offer-banner {
+        padding: 12px 18px;
+        font-size: 0.9rem;
+    }
+    
+    .drop-navigation {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 0 10px 20px;
+        padding: 15px;
+    }
+    
+    .nav-buttons {
+        justify-content: center;
+    }
+    
+    .nav-btn {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+    
+    .drop-actions {
+        justify-content: center;
+    }
+    
+    .drop-content {
+        padding: 0 10px;
+    }
+    
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .custom-info-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .related-drops {
+        padding: 30px 15px;
+    }
+    
+    .related-drops-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .drop-hero-content {
+        padding: 20px 15px;
+    }
+    
+    .drop-title {
+        font-size: 1.5rem;
+    }
+    
+    .drop-description {
+        font-size: 1rem;
+    }
+    
+    .drop-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .drop-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .nav-buttons {
+        flex-direction: column;
+    }
+    
+    .nav-btn {
+        justify-content: center;
+    }
+    
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .related-drops-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Modo oscuro */
+body.dark-theme .drop-navigation,
+body.dark-theme .related-drop-card,
+body.dark-theme .custom-info-banner {
+    background: #2d2d2d;
+    color: #e0e0e0;
+}
+
+body.dark-theme .nav-btn {
+    background: #404040;
+    color: #e0e0e0;
+    border-color: #555;
+}
+
+body.dark-theme .custom-info-banner {
+    background: linear-gradient(135deg, #2d4a2d, #3d5a3d);
+    border-color: #4a6a4a;
+}
+
+body.dark-theme .custom-info-banner h3 {
+    color: #81c784;
+}
+
+body.dark-theme .custom-info-banner p {
+    color: #a5d6a7;
+}
+
+body.dark-theme .related-drops {
+    background: linear-gradient(135deg, #2d2d2d, #404040);
+}
+
+body.dark-theme .related-drops h2 {
+    color: var(--light-purple, #b668d9);
+}
+
+body.dark-theme .related-drop-info h4 {
+    color: #e0e0e0;
+}
+
+body.dark-theme .related-drop-info p {
+    color: #bbb;
+}

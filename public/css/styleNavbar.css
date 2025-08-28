@@ -1,0 +1,481 @@
+/* styleNavbar.css - Estilos para la barra de navegación */
+
+/* Estilos generales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f9f9f9;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Barra superior */
+.header {
+    background-color: #9b4dca;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background-color 0.3s;
+    padding-left: 10%;
+    padding-right: 10%;
+}
+
+/* Logo */
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.logo img {
+    width: 140px;
+}
+
+.heart {
+    color: white;
+    margin-left: 5px;
+}
+
+/* Barra de búsqueda */
+.search-bar {
+    background-color: white;
+    border-radius: 20px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    width: 40%;
+    max-width: 500px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.search-bar form {
+    display: flex;
+    width: 100%;
+    align-items: center;
+}
+
+.search-bar input {
+    border: none;
+    outline: none;
+    width: 100%;
+    padding-left: 5px;
+    background-color: transparent;
+    color: black;
+}
+
+.search-icon img {
+    color: #666;
+    cursor: pointer;
+    width: 20px;
+}
+
+/* Controles de usuario */
+.user-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-controls a {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.user-icon, .cart-icon, .menu-icon {
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.welcome-text {
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+/* Navegación principal */
+.main-nav {
+    background-color: #9b4dca;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    transition: background-color 0.3s;
+    padding-left: 5%;
+    padding-right: 5%;
+}
+
+.nav-item {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 40px;
+    font-size: 14px;
+    transition: background-color 0.3s;
+    background-color: #7d2eae70;
+}
+
+.nav-item:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+.nav-icon {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+/* Modo oscuro */
+.dark-mode {
+    background-color: #222;
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-size: 2rem;
+}
+
+/* Mobile Menu */
+.mobile-toggler {
+    display: none;
+    font-size: 24px;
+    color: white;
+    cursor: pointer;
+}
+
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: 60px;
+    right: 0;
+    background-color: #9b4dca;
+    width: 80%;
+    max-width: 300px;
+    height: calc(100vh - 60px);
+    z-index: 1000;
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out, background-color 0.3s;
+}
+
+.mobile-menu.active {
+    transform: translateX(0);
+}
+
+.mobile-menu-item {
+    color: white;
+    text-decoration: none;
+    padding: 15px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+}
+
+.mobile-menu-item .nav-icon {
+    margin-right: 15px;
+    margin-bottom: 0;
+}
+
+.user-options-mobile, .main-nav-mobile {
+    width: 100%;
+}
+
+.user-options-mobile {
+    margin-bottom: 20px;
+}
+
+/* Modo oscuro en menú móvil */
+.dark-mode-mobile {
+    display: flex;
+    align-items: center;
+    padding: 15px 10px;
+    color: white;
+    cursor: pointer;
+}
+
+/* Tema Oscuro */
+body.dark-theme {
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+body.dark-theme .header,
+body.dark-theme .main-nav,
+body.dark-theme .mobile-menu {
+    background-color: #2d1b3d;
+}
+
+body.dark-theme .search-bar {
+    background-color: #333;
+    color: #e0e0e0;
+}
+
+body.dark-theme .search-bar input {
+    color: #e0e0e0;
+}
+
+body.dark-theme .search-icon img {
+    filter: invert(1);
+}
+
+body.dark-theme .dark-mode {
+    background-color: #ffcc00;
+    color: #333;
+}
+
+/* Contenedores de usuario e iconos */
+.user-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: relative;
+}
+
+.user-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.options-icon {
+    width: 20px;
+    height: 20px;
+    margin-left: 5px;
+    cursor: pointer;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    font-weight: 500;
+    padding-left: -20px;
+}
+
+/* Contenedores de opciones de menú */
+.opcions-container {
+    background-color: #9b4dca;
+    display: flex;
+    align-items: center;
+    padding-top: 5px;
+    gap: 0.5rem;
+    border: #8a5ba8fd solid transparent 5px;
+    border-radius: 50px;
+    box-shadow: 0px 0px 12px 0px rgba(0,0,0,0.5);
+    padding: 7px;
+}
+
+.option-icon {
+    width: 25px;
+    height: 25px;
+}
+
+.options-text {
+    font-size: 1rem;
+    font-weight: 535;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    padding-right: 2px;
+}
+
+/* Contador de carrito */
+.cart-count, .mobile-cart-count {
+    background-color: #ffeb3b;
+    color: #333;
+    font-size: 0.7rem;
+    font-weight: bold;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: -8px;
+    right: -8px;
+}
+
+.mobile-cart-count {
+    position: relative;
+    top: unset;
+    right: unset;
+    margin-left: 5px;
+}
+
+/* Mensajes flash */
+.flash-messages {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.message {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.message.success {
+    background-color: #4caf50;
+    color: white;
+}
+
+.message.error {
+    background-color: #f44336;
+    color: white;
+}
+
+.message.warning {
+    background-color: #ff9800;
+    color: white;
+}
+
+.message.info {
+    background-color: #2196f3;
+    color: white;
+}
+
+.close-message {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* Estilos personalizados para el dropdown de Bootstrap */
+.user-dropdown {
+    position: relative;
+}
+
+.user-dropdown-toggle {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    color: white !important;
+}
+
+.user-dropdown-toggle::after {
+    display: none !important; /* Ocultar el icono de flecha de Bootstrap */
+}
+
+.user-dropdown-menu {
+    background-color: #9b4dca !important;
+    border: none !important;
+    border-radius: 8px !important;
+    margin-top: 10px !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2) !important;
+    min-width: 200px !important;
+}
+
+.user-dropdown-menu .dropdown-item {
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 15px !important;
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+    background-color: rgba(255,255,255,0.1) !important;
+}
+
+.user-dropdown-menu .dropdown-divider {
+    border-top: 1px solid rgba(255,255,255,0.1) !important;
+    margin: 0 !important;
+}
+
+.menu-item-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Estilos para el tema oscuro del dropdown */
+body.dark-theme .user-dropdown-menu {
+    background-color: #2d1b3d !important;
+}
+
+body.dark-theme .user-dropdown-menu .dropdown-item {
+    color: #e0e0e0 !important;
+}
+
+/* Responsive para tablets */
+@media (max-width: 1000px) {
+    .header {
+        padding: 10px 5%;
+    }
+    .main-nav {
+        padding: 10px 5%;
+    }
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+    .logo img {
+        width: 100px;
+        margin-left: -2px;
+    }
+
+    .search-bar {
+        width: 40%;
+    }
+    
+    .welcome-text {
+        display: none;
+    }
+    
+    .user-controls > a, .menu-icon {
+        display: none;
+    }
+
+    .header {
+        padding: 10px 5%;
+    }
+    
+    .mobile-toggler {
+        display: block;
+    }
+    
+    .mobile-menu {
+        display: flex;
+    }
+    
+    .main-nav {
+        display: none;
+    }
+    
+    /* Ocultar el dropdown en versión móvil */
+    .user-dropdown {
+        display: none;
+    }
+}
+
+/* Responsive para móviles pequeños */
+@media (max-width: 576px) {
+    .search-bar {
+        width: 60%;
+    }
+}

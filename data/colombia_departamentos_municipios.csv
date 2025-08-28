@@ -1,0 +1,310 @@
+departamento,municipio
+Amazonas,Leticia
+Amazonas,Puerto Nariño
+Antioquia,Medellín
+Antioquia,Bello
+Antioquia,Itagüí
+Antioquia,Envigado
+Antioquia,Apartadó
+Antioquia,Turbo
+Antioquia,Rionegro
+Antioquia,Sabaneta
+Antioquia,La Estrella
+Antioquia,Copacabana
+Antioquia,Girardota
+Antioquia,Barbosa
+Antioquia,Caldas
+Antioquia,La Ceja
+Antioquia,El Retiro
+Antioquia,Guarne
+Antioquia,Marinilla
+Antioquia,El Santuario
+Arauca,Arauca
+Arauca,Arauquita
+Arauca,Cravo Norte
+Arauca,Fortul
+Arauca,Puerto Rondón
+Arauca,Saravena
+Arauca,Tame
+Atlántico,Barranquilla
+Atlántico,Soledad
+Atlántico,Malambo
+Atlántico,Puerto Colombia
+Atlántico,Galapa
+Atlántico,Sabanagrande
+Atlántico,Baranoa
+Atlántico,Sabanalarga
+Atlántico,Santo Tomás
+Atlántico,Palmar de Varela
+Bolívar,Cartagena
+Bolívar,Magangué
+Bolívar,Turbaco
+Bolívar,Arjona
+Bolívar,Carmen de Bolívar
+Bolívar,San Pablo
+Bolívar,Santa Rosa del Sur
+Bolívar,Simití
+Bolívar,Mompox
+Bolívar,San Jacinto
+Boyacá,Tunja
+Boyacá,Duitama
+Boyacá,Sogamoso
+Boyacá,Chiquinquirá
+Boyacá,Paipa
+Boyacá,Villa de Leyva
+Boyacá,Barbosa
+Boyacá,Monguí
+Boyacá,Nobsa
+Boyacá,Tibasosa
+Caldas,Manizales
+Caldas,Chinchiná
+Caldas,Villamaría
+Caldas,La Dorada
+Caldas,Riosucio
+Caldas,Anserma
+Caldas,Palestina
+Caldas,Neira
+Caldas,Aguadas
+Caldas,Pácora
+Caquetá,Florencia
+Caquetá,San Vicente del Caguán
+Caquetá,Puerto Rico
+Caquetá,La Montañita
+Caquetá,El Doncello
+Caquetá,Belén de los Andaquíes
+Caquetá,Albania
+Caquetá,Curillo
+Caquetá,El Paujil
+Caquetá,Morelia
+Casanare,Yopal
+Casanare,Aguazul
+Casanare,Villanueva
+Casanare,Tauramena
+Casanare,Monterrey
+Casanare,Sabanalarga
+Casanare,Trinidad
+Casanare,Hato Corozal
+Casanare,Paz de Ariporo
+Casanare,Pore
+Cauca,Popayán
+Cauca,Santander de Quilichao
+Cauca,Puerto Tejada
+Cauca,Patía
+Cauca,Corinto
+Cauca,Guachené
+Cauca,Villa Rica
+Cauca,Caldono
+Cauca,Piendamó
+Cauca,Silvia
+Cesar,Valledupar
+Cesar,Aguachica
+Cesar,Codazzi
+Cesar,Bosconia
+Cesar,Curumaní
+Cesar,Chiriguaná
+Cesar,La Jagua de Ibirico
+Cesar,San Diego
+Cesar,Astrea
+Cesar,Becerril
+Chocó,Quibdó
+Chocó,Istmina
+Chocó,Condoto
+Chocó,Río Sucio
+Chocó,Acandí
+Chocó,Unguía
+Chocó,Riosucio
+Chocó,Juradó
+Chocó,Bahía Solano
+Chocó,Nuquí
+Córdoba,Montería
+Córdoba,Cereté
+Córdoba,Sahagún
+Córdoba,Lorica
+Córdoba,Ciénaga de Oro
+Córdoba,Planeta Rica
+Córdoba,Ayapel
+Córdoba,Chinú
+Córdoba,Montelíbano
+Córdoba,Tierralta
+Cundinamarca,Bogotá
+Cundinamarca,Soacha
+Cundinamarca,Facatativá
+Cundinamarca,Chía
+Cundinamarca,Zipaquirá
+Cundinamarca,Mosquera
+Cundinamarca,Fusagasugá
+Cundinamarca,Madrid
+Cundinamarca,Funza
+Cundinamarca,Cajicá
+Cundinamarca,Sibaté
+Cundinamarca,Tocancipá
+Cundinamarca,La Calera
+Cundinamarca,Sopó
+Cundinamarca,Gachancipá
+Cundinamarca,Tabio
+Cundinamarca,Tenjo
+Cundinamarca,Cota
+Cundinamarca,Subachoque
+Cundinamarca,Girardot
+Guainía,Inírida
+Guaviare,San José del Guaviare
+Guaviare,Calamar
+Guaviare,El Retorno
+Guaviare,Miraflores
+Huila,Neiva
+Huila,Pitalito
+Huila,Garzón
+Huila,La Plata
+Huila,Campoalegre
+Huila,Rivera
+Huila,Aipe
+Huila,Palermo
+Huila,Tello
+Huila,Baraya
+La Guajira,Riohacha
+La Guajira,Maicao
+La Guajira,Uribia
+La Guajira,Manaure
+La Guajira,San Juan del Cesar
+La Guajira,Villanueva
+La Guajira,La Jagua del Pilar
+La Guajira,Dibulla
+La Guajira,Distracción
+La Guajira,El Molino
+Magdalena,Santa Marta
+Magdalena,Ciénaga
+Magdalena,Fundación
+Magdalena,Aracataca
+Magdalena,El Banco
+Magdalena,Plato
+Magdalena,Zona Bananera
+Magdalena,Pivijay
+Magdalena,Sabanas de San Ángel
+Magdalena,San Zenón
+Meta,Villavicencio
+Meta,Acacías
+Meta,Granada
+Meta,San Martín
+Meta,Puerto López
+Meta,Cumaral
+Meta,Restrepo
+Meta,El Calvario
+Meta,Guamal
+Meta,Castilla la Nueva
+Nariño,Pasto
+Nariño,Tumaco
+Nariño,Ipiales
+Nariño,Túquerres
+Nariño,Samaniego
+Nariño,La Unión
+Nariño,Sandona
+Nariño,Consacá
+Nariño,Yacuanquer
+Nariño,Tangua
+Norte de Santander,Cúcuta
+Norte de Santander,Ocaña
+Norte de Santander,Villa del Rosario
+Norte de Santander,Los Patios
+Norte de Santander,Pamplona
+Norte de Santander,Tibú
+Norte de Santander,El Zulia
+Norte de Santander,Puerto Santander
+Norte de Santander,San Cayetano
+Norte de Santander,Sardinata
+Putumayo,Mocoa
+Putumayo,Puerto Asís
+Putumayo,Orito
+Putumayo,Valle del Guamuez
+Putumayo,Puerto Caicedo
+Putumayo,Puerto Guzmán
+Putumayo,Leguízamo
+Putumayo,Sibundoy
+Putumayo,San Francisco
+Putumayo,Santiago
+Quindío,Armenia
+Quindío,Calarcá
+Quindío,La Tebaida
+Quindío,Montenegro
+Quindío,Quimbaya
+Quindío,Circasia
+Quindío,Filandia
+Quindío,Salento
+Quindío,Córdoba
+Quindío,Pijao
+Risaralda,Pereira
+Risaralda,Dosquebradas
+Risaralda,Santa Rosa de Cabal
+Risaralda,La Virginia
+Risaralda,Marsella
+Risaralda,Belén de Umbría
+Risaralda,Apía
+Risaralda,Santuario
+Risaralda,Quinchía
+Risaralda,Guática
+San Andrés y Providencia,San Andrés
+San Andrés y Providencia,Providencia
+Santander,Bucaramanga
+Santander,Floridablanca
+Santander,Girón
+Santander,Piedecuesta
+Santander,Barrancabermeja
+Santander,San Gil
+Santander,Málaga
+Santander,Socorro
+Santander,Barbosa
+Santander,Vélez
+Santander,Lebrija
+Santander,Rionegro
+Santander,Sabana de Torres
+Santander,Puerto Wilches
+Santander,Cimitarra
+Santander,El Carmen de Chucurí
+Santander,Landázuri
+Santander,Puerto Parra
+Santander,Simacota
+Santander,Betulia
+Sucre,Sincelejo
+Sucre,Corozal
+Sucre,Sampués
+Sucre,San Marcos
+Sucre,Tolú
+Sucre,Coveñas
+Sucre,Morroa
+Sucre,Los Palmitos
+Sucre,Galeras
+Sucre,El Roble
+Tolima,Ibagué
+Tolima,Espinal
+Tolima,Melgar
+Tolima,Chaparral
+Tolima,Líbano
+Tolima,Honda
+Tolima,Mariquita
+Tolima,Purificación
+Tolima,Flandes
+Tolima,Guamo
+Valle del Cauca,Cali
+Valle del Cauca,Palmira
+Valle del Cauca,Buenaventura
+Valle del Cauca,Tulua
+Valle del Cauca,Cartago
+Valle del Cauca,Buga
+Valle del Cauca,Jamundí
+Valle del Cauca,Yumbo
+Valle del Cauca,Candelaria
+Valle del Cauca,Florida
+Valle del Cauca,Pradera
+Valle del Cauca,El Cerrito
+Valle del Cauca,Ginebra
+Valle del Cauca,Guacarí
+Valle del Cauca,Roldanillo
+Valle del Cauca,La Unión
+Valle del Cauca,Zarzal
+Valle del Cauca,Sevilla
+Valle del Cauca,Caicedonia
+Valle del Cauca,Andalucía
+Vaupés,Mitú
+Vichada,Puerto Carreño
+Vichada,La Primavera
+Vichada,Santa Rosalía
+Vichada,Cumaribo

@@ -1,0 +1,254 @@
+/* Estilos para los formularios de autenticación */
+:root {
+    --primary-color: #c8aa39; /* Color dorado/amarillo para botones principales */
+    --accent-color: #9c27b0; /* Color morado para acentos */
+    --light-bg: #f9f9f9;
+    --dark-text: #333;
+    --light-text: #666;
+    --input-bg: #ffffff;
+    --success-color: #4CAF50;
+    --yellow-btn: #f8d52a; /* Botón amarillo brillante para registro */
+    --border-radius: 20px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Contenedor principal para formularios de autenticación */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+
+/* Tarjeta de formulario */
+.auth-form {
+    width: 100%;
+    max-width: 360px;
+    background-color: white;
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: var(--box-shadow);
+    text-align: center;
+}
+
+/* Logo y encabezado */
+.auth-logo {
+    margin-bottom: 25px;
+}
+
+.auth-logo img {
+    width: 80px;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+.auth-logo h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--dark-text);
+}
+
+.auth-logo p {
+    font-size: 16px;
+    color: var(--light-text);
+    margin-bottom: 10px;
+}
+
+/* Grupos de formulario */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: var(--dark-text);
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 25px;
+    font-size: 14px;
+    background-color: var(--input-bg);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-group input:focus {
+    border-color: var(--accent-color);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(156, 39, 176, 0.2);
+}
+
+/* Selector de fecha */
+.date-inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.date-inputs select {
+    flex: 1;
+    padding: 12px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 25px;
+    background-color: var(--input-bg);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.date-inputs select:focus {
+    border-color: var(--accent-color);
+    outline: none;
+}
+
+.hint {
+    display: block;
+    font-size: 12px;
+    color: var(--light-text);
+    margin-top: 5px;
+}
+
+/* Checkbox de términos */
+.terms {
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding-left: 30px;
+    cursor: pointer;
+    font-size: 14px;
+    user-select: none;
+    color: var(--dark-text);
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    background-color: #f5f5f5;
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-container .checkmark:after {
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.terms a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.terms a:hover {
+    text-decoration: underline;
+}
+
+/* Botones y acciones */
+.form-actions {
+    margin-bottom: 20px;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #b89b33;
+}
+
+.register-form .btn-primary {
+    background-color: var(--yellow-btn);
+}
+
+.register-form .btn-primary:hover {
+    background-color: #e9c922;
+}
+
+/* Enlaces adicionales */
+.auth-links {
+    font-size: 14px;
+    color: var(--light-text);
+}
+
+.auth-links a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+/* Estilos específicos para el formulario de registro */
+.register-form .form-actions .btn-primary {
+    background-color: var(--yellow-btn);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .auth-form {
+        padding: 20px;
+    }
+    
+    .date-inputs {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
