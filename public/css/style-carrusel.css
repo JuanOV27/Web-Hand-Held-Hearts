@@ -139,7 +139,7 @@
    ================================================ */
 
 .hero-slide.drop-banner {
-    background-size: cover;
+    background-size: contain; /* Mostrar imagen completa */
     background-position: center;
     background-repeat: no-repeat;
     width: 100%;
@@ -150,6 +150,7 @@
     justify-content: center !important;
     padding: 60px 20px !important;
     position: relative;
+    background-color: #222; /* Fondo para áreas vacías */
 }
 
 .drop-overlay {
