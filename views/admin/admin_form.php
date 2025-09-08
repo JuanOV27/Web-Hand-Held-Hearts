@@ -288,7 +288,7 @@ document.querySelector('.admin-register-form').addEventListener('submit', functi
 document.querySelector('.register-btn[type="submit"]').addEventListener('click', function(e) {
     e.preventDefault();
     
-    systemMessages.showDelete(
+    systemMessages.showUpdate(
         '¿Estás seguro de que quieres guardar los cambios realizados al administrador?',
         function() {
             document.querySelector('.admin-register-form').submit();

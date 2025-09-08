@@ -74,6 +74,283 @@
     cursor: pointer;
 }
 
+/* ============================================
+   CORRECCIONES ESPECÍFICAS PARA ORDER DETAILS VIEWER
+   ============================================ */
+
+/* 🔥 SOBRESCRIBIR la regla general de iconos para contextos específicos */
+
+/* Remover la restricción general y aplicar tamaños específicos por contexto */
+img[src*="/public/icons/"] {
+    max-width: none; /* Quitar la limitación general */
+    height: auto;
+    display: inline-block; /* Cambiar a inline-block para mejor control */
+}
+
+/* ============================================
+   ICONOS EN TIMELINE DE PROGRESO
+   ============================================ */
+
+.progress-timeline .step-indicator img {
+    width: 24px !important;
+    height: 24px !important;
+    max-width: 24px !important;
+}
+
+.status-icon img {
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+}
+
+/* ============================================
+   ICONOS EN HEADERS DE SECCIÓN
+   ============================================ */
+
+.section-header h3 img,
+.card-header h3 img {
+    width: 24px !important;
+    height: 24px !important;
+    max-width: 24px !important;
+    margin-right: 0.5rem;
+}
+
+/* Iconos en títulos principales */
+.info-card h3 img {
+    width: 20px !important;
+    height: 20px !important;
+    max-width: 20px !important;
+}
+
+/* ============================================
+   ICONOS EN TIMELINE DE ORDEN
+   ============================================ */
+
+.timeline-icon-enhanced img,
+.timeline-icon img {
+    width: 20px !important;
+    height: 20px !important;
+    max-width: 20px !important;
+}
+
+/* ============================================
+   ICONOS EN BOTONES DE ACCIÓN
+   ============================================ */
+
+.header-actions .btn-back img,
+.header-actions .btn-payment img,
+.header-actions .btn-history img,
+.header-actions .btn-more img {
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+    filter: brightness(0) invert(1); /* Mantener color blanco */
+}
+
+/* ============================================
+   ICONOS EN INFORMACIÓN DE CONTACTO
+   ============================================ */
+
+.contact-item img,
+.contact-phone img {
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+}
+
+/* ============================================
+   CORRECCIONES PARA TEXTO DESBORDADO
+   ============================================ */
+
+/* Sección de Información de Pago */
+.payment-section-enhanced,
+.timeline-section-enhanced {
+    min-width: 0; /* Permitir que se contraiga */
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap; /* Permitir que se envuelva en pantallas pequeñas */
+    gap: 0.5rem;
+}
+
+.section-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    white-space: nowrap; /* Evitar que se corte */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+}
+
+/* Corregir el layout de la sección inferior */
+.bottom-info-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start; /* Alinear al inicio */
+}
+
+/* ============================================
+   MEJORAS RESPONSIVE PARA TEXTO
+   ============================================ */
+
+@media (max-width: 1024px) {
+    .bottom-info-section {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .section-header h3 {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+    
+    .section-header h3 {
+        font-size: 0.95rem;
+        white-space: normal; /* Permitir que se divida en móviles */
+    }
+    
+    /* Ajustar iconos en móvil */
+    .section-header h3 img {
+        width: 20px !important;
+        height: 20px !important;
+    }
+}
+
+/* ============================================
+   CORRECCIONES ESPECÍFICAS PARA LAS CARDS
+   ============================================ */
+
+.customer-card-enhanced,
+.shipping-card-enhanced,
+.employee-card-enhanced {
+    min-width: 0; /* Permitir contracción */
+    overflow: hidden; /* Evitar desbordamiento */
+}
+
+.customer-card-enhanced .card-header h3,
+.shipping-card-enhanced .card-header h3,
+.employee-card-enhanced .card-header h3 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* ============================================
+   ICONOS EN DROPDOWN Y ELEMENTOS PEQUEÑOS
+   ============================================ */
+
+.dropdown-content img {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+}
+
+.btn-view-item img,
+.proof-thumbnail + .view-proof-text::before {
+    width: 14px !important;
+    height: 14px !important;
+    max-width: 14px !important;
+}
+
+/* ============================================
+   ASEGURAR QUE LOS ICONOS EN BADGES SE VEA BIEN
+   ============================================ */
+
+.category-badge,
+.status-badge,
+.discount-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* ============================================
+   CORRECCIÓN PARA ELEMENTOS CON OVERFLOW
+   ============================================ */
+
+.order-details-viewer {
+    overflow-x: hidden; /* Evitar scroll horizontal */
+}
+
+.main-content-layout {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Asegurar que todas las grids respeten el contenedor padre */
+.secondary-info-row,
+.bottom-info-section {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* ============================================
+   CORRECCIONES FINALES PARA CONSISTENCIA
+   ============================================ */
+
+/* Iconos en elementos de timeline */
+.timeline-content-enhanced img,
+.timeline-item-enhanced img {
+    width: 20px !important;
+    height: 20px !important;
+    max-width: 20px !important;
+}
+
+/* Iconos en elementos de pago */
+.payment-card-enhanced img {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+}
+
+/* Asegurar que los textos largos se corten apropiadamente */
+.customer-name-enhanced,
+.employee-name {
+    word-break: break-word;
+    hyphens: auto;
+    max-width: 100%;
+}
+
+/* ============================================
+   ESTADOS ESPECIALES
+   ============================================ */
+
+/* Hover states para iconos */
+.btn-back:hover img,
+.btn-payment:hover img,
+.btn-history:hover img {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+/* Focus states para accesibilidad */
+button:focus img,
+a:focus img {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .btn-back:hover, .btn-details:hover, .btn-history:hover, 
 .btn-export:hover, .btn-payment:hover {
     background: rgba(255,255,255,0.3);

@@ -14,7 +14,6 @@ function setFlashMessage($type, $message) {
         'message' => $message
     ];
 }
-
 /**
  * Obtiene y elimina el mensaje flash actual
  */
@@ -31,10 +30,15 @@ function getFlashMessage() {
 /**
  * Requiere que el usuario esté autenticado
  */
-function requireLogin() {
+function requireLogin($redirectTo = 'index.php?controller=user&action=login') {
     if (!isLoggedIn()) {
-        setFlashMessage('error', 'Debe iniciar sesión para acceder a esta página');
-        redirect('index.php?controller=user&action=login');
+        // Guardar la URL actual para redireccionar después del login
+        if (!isset($_SESSION['redirect_after_login'])) {
+            $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? $redirectTo;
+        }
+        setWarningMessage('Debes iniciar sesión para continuar');
+        redirect($redirectTo);
+        exit;
     }
 }
 
@@ -49,6 +53,7 @@ function requireRole($role) {
         redirect('index.php');
     }
 }
+
 
 
 /**
@@ -242,24 +247,7 @@ function formatPhone($phone) {
     return $phone;
 }
 
-/**
- * Valida que un archivo subido sea válido
- */
-function validateUploadedFile($file, $allowedTypes = [], $maxSize = 5242880) { // 5MB por defecto
-    if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
-        return ['valid' => false, 'error' => 'Error al subir el archivo'];
-    }
-    
-    if (!empty($allowedTypes) && !in_array($file['type'], $allowedTypes)) {
-        return ['valid' => false, 'error' => 'Tipo de archivo no permitido'];
-    }
-    
-    if ($file['size'] > $maxSize) {
-        return ['valid' => false, 'error' => 'El archivo es demasiado grande'];
-    }
-    
-    return ['valid' => true, 'error' => null];
-}
+
 
 /**
  * Crea directorios de forma recursiva si no existen
@@ -275,14 +263,37 @@ function ensureDirectoryExists($path, $permissions = 0755) {
  * Funciones auxiliares del sistema
  */
 
-/**
- * Verifica si un usuario está logueado
- * 
- * @return boolean
- */
 function isLoggedIn() {
-    return isset($_SESSION['user']) && isset($_SESSION['user']['id']) && isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+    // Verificar que la sesión esté iniciada
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return false;
+    }
+    
+    // Verificar variables básicas de sesión
+    if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
+        return false;
+    }
+    
+    if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
+        return false;
+    }
+    
+    // Verificar que la sesión no haya expirado (opcional)
+    if (isset($_SESSION['last_activity'])) {
+        $sessionTimeout = 7200; // 2 horas
+        if (time() - $_SESSION['last_activity'] > $sessionTimeout) {
+            // Limpiar sesión expirada
+            session_unset();
+            session_destroy();
+            return false;
+        }
+    }
+    
+    // Actualizar tiempo de última actividad
+    $_SESSION['last_activity'] = time();
+    return true;
 }
+
 
 /**
  * Obtiene el rol del usuario actual
@@ -302,10 +313,7 @@ function getUserRole() {
  * @return int|null
  */
 function getUserId() {
-    if (isLoggedIn()) {
-        return $_SESSION['user']['id'] ?? null;
-    }
-    return null;
+    return isLoggedIn() ? $_SESSION['user_id'] : null;
 }
 
 /**
@@ -336,7 +344,7 @@ function hasRole($role) {
  * @return boolean
  */
 function isAdmin() {
-    return hasRole('admin');
+    return isLoggedIn() && isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin';
 }
 
 /**
@@ -345,16 +353,13 @@ function isAdmin() {
  * @return boolean
  */
 function isEmployee() {
-    return hasRole('employee');
+    return isLoggedIn() && isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'employee';
 }
-
 /**
- * Verifica si el usuario es cliente
- * 
- * @return boolean
+ * 🔥 NUEVA FUNCIÓN: Verificar si el usuario es cliente
  */
-function isClient() {
-    return hasRole('client');
+function isCustomer() {
+    return isLoggedIn() && isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'client';
 }
 
 /**
@@ -364,9 +369,13 @@ function isClient() {
  * @return string
  */
 function sanitizeInput($data) {
+    if (is_array($data)) {
+        return array_map('sanitizeInput', $data);
+    }
+    
     $data = trim($data);
     $data = stripslashes($data);
-    $data = htmlspecialchars($data);
+    $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
     return $data;
 }
 
@@ -378,6 +387,21 @@ function sanitizeInput($data) {
 function redirect($url) {
     header("Location: " . $url);
     exit();
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Validar email
+ */
+function validateEmail($email) {
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Validar teléfono
+ */
+function validatePhone($phone) {
+    // Permitir números, espacios, guiones, paréntesis y signo +
+    return preg_match('/^[0-9+\-\s()]{8,15}$/', $phone);
 }
 
 /**
@@ -396,15 +420,7 @@ function generateRandomString($length = 10) {
     return $randomString;
 }
 
-/**
- * Formatea un precio en pesos colombianos
- *
- * @param float $price
- * @return string
- */
-function formatPrice($price) {
-    return '$' . number_format($price, 0, ',', '.');
-}
+
 
 /**
  * Registra actividad en los logs
@@ -413,31 +429,209 @@ function formatPrice($price) {
  * @param string $description
  * @param string $ipAddress
  */
-function logActivity($action, $description, $ipAddress = null) {
-    if (!isLoggedIn()) {
-        return;
-    }
-    
-    if ($ipAddress === null) {
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    }
-    
+/**
+ * 🔥 FUNCIÓN MEJORADA: Logs de actividad mejorados
+ */
+function logActivity($action, $description, $userId = null) {
     try {
-        $database = new Database();
-        $db = $database->getConnection();
+        if ($userId === null) {
+            $userId = getUserId();
+        }
         
-        $query = "INSERT INTO activity_logs (user_id, action, description, ip_address, created_at)
-                  VALUES (:user_id, :action, :description, :ip_address, NOW())";
+        $logData = [
+            'timestamp' => date('Y-m-d H:i:s'),
+            'user_id' => $userId,
+            'action' => $action,
+            'description' => $description,
+            'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
+            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown'
+        ];
         
-        $stmt = $db->prepare($query);
-        $stmt->execute([
-            ':user_id' => getUserId(),
-            ':action' => $action,
-            ':description' => $description,
-            ':ip_address' => $ipAddress
-        ]);
+        error_log("ACTIVITY LOG: " . json_encode($logData));
+        
+        // Si tienes una tabla de logs en la BD, podrías guardar aquí también
+        
     } catch (Exception $e) {
-        error_log("Error al registrar actividad: " . $e->getMessage());
+        error_log("Error en logActivity: " . $e->getMessage());
+    }
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Verificar fortaleza de contraseña
+ */
+function validatePasswordStrength($password) {
+    $errors = [];
+    
+    if (strlen($password) < 6) {
+        $errors[] = 'La contraseña debe tener al menos 6 caracteres';
+    }
+    
+    if (!preg_match('/[A-Z]/', $password)) {
+        $errors[] = 'La contraseña debe contener al menos una letra mayúscula';
+    }
+    
+    if (!preg_match('/[a-z]/', $password)) {
+        $errors[] = 'La contraseña debe contener al menos una letra minúscula';
+    }
+    
+    if (!preg_match('/[0-9]/', $password)) {
+        $errors[] = 'La contraseña debe contener al menos un número';
+    }
+    
+    return [
+        'valid' => empty($errors),
+        'errors' => $errors
+    ];
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Formatear mensajes para el sistema
+ */
+function formatSystemMessage($message, $type = 'info') {
+    $icons = [
+        'success' => '✅',
+        'error' => '❌',
+        'warning' => '⚠️',
+        'info' => 'ℹ️'
+    ];
+    
+    $icon = $icons[$type] ?? $icons['info'];
+    return $icon . ' ' . $message;
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Limpiar datos antiguos de sesión
+ */
+function cleanupSession() {
+    // Limpiar datos temporales antiguos
+    $temporaryKeys = ['buy_now_data', 'temp_cart', 'redirect_after_login'];
+    
+    foreach ($temporaryKeys as $key) {
+        if (isset($_SESSION[$key])) {
+            // Si es buy_now_data, verificar si ha expirado
+            if ($key === 'buy_now_data' && isset($_SESSION[$key]['timestamp'])) {
+                if (time() - $_SESSION[$key]['timestamp'] > 1800) { // 30 minutos
+                    unset($_SESSION[$key]);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Verificar permisos de archivo/directorio
+ */
+function checkDirectoryPermissions($path) {
+    try {
+        // Crear directorio si no existe
+        if (!is_dir($path)) {
+            if (!mkdir($path, 0755, true)) {
+                return false;
+            }
+        }
+        
+        // Verificar permisos de escritura
+        if (!is_writable($path)) {
+            // Intentar cambiar permisos
+            if (!chmod($path, 0755)) {
+                return false;
+            }
+        }
+        
+        return true;
+    } catch (Exception $e) {
+        error_log("Error verificando permisos de directorio: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Formatear precio para mostrar
+ */
+function formatPrice($price) {
+    return '$' . number_format((float)$price, 2, '.', ',');
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Verificar edad de usuario
+ */
+function calculateAge($birthdate) {
+    try {
+        $birth = new DateTime($birthdate);
+        $today = new DateTime();
+        return $today->diff($birth)->y;
+    } catch (Exception $e) {
+        return null;
+    }
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Verificar si el usuario puede comprar un producto (restricciones de edad)
+ */
+function canUserBuyProduct($userBirthdate, $productAgeRestriction) {
+    if ($productAgeRestriction <= 0) {
+        return true; // No hay restricción
+    }
+    
+    $userAge = calculateAge($userBirthdate);
+    return $userAge !== null && $userAge >= $productAgeRestriction;
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Validar archivo subido
+ */
+function validateUploadedFile($file, $allowedTypes = [], $maxSize = 5242880) { // 5MB por defecto
+    $errors = [];
+    
+    // Verificar que no hay errores en la subida
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errors[] = 'Error en la subida del archivo';
+        return ['valid' => false, 'errors' => $errors];
+    }
+    
+    // Verificar tamaño
+    if ($file['size'] > $maxSize) {
+        $errors[] = 'El archivo es demasiado grande (máximo ' . ($maxSize / 1024 / 1024) . 'MB)';
+    }
+    
+    // Verificar tipo MIME si se especificaron tipos permitidos
+    if (!empty($allowedTypes)) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+        
+        if (!in_array($mimeType, $allowedTypes)) {
+            $errors[] = 'Tipo de archivo no permitido';
+        }
+    }
+    
+    // Verificar que no sea un archivo vacío
+    if ($file['size'] < 100) { // Menos de 100 bytes
+        $errors[] = 'El archivo parece estar vacío o dañado';
+    }
+    
+    return [
+        'valid' => empty($errors),
+        'errors' => $errors
+    ];
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Redirigir con mensaje después del login
+ */
+function redirectAfterLogin() {
+    $redirectTo = $_SESSION['redirect_after_login'] ?? 'index.php';
+    unset($_SESSION['redirect_after_login']);
+    redirect($redirectTo);
+}
+
+/**
+ * 🔥 NUEVA FUNCIÓN: Debug seguro (solo en desarrollo)
+ */
+function debugLog($data, $label = 'DEBUG') {
+    // Solo activar en desarrollo
+    if (defined('DEBUG_MODE') && DEBUG_MODE === true) {
+        error_log($label . ": " . print_r($data, true));
     }
 }
 
@@ -495,17 +689,7 @@ function isValidEmail($email) {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-/**
- * Obtiene la edad a partir de una fecha de nacimiento
- *
- * @param string $birthdate
- * @return int
- */
-function calculateAge($birthdate) {
-    $birthDate = new DateTime($birthdate);
-    $today = new DateTime('today');
-    return $birthDate->diff($today)->y;
-}
+
 
 /**
  * Formatea fecha en español

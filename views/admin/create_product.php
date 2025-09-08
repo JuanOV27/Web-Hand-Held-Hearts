@@ -338,47 +338,86 @@ if ($isEditMode) {
                     </div>
                 </div>
 
-                <!-- SECCIÓN DE IMÁGENES MEJORADA -->
-                <div class="form-section">
-                    <h3>📸 Imágenes del Producto</h3>
-                    
-                    <!-- Subir imágenes -->
-                    <div class="new-images-section">
-                        <h4><?php echo $isEditMode ? 'Agregar Nuevas Imágenes' : 'Imágenes del Producto'; ?></h4>
-                        <p class="section-description">
-                            <?php if ($isEditMode): ?>
-                                Agrega nuevas imágenes al producto. Las imágenes existentes se mantendrán.
-                            <?php else: ?>
-                                Sube hasta 5 imágenes de alta calidad. 
-                                <?php if ($isDropMode): ?>
-                                    Estas imágenes mostrarán las características específicas de este diseño dentro del drop.
-                                <?php else: ?>
-                                    Las imágenes se mostrarán en el orden que las selecciones.
-                                <?php endif; ?>
-                            <?php endif; ?>
-                        </p>
-                        
-                        <div class="image-upload-simple">
-                            <label for="images" class="file-upload-label">
-                                <div class="upload-area <?php echo $isDropMode ? 'drop-upload' : 'independent-upload'; ?> <?php echo $isEditMode ? 'edit-upload' : ''; ?>">
-                                    <img src="public/icons/imagen.png" alt="Subir imagen" class="upload-icon">
-                                    <h4><?php echo $isEditMode ? 'Agregar Más Imágenes' : 'Seleccionar Imágenes'; ?></h4>
-                                    <p>JPG, PNG, GIF o WebP • Máximo 5MB cada una • Hasta 5 imágenes <?php echo $isEditMode ? 'adicionales' : ''; ?></p>
-                                </div>
-                            </label>
-                            <input type="file" id="images" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp" class="file-input">
-                            
-                            <!-- Vista previa de nuevas imágenes -->
-                            <div class="image-preview-simple" id="imagePreviewSimple" style="display: none;">
-                                <h4>Nuevas imágenes seleccionadas:</h4>
-                                <div class="preview-grid" id="previewGrid">
-                                    <!-- Las imágenes aparecerán aquí -->
-                                </div>
-                                <button type="button" class="btn-clear" onclick="clearImages()">Limpiar Selección</button>
-                            </div>
-                        </div>
-                    </div>
+                <div class="improved-image-section">
+        <h3>
+            📸 Imágenes del Producto
+            <span class="loading-spinner" id="uploadSpinner" style="display: none;"></span>
+        </h3>
+        
+        <p class="section-description">
+            Sube hasta 5 imágenes de alta calidad. Haz clic en cualquier imagen para establecerla como principal. 
+            Las imágenes se optimizan automáticamente para mejor visualización en el catálogo.
+        </p>
+        
+        <!-- Área de subida mejorada -->
+        <div class="enhanced-upload-area" id="enhancedUploadArea">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12'/%3E%3C/svg%3E" alt="Upload" class="upload-icon-enhanced">
+            
+            <div class="upload-title">Seleccionar Imágenes</div>
+            <div class="upload-subtitle">Arrastra y suelta archivos aquí o haz clic para seleccionar</div>
+            
+            <div class="upload-features">
+                <div class="upload-feature">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                    Hasta 5 imágenes
                 </div>
+                <div class="upload-feature">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                    Máximo 5MB cada una
+                </div>
+                <div class="upload-feature">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                    JPG, PNG, GIF, WebP
+                </div>
+            </div>
+            
+            <input type="file" id="enhancedImageInput" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp" style="display: none;">
+        </div>
+
+        <!-- Grid de imágenes mejorado -->
+        <div class="enhanced-image-grid" id="enhancedImageGrid" style="display: none;">
+            <div class="grid-header">
+                <div class="grid-title">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    Imágenes Seleccionadas
+                    <span class="image-count" id="imageCount">0</span>
+                </div>
+                <div class="grid-actions">
+                    <button type="button" class="grid-action-btn btn-reorder" id="btnToggleReorder" title="Activar reordenamiento">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M5 12a1 1 0 102 0V6.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L5 6.414V12zM15 8a1 1 0 10-2 0v5.586l-1.293-1.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L15 13.586V8z"></path>
+                        </svg>
+                        Reordenar
+                    </button>
+                    <button type="button" class="grid-action-btn btn-clear-all" id="btnClearAll" title="Limpiar todas las imágenes">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"></path>
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                        Limpiar Todo
+                    </button>
+                </div>
+            </div>
+            
+            <div class="enhanced-grid" id="enhancedImageContainer">
+                <!-- Las imágenes aparecerán aquí dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Vista previa de actualización -->
+        <div class="enhanced-preview-update" id="previewUpdate" style="display: none;">
+            <div class="preview-update-title">✨ Vista previa actualizada</div>
+            <div class="preview-update-text">La imagen principal del producto se ha actualizado en la vista previa lateral.</div>
+        </div>
+    </div>
 
                 <!-- Botones de acción -->
                 <div class="form-actions <?php echo $pageMode; ?>-actions <?php echo $isDropMode ? 'drop-actions' : 'independent-actions'; ?>">
@@ -1385,6 +1424,454 @@ if ($isEditMode) {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+
+ /* Estilos específicos para el módulo de imágenes mejorado */
+        .improved-image-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--admin-purple);
+        }
+
+        .improved-image-section h3 {
+            margin: 0 0 20px 0;
+            color: var(--admin-text);
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-description {
+            color: var(--admin-text-light);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Área de subida mejorada */
+        .enhanced-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enhanced-upload-area:hover {
+            border-color: var(--admin-purple);
+            background: linear-gradient(135deg, #f3e8ff, #e879f9);
+            transform: translateY(-2px);
+        }
+
+        .enhanced-upload-area::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .enhanced-upload-area:hover::before {
+            opacity: 1;
+        }
+
+        .upload-icon-enhanced {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+
+        .enhanced-upload-area:hover .upload-icon-enhanced {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .upload-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--admin-text);
+            margin-bottom: 8px;
+        }
+
+        .upload-subtitle {
+            font-size: 0.95rem;
+            color: var(--admin-text-light);
+            margin-bottom: 20px;
+        }
+
+        .upload-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .upload-feature {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--admin-text-light);
+        }
+
+        .feature-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--admin-success);
+        }
+
+        /* Grid de imágenes mejorado */
+        .enhanced-image-grid {
+            margin-top: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .grid-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--admin-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-count {
+            background: var(--admin-purple);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .grid-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .grid-action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-clear-all {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-clear-all:hover {
+            background: #dc2626;
+        }
+
+        .btn-reorder {
+            background: var(--admin-info);
+            color: white;
+        }
+
+        .btn-reorder:hover {
+            background: #0891b2;
+        }
+
+        .enhanced-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            min-height: 100px;
+        }
+
+        /* Elemento de imagen mejorado */
+        .enhanced-image-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            group: image-item;
+        }
+
+        .enhanced-image-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: var(--admin-purple);
+        }
+
+        .enhanced-image-item.is-primary {
+            border-color: var(--admin-success);
+            border-width: 3px;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .enhanced-image-item.is-dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+            z-index: 1000;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enhanced-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .enhanced-image-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Overlay de imagen */
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), transparent, rgba(0,0,0,0.7));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .enhanced-image-item:hover .image-overlay {
+            opacity: 1;
+        }
+
+        /* Badges de imagen */
+        .image-badges {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+        }
+
+        .image-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .badge-primary {
+            background: var(--admin-success);
+            color: white;
+        }
+
+        .badge-order {
+            background: var(--admin-purple);
+            color: white;
+        }
+
+        /* Controles de imagen */
+        .image-controls {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .enhanced-image-item:hover .image-controls {
+            opacity: 1;
+        }
+
+        .control-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn-make-primary {
+            background: var(--admin-success);
+            color: white;
+        }
+
+        .btn-make-primary:hover {
+            background: #059669;
+            transform: scale(1.1);
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-remove:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        /* Indicador de hacer principal */
+        .make-primary-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(16, 185, 129, 0.95);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .enhanced-image-item:hover .make-primary-indicator {
+            opacity: 1;
+        }
+
+        .enhanced-image-item.is-primary .make-primary-indicator {
+            background: rgba(139, 92, 246, 0.95);
+        }
+
+        .enhanced-image-item.is-primary:hover .make-primary-indicator::after {
+            content: "Principal";
+        }
+
+        .enhanced-image-item:not(.is-primary):hover .make-primary-indicator::after {
+            content: "Hacer Principal";
+        }
+
+        /* Estados de drop */
+        .drop-zone {
+            border: 2px dashed var(--admin-info);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .drag-over {
+            border-color: var(--admin-success);
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* Spinner de carga */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--admin-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Vista previa mejorada */
+        .enhanced-preview-update {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f3e8ff, #e879f9);
+            border-radius: 8px;
+            border-left: 4px solid var(--admin-purple);
+        }
+
+        .preview-update-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--admin-purple);
+            margin-bottom: 5px;
+        }
+
+        .preview-update-text {
+            font-size: 0.8rem;
+            color: var(--admin-text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .enhanced-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            .upload-features {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .grid-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .grid-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .enhanced-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
 </style>
 
 <!-- JAVASCRIPT CORREGIDO Y OPTIMIZADO -->
@@ -1430,6 +1917,418 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('❌ Error en configuración:', error);
     }
 });
+
+  // Sistema mejorado de manejo de imágenes
+        class EnhancedImageManager {
+            constructor() {
+                this.images = [];
+                this.primaryIndex = 0;
+                this.maxImages = 5;
+                this.maxSize = 5 * 1024 * 1024; // 5MB
+                this.allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                this.isReorderMode = false;
+                
+                this.initializeElements();
+                this.bindEvents();
+                this.setupDragAndDrop();
+            }
+
+            initializeElements() {
+                this.uploadArea = document.getElementById('enhancedUploadArea');
+                this.fileInput = document.getElementById('enhancedImageInput');
+                this.imageGrid = document.getElementById('enhancedImageGrid');
+                this.imageContainer = document.getElementById('enhancedImageContainer');
+                this.imageCount = document.getElementById('imageCount');
+                this.btnClearAll = document.getElementById('btnClearAll');
+                this.btnToggleReorder = document.getElementById('btnToggleReorder');
+                this.previewUpdate = document.getElementById('previewUpdate');
+                this.uploadSpinner = document.getElementById('uploadSpinner');
+            }
+
+            bindEvents() {
+                // Eventos de área de subida
+                this.uploadArea.addEventListener('click', () => this.fileInput.click());
+                this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+                
+                // Eventos de botones
+                this.btnClearAll.addEventListener('click', () => this.clearAllImages());
+                this.btnToggleReorder.addEventListener('click', () => this.toggleReorderMode());
+                
+                // Prevenir comportamiento por defecto en drag and drop
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    this.uploadArea.addEventListener(eventName, this.preventDefaults, false);
+                    document.body.addEventListener(eventName, this.preventDefaults, false);
+                });
+
+                // Efectos visuales para drag and drop
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    this.uploadArea.addEventListener(eventName, () => this.highlightUploadArea(), false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    this.uploadArea.addEventListener(eventName, () => this.unhighlightUploadArea(), false);
+                });
+
+                this.uploadArea.addEventListener('drop', (e) => this.handleDrop(e), false);
+            }
+
+            setupDragAndDrop() {
+                // Implementar drag and drop para reordenar imágenes
+                this.imageContainer.addEventListener('dragstart', (e) => this.handleDragStart(e));
+                this.imageContainer.addEventListener('dragover', (e) => this.handleDragOver(e));
+                this.imageContainer.addEventListener('drop', (e) => this.handleImageDrop(e));
+            }
+
+            preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            highlightUploadArea() {
+                this.uploadArea.classList.add('drag-over');
+            }
+
+            unhighlightUploadArea() {
+                this.uploadArea.classList.remove('drag-over');
+            }
+
+            handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                this.processFiles(files);
+            }
+
+            handleFileSelect(e) {
+                this.processFiles(e.target.files);
+            }
+
+            async processFiles(files) {
+                this.showSpinner(true);
+                
+                const validFiles = this.validateFiles(files);
+                if (validFiles.length === 0) {
+                    this.showSpinner(false);
+                    return;
+                }
+
+                for (const file of validFiles) {
+                    await this.addImage(file);
+                }
+
+                this.updateDisplay();
+                this.updateFileInput();
+                this.showSpinner(false);
+            }
+
+            validateFiles(files) {
+                const validFiles = [];
+                const fileArray = Array.from(files);
+
+                if (this.images.length + fileArray.length > this.maxImages) {
+                    this.showMessage(`Solo se permiten máximo ${this.maxImages} imágenes. ${this.maxImages - this.images.length} disponibles.`, 'warning');
+                    return [];
+                }
+
+                for (const file of fileArray) {
+                    if (!this.allowedTypes.includes(file.type)) {
+                        this.showMessage(`Tipo de archivo no válido: ${file.name}`, 'error');
+                        continue;
+                    }
+
+                    if (file.size > this.maxSize) {
+                        this.showMessage(`Archivo muy grande: ${file.name} (máximo 5MB)`, 'error');
+                        continue;
+                    }
+
+                    validFiles.push(file);
+                }
+
+                return validFiles;
+            }
+
+            async addImage(file) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const imageData = {
+                            file: file,
+                            src: e.target.result,
+                            name: file.name,
+                            size: file.size,
+                            id: Date.now() + Math.random()
+                        };
+
+                        this.images.push(imageData);
+                        
+                        // Si es la primera imagen, marcarla como principal
+                        if (this.images.length === 1) {
+                            this.primaryIndex = 0;
+                            this.updateProductPreview(imageData.src);
+                        }
+
+                        resolve();
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            updateDisplay() {
+                // Mostrar/ocultar grid
+                if (this.images.length > 0) {
+                    this.imageGrid.style.display = 'block';
+                    this.renderImages();
+                } else {
+                    this.imageGrid.style.display = 'none';
+                }
+
+                // Actualizar contador
+                this.imageCount.textContent = this.images.length;
+            }
+
+            renderImages() {
+                this.imageContainer.innerHTML = '';
+
+                this.images.forEach((image, index) => {
+                    const imageElement = this.createImageElement(image, index);
+                    this.imageContainer.appendChild(imageElement);
+                });
+            }
+
+            createImageElement(image, index) {
+                const isPrimary = index === this.primaryIndex;
+                
+                const div = document.createElement('div');
+                div.className = `enhanced-image-item ${isPrimary ? 'is-primary' : ''}`;
+                div.draggable = this.isReorderMode;
+                div.dataset.index = index;
+                div.dataset.imageId = image.id;
+
+                div.innerHTML = `
+                    <div class="image-container">
+                        <img src="${image.src}" alt="${image.name}" loading="lazy">
+                        <div class="image-overlay"></div>
+                        
+                        <div class="image-badges">
+                            ${isPrimary ? '<div class="image-badge badge-primary">Principal</div>' : ''}
+                            <div class="image-badge badge-order">#${index + 1}</div>
+                        </div>
+                        
+                        <div class="image-controls">
+                            ${!isPrimary ? `
+                                <button type="button" class="control-btn btn-make-primary" 
+                                        onclick="imageManager.setPrimary(${index})" 
+                                        title="Hacer principal">
+                                    ⭐
+                                </button>
+                            ` : ''}
+                            <button type="button" class="control-btn btn-remove" 
+                                    onclick="imageManager.removeImage(${index})" 
+                                    title="Eliminar">
+                                ✕
+                            </button>
+                        </div>
+                        
+                        <div class="make-primary-indicator"></div>
+                    </div>
+                `;
+
+                // Evento para hacer principal al hacer clic en la imagen
+                div.addEventListener('click', (e) => {
+                    if (!e.target.closest('.image-controls') && !isPrimary) {
+                        this.setPrimary(index);
+                    }
+                });
+
+                return div;
+            }
+
+            setPrimary(index) {
+                if (index >= 0 && index < this.images.length && index !== this.primaryIndex) {
+                    this.primaryIndex = index;
+                    this.updateDisplay();
+                    this.updateProductPreview(this.images[index].src);
+                    this.updateFileInput();
+                    this.showPreviewUpdate();
+                    this.showMessage('Imagen principal actualizada', 'success');
+                }
+            }
+
+            removeImage(index) {
+                if (index >= 0 && index < this.images.length) {
+                    // Si eliminamos la imagen principal, establecer nueva principal
+                    if (index === this.primaryIndex) {
+                        this.primaryIndex = index > 0 ? index - 1 : 0;
+                        if (this.images.length === 1) {
+                            this.resetProductPreview();
+                        } else if (this.images.length > 1) {
+                            const newPrimaryIndex = index === 0 ? 0 : index - 1;
+                            this.updateProductPreview(this.images[newPrimaryIndex].src);
+                        }
+                    } else if (index < this.primaryIndex) {
+                        this.primaryIndex--;
+                    }
+
+                    this.images.splice(index, 1);
+                    this.updateDisplay();
+                    this.updateFileInput();
+                    this.showMessage('Imagen eliminada', 'info');
+                }
+            }
+
+            clearAllImages() {
+                this.images = [];
+                this.primaryIndex = 0;
+                this.updateDisplay();
+                this.updateFileInput();
+                this.resetProductPreview();
+                this.showMessage('Todas las imágenes eliminadas', 'info');
+            }
+
+            toggleReorderMode() {
+                this.isReorderMode = !this.isReorderMode;
+                this.btnToggleReorder.textContent = this.isReorderMode ? 'Finalizar' : 'Reordenar';
+                this.btnToggleReorder.style.background = this.isReorderMode ? '#ef4444' : '#06b6d4';
+                
+                // Actualizar elementos para permitir drag
+                const items = this.imageContainer.querySelectorAll('.enhanced-image-item');
+                items.forEach(item => {
+                    item.draggable = this.isReorderMode;
+                    if (this.isReorderMode) {
+                        item.style.cursor = 'grab';
+                    } else {
+                        item.style.cursor = 'pointer';
+                    }
+                });
+
+                this.showMessage(
+                    this.isReorderMode ? 'Modo reordenamiento activado - Arrastra las imágenes' : 'Reordenamiento finalizado',
+                    'info'
+                );
+            }
+
+            updateFileInput() {
+                // Crear nuevo FileList para el input
+                const dt = new DataTransfer();
+                this.images.forEach(image => {
+                    dt.items.add(image.file);
+                });
+                this.fileInput.files = dt.files;
+            }
+
+            updateProductPreview(imageSrc) {
+                // Actualizar imagen en vista previa del producto
+                const previewImage = document.getElementById('previewImage');
+                if (previewImage) {
+                    previewImage.src = imageSrc;
+                }
+            }
+
+            resetProductPreview() {
+                const previewImage = document.getElementById('previewImage');
+                if (previewImage) {
+                    const defaultIcon = window.IS_DROP_MODE ? 'logotipo-de-dropbox.png' : 'agregar-producto.png';
+                    previewImage.src = `public/icons/${defaultIcon}`;
+                }
+            }
+
+            showPreviewUpdate() {
+                this.previewUpdate.style.display = 'block';
+                setTimeout(() => {
+                    this.previewUpdate.style.display = 'none';
+                }, 3000);
+            }
+
+            showSpinner(show) {
+                this.uploadSpinner.style.display = show ? 'inline-block' : 'none';
+            }
+
+            showMessage(message, type) {
+                // Usar el sistema de mensajes existente si está disponible
+                if (typeof showMessage === 'function') {
+                    showMessage(message, type);
+                } else {
+                    console.log(`${type.toUpperCase()}: ${message}`);
+                }
+            }
+
+            // Métodos para drag and drop de reordenamiento
+            handleDragStart(e) {
+                if (!this.isReorderMode) return;
+                
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/html', e.target.outerHTML);
+                e.dataTransfer.setData('text/plain', e.target.dataset.index);
+                e.target.classList.add('is-dragging');
+            }
+
+            handleDragOver(e) {
+                if (!this.isReorderMode) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            }
+
+            handleImageDrop(e) {
+                if (!this.isReorderMode) return;
+                e.preventDefault();
+                
+                const draggedIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                const targetElement = e.target.closest('.enhanced-image-item');
+                
+                if (targetElement && targetElement.dataset.index) {
+                    const targetIndex = parseInt(targetElement.dataset.index);
+                    
+                    if (draggedIndex !== targetIndex) {
+                        this.reorderImages(draggedIndex, targetIndex);
+                    }
+                }
+
+                // Limpiar clases de drag
+                const items = this.imageContainer.querySelectorAll('.enhanced-image-item');
+                items.forEach(item => item.classList.remove('is-dragging'));
+            }
+
+            reorderImages(fromIndex, toIndex) {
+                const movedImage = this.images.splice(fromIndex, 1)[0];
+                this.images.splice(toIndex, 0, movedImage);
+                
+                // Actualizar índice principal
+                if (fromIndex === this.primaryIndex) {
+                    this.primaryIndex = toIndex;
+                } else if (fromIndex < this.primaryIndex && toIndex >= this.primaryIndex) {
+                    this.primaryIndex--;
+                } else if (fromIndex > this.primaryIndex && toIndex <= this.primaryIndex) {
+                    this.primaryIndex++;
+                }
+
+                this.updateDisplay();
+                this.updateFileInput();
+                this.showMessage('Orden de imágenes actualizado', 'success');
+            }
+        }
+
+        // Inicializar el gestor de imágenes cuando el DOM esté listo
+        let imageManager;
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                imageManager = new EnhancedImageManager();
+            });
+        } else {
+            imageManager = new EnhancedImageManager();
+        }
+
+        // Exponer funciones globalmente para compatibilidad
+        window.setPrimaryImage = function(index) {
+            imageManager.setPrimary(index);
+        };
+
+        window.removeImageEnhanced = function(index) {
+            imageManager.removeImage(index);
+        };
+
+        window.clearAllImagesEnhanced = function() {
+            imageManager.clearAllImages();
+        };
 
 // Configurar vista previa en tiempo real
 function setupRealTimePreview() {

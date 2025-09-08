@@ -2368,30 +2368,33 @@ private function bulkDeleteAdmins($db) {
             }
         }
 
-        // Confirmar transacción si hubo éxitos
         if ($successCount > 0) {
             $db->commit();
             
-            // Mensaje de éxito
-            $message = "Se eliminaron exitosamente {$successCount} administrador" . 
-                      ($successCount > 1 ? 'es' : '') . '.';
+            $message = "Eliminación múltiple completada: {$successCount} administrador" . 
+                      ($successCount > 1 ? 'es eliminados' : ' eliminado') . ' exitosamente.';
             
             if (!empty($processedNames)) {
-                $message .= " Administradores eliminados: " . implode(', ', $processedNames);
+                $displayNames = array_slice($processedNames, 0, 5);
+                $message .= "\n\nAdministradores eliminados:\n• " . implode("\n• ", $displayNames);
+                
+                if (count($processedNames) > 5) {
+                    $remaining = count($processedNames) - 5;
+                    $message .= "\n• y {$remaining} más...";
+                }
             }
             
             if ($errorCount > 0) {
-                $message .= " {$errorCount} administrador" . 
+                $message .= "\n\n{$errorCount} administrador" . 
                            ($errorCount > 1 ? 'es no pudieron' : ' no pudo') . ' ser eliminado' .
                            ($errorCount > 1 ? 's' : '') . '.';
             }
             
             setSuccessMessage($message);
             
-            // Registrar actividad
             logActivity('Eliminación Múltiple de Administradores', 
-                "Eliminación múltiple exitosa: {$successCount} administradores. " . 
-                "IDs: " . implode(', ', array_slice($adminIds, 0, $successCount))
+                "Eliminación múltiple exitosa: {$successCount} administradores. Errores: {$errorCount}. " . 
+                "IDs procesados: " . implode(', ', array_slice($adminIds, 0, 10))
             );
             
         } else {
@@ -2402,7 +2405,7 @@ private function bulkDeleteAdmins($db) {
     } catch (Exception $e) {
         $db->rollback();
         setWarningMessage('Error durante la eliminación múltiple: ' . $e->getMessage());
-        error_log("Error en eliminación múltiple: " . $e->getMessage());
+        error_log("Error en eliminación múltiple de administradores: " . $e->getMessage());
     }
 }
 
@@ -4477,8 +4480,19 @@ private function approvePayment($db, $orderId, $adminId) {
 
         $db->commit();
 
+        // FIX: Obtener datos completos de la orden antes de generar el recibo
+        $orderDataQuery = "SELECT o.*, u.email as customer_email, u.phone as customer_phone
+                          FROM orders o
+                          LEFT JOIN users u ON o.user_id = u.id
+                          WHERE o.id = :order_id";
+        $stmt = $db->prepare($orderDataQuery);
+        $stmt->execute([':order_id' => $orderId]);
+        $orderData = $stmt->fetch(PDO::FETCH_ASSOC);
+
         // Notificar aprobación y enviar recibo
-        $this->generateAndSendReceipt($orderId);
+        if ($orderData) {
+            $this->generateAndSendReceipt($orderData);
+        }
         
         setSuccessMessage('✅ Pago APROBADO exitosamente. El pedido ha sido DESBLOQUEADO y puede continuar su proceso normal. Se ha enviado el recibo al cliente.');
         logActivity('Pago Aprobado - Pedido Desbloqueado', "Pago aprobado para orden #{$orderId}. Estado: {$newStatus}");

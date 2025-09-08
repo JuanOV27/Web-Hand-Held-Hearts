@@ -55,7 +55,7 @@ list($currentDay, $currentMonth, $currentYear) = getEmployeeBirthDateValues($emp
 
 // Obtener departamento actual
 $currentDepartment = '';
-if ($employeeData && isset($employeeData['department'])) {
+if (isset($employeeData) && isset($employeeData['department'])) {
     $currentDepartment = $employeeData['department'];
 } elseif (isset($_POST['department'])) {
     $currentDepartment = $_POST['department'];
@@ -571,17 +571,36 @@ document.querySelector('.employee-btn, .employee-register-btn').addEventListener
         confirmMessage = `¿Está seguro de que desea registrar al empleado "${firstName} ${lastName}" en el departamento de ${departmentNames[department]}?`;
     }
     
-    if (typeof systemMessages !== 'undefined') {
-        systemMessages.showDelete(
+    // ✅ CÓDIGO CORREGIDO
+if (typeof systemMessages !== 'undefined') {
+    if (isEdit) {
+        // Modo edición: modal amarillo de actualización
+        systemMessages.showUpdate(
             confirmMessage,
             function() {
                 document.querySelector('.admin-register-form').submit();
+            },
+            function() {
+                console.log('Edición cancelada');
             }
         );
     } else {
-        if (confirm(confirmMessage)) {
-            document.querySelector('.admin-register-form').submit();
-        }
+        // Modo registro: modal verde de confirmación
+        systemMessages.showSuccess(
+            confirmMessage,
+            function() {
+                document.querySelector('.admin-register-form').submit();
+            },
+            function() {
+                console.log('Registro cancelado');
+            }
+        );
     }
+} else {
+    // Fallback si systemMessages no está disponible
+    if (confirm(confirmMessage)) {
+        document.querySelector('.admin-register-form').submit();
+    }
+}
 });
 </script>
