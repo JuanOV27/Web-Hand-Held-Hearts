@@ -416,23 +416,49 @@ if ($order['status'] === 'delivered') {
                 </div>
             </div>
 
-            <!-- Items del pedido -->
-            <div class="order-items-section">
-                <h4>Productos del Pedido</h4>
+            <div class="order-items">
+                <h3>Productos (3)</h3>
                 <div class="items-list">
-                    <?php foreach ($orderItems as $item): ?>
-                        <div class="item-card">
+                                            <div class="item-card">
                             <div class="item-info">
-                                <h5><?php echo htmlspecialchars($item['product_name']); ?></h5>
-                                <p>Cantidad: <?php echo $item['quantity']; ?></p>
-                                <p>Precio unitario: $<?php echo number_format($item['unit_price'], 0); ?></p>
-                            </div>
+                                <h4>Abyss Rex Articulado Premium – Señor de las Profundidades</h4>
+                                <div class="item-details">
+                                    <span>Cantidad: 1</span>
+                                    <span>Precio: $120,000</span>
+                                                                    </div>
+                                
+                                <!-- NUEVA SECCIÓN: Botón para dejar review -->
+                                                            </div>
                             <div class="item-total">
-                                $<?php echo number_format($item['quantity'] * $item['unit_price'], 0); ?>
-                            </div>
+                                $120,000                            </div>
                         </div>
-                    <?php endforeach; ?>
-                </div>
+                                            <div class="item-card">
+                            <div class="item-info">
+                                <h4>Pyrodrake Articulado Premium – Dragón Volcánico</h4>
+                                <div class="item-details">
+                                    <span>Cantidad: 1</span>
+                                    <span>Precio: $125,000</span>
+                                                                    </div>
+                                
+                                <!-- NUEVA SECCIÓN: Botón para dejar review -->
+                                                            </div>
+                            <div class="item-total">
+                                $125,000                            </div>
+                        </div>
+                                            <div class="item-card">
+                            <div class="item-info">
+                                <h4>Tempest Gigantus Articulado Premium – Titán de las Tormentas</h4>
+                                <div class="item-details">
+                                    <span>Cantidad: 1</span>
+                                    <span>Precio: $130,000</span>
+                                                                    </div>
+                                
+                                <!-- NUEVA SECCIÓN: Botón para dejar review -->
+                                                            </div>
+                            <div class="item-total">
+                                $130,000                            </div>
+                        </div>
+                                    </div>
             </div>
 
             <!-- NUEVO: Sistema de progreso de fases -->

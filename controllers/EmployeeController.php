@@ -159,9 +159,540 @@ class EmployeeController {
     redirect('index.php?controller=employee&action=manageOrders');
 }
 
-    
 /**
- * Ver detalles de un pedido específico - MÉTODO ACTUALIZADO
+ * Ver todas las notificaciones del administrador
+ */
+public function notifications() {
+    if (!isLoggedIn() || !isAdmin()) {
+        setWarningMessage('Acceso denegado.');
+        redirect('index.php?controller=user&action=login');
+        return;
+    }
+
+    require_once 'utils/notification_functions.php';
+    
+    $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+    $filter = $_GET['filter'] ?? 'all'; // all, unread, read
+    $type = $_GET['type'] ?? 'all'; // all, low_stock, payment_review, review_request, etc.
+    
+    $userId = getUserId();
+    
+    // Construir consulta base
+    $database = new Database();
+    $db = $database->getConnection();
+    
+    $whereConditions = ["user_id = :user_id"];
+    $params = [':user_id' => $userId];
+    
+    // Aplicar filtros
+    if ($filter === 'unread') {
+        $whereConditions[] = "read_at IS NULL";
+    } elseif ($filter === 'read') {
+        $whereConditions[] = "read_at IS NOT NULL";
+    }
+    
+    if ($type !== 'all') {
+        $whereConditions[] = "type = :type";
+        $params[':type'] = $type;
+    }
+    
+    $whereClause = "WHERE " . implode(" AND ", $whereConditions);
+    
+    // Obtener total
+    $countQuery = "SELECT COUNT(*) as total FROM notifications {$whereClause}";
+    $stmt = $db->prepare($countQuery);
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value);
+    }
+    $stmt->execute();
+    $total = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    
+    // Configuración de paginación
+    $limit = 20;
+    $totalPages = ceil($total / $limit);
+    $offset = ($page - 1) * $limit;
+    
+    // Obtener notificaciones
+    $query = "SELECT id, title, message, type, action_url, created_at, read_at 
+              FROM notifications 
+              {$whereClause} 
+              ORDER BY created_at DESC 
+              LIMIT {$limit} OFFSET {$offset}";
+    
+    $stmt = $db->prepare($query);
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value);
+    }
+    $stmt->execute();
+    $notifications = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Obtener estadísticas
+    $stats = getNotificationStats($userId);
+    
+    // Obtener tipos de notificaciones disponibles
+    $typesQuery = "SELECT DISTINCT type FROM notifications WHERE user_id = :user_id ORDER BY type";
+    $stmt = $db->prepare($typesQuery);
+    $stmt->bindParam(':user_id', $userId);
+    $stmt->execute();
+    $availableTypes = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    
+    include_once VIEWS_PATH . 'templates/header.php';
+    include_once VIEWS_PATH . 'admin/notifications.php';
+    include_once VIEWS_PATH . 'templates/footer.php';
+}
+
+/**
+ * Marcar notificación como leída (AJAX)
+ */
+public function markNotificationRead() {
+    if (!isLoggedIn() || !isEmployee()) {
+        echo json_encode(['success' => false, 'message' => 'Acceso denegado']);
+        return;
+    }
+    
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        echo json_encode(['success' => false, 'message' => 'Método no permitido']);
+        return;
+    }
+    
+    $notificationId = $_POST['notification_id'] ?? null;
+    
+    if (!$notificationId) {
+        echo json_encode(['success' => false, 'message' => 'ID de notificación requerido']);
+        return;
+    }
+    
+    require_once 'utils/notification_functions_simple.php';
+    
+    $success = markNotificationAsRead($notificationId, getUserId());
+    
+    echo json_encode([
+        'success' => $success,
+        'message' => $success ? 'Notificación marcada como leída' : 'Error al marcar notificación'
+    ]);
+}
+/**
+ * Marcar todas las notificaciones como leídas (AJAX)
+ */
+public function markAllNotificationsRead() {
+    if (!isLoggedIn() || !isEmployee()) {
+        echo json_encode(['success' => false, 'message' => 'Acceso denegado']);
+        return;
+    }
+    
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        echo json_encode(['success' => false, 'message' => 'Método no permitido']);
+        return;
+    }
+    
+    require_once 'utils/notification_functions_simple.php';
+    
+    $success = markAllNotificationsAsRead(getUserId());
+    
+    echo json_encode([
+        'success' => $success,
+        'message' => $success ? 'Todas las notificaciones marcadas como leídas' : 'Error al marcar notificaciones'
+    ]);
+}
+
+/**
+ * Obtener conteo de notificaciones (AJAX)
+ */
+public function getNotificationCount() {
+    if (!isLoggedIn() || !isEmployee()) {
+        echo json_encode(['success' => false, 'message' => 'Acceso denegado']);
+        return;
+    }
+    
+    require_once 'utils/notification_functions_simple.php';
+    
+    $stats = getNotificationStats(getUserId());
+    
+    echo json_encode([
+        'success' => true,
+        'count' => $stats['unread']
+    ]);
+}
+
+/**
+ * Stream de notificaciones en tiempo real (SSE)
+ */
+public function notificationStream() {
+    if (!isLoggedIn() || !isAdmin()) {
+        http_response_code(403);
+        exit;
+    }
+    
+    // Configurar headers para SSE
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    header('X-Accel-Buffering: no'); // Para nginx
+    
+    // Función para enviar datos
+    function sendNotificationData($data) {
+        echo "data: " . json_encode($data) . "\n\n";
+        if (ob_get_level()) {
+            ob_flush();
+        }
+        flush();
+    }
+    
+    require_once 'utils/notification_functions.php';
+    
+    $userId = getUserId();
+    $lastCheck = time();
+    
+    // Enviar heartbeat inicial
+    sendNotificationData(['type' => 'heartbeat', 'timestamp' => time()]);
+    
+    // Loop para verificar nuevas notificaciones
+    $maxIterations = 300; // 5 minutos máximo
+    $iteration = 0;
+    
+    while ($iteration < $maxIterations && connection_status() == CONNECTION_NORMAL) {
+        $iteration++;
+        
+        try {
+            $database = new Database();
+            $db = $database->getConnection();
+            
+            // Verificar nuevas notificaciones desde la última verificación
+            $query = "SELECT id, title, message, type, action_url, created_at 
+                      FROM notifications 
+                      WHERE user_id = :user_id 
+                      AND created_at > FROM_UNIXTIME(:last_check)
+                      AND read_at IS NULL
+                      ORDER BY created_at DESC";
+            
+            $stmt = $db->prepare($query);
+            $stmt->bindParam(':user_id', $userId);
+            $stmt->bindParam(':last_check', $lastCheck);
+            $stmt->execute();
+            
+            $newNotifications = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            foreach ($newNotifications as $notification) {
+                sendNotificationData([
+                    'type' => 'new_notification',
+                    'id' => $notification['id'],
+                    'title' => $notification['title'],
+                    'message' => $notification['message'],
+                    'notification_type' => $notification['type'],
+                    'action_url' => $notification['action_url'],
+                    'timestamp' => strtotime($notification['created_at'])
+                ]);
+            }
+            
+            $lastCheck = time();
+            
+            // Enviar heartbeat cada 30 segundos
+            if ($iteration % 30 == 0) {
+                sendNotificationData(['type' => 'heartbeat', 'timestamp' => time()]);
+            }
+            
+            sleep(1); // Esperar 1 segundo
+            
+        } catch (Exception $e) {
+            error_log("Error en notification stream: " . $e->getMessage());
+            sendNotificationData(['type' => 'error', 'message' => 'Error interno']);
+            break;
+        }
+        
+        // Verificar si la conexión está cerrada
+        if (connection_aborted()) {
+            break;
+        }
+    }
+    
+    exit;
+}
+
+/**
+ * Ejecutar verificaciones automáticas de notificaciones (para cron job)
+ */
+public function runNotificationChecks() {
+    // Esta función puede ser llamada desde un cron job
+    // Solo permitir acceso desde localhost o con token especial
+    
+    $allowedIps = ['127.0.0.1', '::1'];
+    $clientIp = $_SERVER['REMOTE_ADDR'] ?? '';
+    $token = $_GET['token'] ?? '';
+    
+    // Token secreto para acceso desde cron
+    $validToken = md5('notification_check_' . date('Y-m-d'));
+    
+    if (!in_array($clientIp, $allowedIps) && $token !== $validToken) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Acceso denegado']);
+        return;
+    }
+    
+    require_once 'utils/notification_functions.php';
+    
+    $success = runNotificationChecks();
+    
+    echo json_encode([
+        'success' => $success,
+        'timestamp' => date('Y-m-d H:i:s'),
+        'message' => $success ? 'Verificaciones completadas' : 'Error en verificaciones'
+    ]);
+}
+
+/**
+ * Eliminar notificación
+ */
+public function deleteNotification() {
+    if (!isLoggedIn() || !isAdmin()) {
+        echo json_encode(['success' => false, 'message' => 'Acceso denegado']);
+        return;
+    }
+    
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        echo json_encode(['success' => false, 'message' => 'Método no permitido']);
+        return;
+    }
+    
+    $notificationId = $_POST['notification_id'] ?? null;
+    
+    if (!$notificationId) {
+        echo json_encode(['success' => false, 'message' => 'ID de notificación requerido']);
+        return;
+    }
+    
+    $database = new Database();
+    $db = $database->getConnection();
+    
+    $query = "DELETE FROM notifications 
+              WHERE id = :notification_id AND user_id = :user_id";
+    
+    $stmt = $db->prepare($query);
+    $stmt->bindParam(':notification_id', $notificationId);
+    $stmt->bindParam(':user_id', getUserId());
+    
+    $success = $stmt->execute();
+    
+    echo json_encode([
+        'success' => $success,
+        'message' => $success ? 'Notificación eliminada' : 'Error al eliminar notificación'
+    ]);
+}
+
+/**
+ * Configurar preferencias de notificaciones
+ */
+public function notificationSettings() {
+    if (!isLoggedIn() || !isAdmin()) {
+        setWarningMessage('Acceso denegado.');
+        redirect('index.php?controller=user&action=login');
+        return;
+    }
+    
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        // Guardar configuraciones
+        $settings = [
+            'email_notifications' => isset($_POST['email_notifications']) ? 1 : 0,
+            'low_stock_alerts' => isset($_POST['low_stock_alerts']) ? 1 : 0,
+            'payment_alerts' => isset($_POST['payment_alerts']) ? 1 : 0,
+            'review_alerts' => isset($_POST['review_alerts']) ? 1 : 0,
+            'order_alerts' => isset($_POST['order_alerts']) ? 1 : 0
+        ];
+        
+        $database = new Database();
+        $db = $database->getConnection();
+        $userId = getUserId();
+        
+        foreach ($settings as $key => $value) {
+            $query = "INSERT INTO user_preferences (user_id, preference_key, preference_value) 
+                      VALUES (:user_id, :key, :value) 
+                      ON DUPLICATE KEY UPDATE preference_value = :value";
+            
+            $stmt = $db->prepare($query);
+            $stmt->bindParam(':user_id', $userId);
+            $stmt->bindParam(':key', $key);
+            $stmt->bindParam(':value', $value);
+            $stmt->execute();
+        }
+        
+        setSuccessMessage('Configuraciones de notificaciones guardadas correctamente');
+        redirect('index.php?controller=admin&action=notificationSettings');
+        return;
+    }
+    
+    // Obtener configuraciones actuales
+    $database = new Database();
+    $db = $database->getConnection();
+    $userId = getUserId();
+    
+    $query = "SELECT preference_key, preference_value 
+              FROM user_preferences 
+              WHERE user_id = :user_id";
+    
+    $stmt = $db->prepare($query);
+    $stmt->bindParam(':user_id', $userId);
+    $stmt->execute();
+    
+    $preferences = [];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $preferences[$row['preference_key']] = $row['preference_value'];
+    }
+    
+    // Valores por defecto
+    $defaultSettings = [
+        'email_notifications' => 1,
+        'low_stock_alerts' => 1,
+        'payment_alerts' => 1,
+        'review_alerts' => 1,
+        'order_alerts' => 1
+    ];
+    
+    foreach ($defaultSettings as $key => $value) {
+        if (!isset($preferences[$key])) {
+            $preferences[$key] = $value;
+        }
+    }
+    
+    include_once VIEWS_PATH . 'templates/header.php';
+    include_once VIEWS_PATH . 'admin/notification_settings.php';
+    include_once VIEWS_PATH . 'templates/footer.php';
+}
+
+/**
+ * Dashboard de notificaciones con estadísticas
+ */
+public function notificationDashboard() {
+    if (!isLoggedIn() || !isAdmin()) {
+        setWarningMessage('Acceso denegado.');
+        redirect('index.php?controller=user&action=login');
+        return;
+    }
+    
+    require_once 'utils/notification_functions.php';
+    
+    $database = new Database();
+    $db = $database->getConnection();
+    
+    // Estadísticas generales del sistema
+    $stats = [];
+    
+    // Productos con stock bajo
+    $query = "SELECT COUNT(*) as count FROM products 
+              WHERE type = 'stock' AND status = 'active' 
+              AND stock <= min_stock AND stock > 0";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $stats['low_stock_products'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    
+    // Productos agotados
+    $query = "SELECT COUNT(*) as count FROM products 
+              WHERE type = 'stock' AND status = 'active' AND stock = 0";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $stats['out_of_stock_products'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    
+    // Pagos pendientes
+    $query = "SELECT COUNT(*) as count FROM orders 
+              WHERE payment_status = 'pending' 
+              AND payment_proof IS NOT NULL 
+              AND status != 'cancelled'";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $stats['pending_payments'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    
+    // Pedidos entregados sin reseñas
+    $query = "SELECT COUNT(DISTINCT o.id) as count 
+              FROM orders o
+              LEFT JOIN reviews r ON r.order_id = o.id
+              WHERE o.status = 'delivered' 
+              AND r.id IS NULL
+              AND o.delivered_at < DATE_SUB(NOW(), INTERVAL 3 DAY)
+              AND o.delivered_at > DATE_SUB(NOW(), INTERVAL 30 DAY)";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $stats['review_opportunities'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    
+    // Notificaciones por tipo en los últimos 7 días
+    $query = "SELECT type, COUNT(*) as count 
+              FROM notifications 
+              WHERE created_at > DATE_SUB(NOW(), INTERVAL 7 DAY)
+              GROUP BY type
+              ORDER BY count DESC";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $notificationsByType = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Actividad de notificaciones por día (últimos 30 días)
+    $query = "SELECT DATE(created_at) as date, COUNT(*) as count 
+              FROM notifications 
+              WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)
+              GROUP BY DATE(created_at)
+              ORDER BY date";
+    $stmt = $db->prepare($query);
+    $stmt->execute();
+    $dailyActivity = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    include_once VIEWS_PATH . 'templates/header.php';
+    include_once VIEWS_PATH . 'admin/notification_dashboard.php';
+    include_once VIEWS_PATH . 'templates/footer.php';
+}
+
+/**
+ * MÉTODO ALTERNATIVO: Si el anterior no funciona, usar este que es más directo
+ */
+private function getOrderDetailsDebug($db, $orderId, $employeeId) {
+    try {
+        // Primero verificar que el pedido existe y está asignado al empleado
+        $checkQuery = "SELECT COUNT(*) as total FROM orders 
+                       WHERE id = :order_id AND assigned_employee_id = :employee_id";
+        $stmt = $db->prepare($checkQuery);
+        $stmt->bindParam(':order_id', $orderId);
+        $stmt->bindParam(':employee_id', $employeeId);
+        $stmt->execute();
+        $count = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+        
+        if ($count == 0) {
+            error_log("DEBUG: No se encontró pedido $orderId para empleado $employeeId");
+            
+            // Verificar si el pedido existe
+            $existsQuery = "SELECT id, assigned_employee_id FROM orders WHERE id = :order_id";
+            $stmt = $db->prepare($existsQuery);
+            $stmt->bindParam(':order_id', $orderId);
+            $stmt->execute();
+            $orderCheck = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if ($orderCheck) {
+                error_log("DEBUG: Pedido existe pero está asignado al empleado ID: " . $orderCheck['assigned_employee_id']);
+            } else {
+                error_log("DEBUG: Pedido no existe en la base de datos");
+            }
+            
+            return false;
+        }
+        
+        // Si llegamos aquí, el pedido existe y está asignado al empleado
+        $query = "SELECT o.*, 
+                         u.username as customer_name, 
+                         u.email as customer_email,
+                         e.username as employee_name
+                  FROM orders o
+                  LEFT JOIN users u ON o.user_id = u.id
+                  LEFT JOIN users e ON o.assigned_employee_id = e.id
+                  WHERE o.id = :order_id";
+        
+        $stmt = $db->prepare($query);
+        $stmt->bindParam(':order_id', $orderId);
+        $stmt->execute();
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+        
+    } catch (Exception $e) {
+        error_log("Error en getOrderDetailsDebug: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Ver detalles de un pedido específico - MÉTODO ACTUALIZADO CON DEBUG
  */
 public function viewOrder() {
     if (!isLoggedIn() || !isEmployee()) {
@@ -173,32 +704,30 @@ public function viewOrder() {
     $orderId = $_GET['id'] ?? 0;
     $employeeId = getUserId();
 
+    // Log para debug
+    error_log("DEBUG viewOrder: Intentando acceder al pedido $orderId con empleado $employeeId");
+
     $database = new Database();
     $db = $database->getConnection();
 
-    // Obtener detalles del pedido
-    $order = $this->getOrderDetails($db, $orderId, $employeeId);
+    // Usar método debug para obtener más información
+    $order = $this->getOrderDetailsDebug($db, $orderId, $employeeId);
     
     if (!$order) {
-        setWarningMessage('Pedido no encontrado o no tienes permisos para verlo.');
+        // Proporcionar mensaje más específico
+        setWarningMessage('Pedido no encontrado o no tienes permisos para verlo. (ID: ' . $orderId . ', Empleado: ' . $employeeId . ')');
         redirect('index.php?controller=employee&action=manageOrders');
         return;
     }
 
-    // Obtener items del pedido
+    // Resto del código igual...
     $orderItems = $this->getOrderItems($db, $orderId);
-    
-    // Obtener historial del pedido
     $orderHistory = $this->getOrderHistory($db, $orderId);
-    
-    // Obtener mensajes del chat
     $chatMessages = $this->getChatMessagesInternal($db, $orderId);
     
-    // CORREGIDO: Cargar reseñas de forma segura
     $productReviews = [];
     if ($order['status'] === 'delivered') {
         try {
-            // Solo cargar reseñas si el pedido está entregado
             $productReviews = $this->getOrderProductReviewsSafe($orderId, $order['user_id']);
         } catch (Exception $e) {
             error_log("Error cargando reseñas en viewOrder: " . $e->getMessage());
@@ -206,7 +735,6 @@ public function viewOrder() {
         }
     }
     
-    // Verificar si existe reporte de proceso
     $processReport = null;
     if ($order['status'] === 'delivered') {
         try {
@@ -1153,35 +1681,39 @@ public function downloadProcessReport() {
     }
 
     /**
-     * Obtener detalles completos del pedido
-     */
-    private function getOrderDetails($db, $orderId, $employeeId) {
-        try {
-            $query = "SELECT o.*, u.username as customer_name, u.email as customer_email,
-                             e.username as employee_name
-                      FROM orders o
-                      LEFT JOIN users u ON o.user_id = u.id
-                      LEFT JOIN users e ON o.assigned_employee_id = e.id
-                      WHERE o.id = :order_id 
-                      AND (o.assigned_employee_id = :employee_id OR EXISTS(
-                          SELECT 1 FROM order_authorizations oa 
-                          WHERE oa.order_id = o.id 
-                          AND oa.authorized_employee_id = :employee_id 
-                          AND oa.is_active = 1
-                      ))";
-            
-            $stmt = $db->prepare($query);
-            $stmt->bindParam(':order_id', $orderId);
-            $stmt->bindParam(':employee_id', $employeeId);
-            $stmt->execute();
-            
-            return $stmt->fetch(PDO::FETCH_ASSOC);
-        } catch (Exception $e) {
-            error_log("Error al obtener detalles del pedido: " . $e->getMessage());
-            return false;
-        }
+ * Obtener detalles completos del pedido - MÉTODO CORREGIDO
+ */
+private function getOrderDetails($db, $orderId, $employeeId) {
+    try {
+        // CORREGIR: Usar el nombre correcto del campo según orders.sql
+        $query = "SELECT o.*, 
+                         u.username as customer_name, 
+                         u.email as customer_email,
+                         e.username as employee_name
+                  FROM orders o
+                  LEFT JOIN users u ON o.user_id = u.id  -- Campo correcto según orders.sql
+                  LEFT JOIN users e ON o.assigned_employee_id = e.id
+                  WHERE o.id = :order_id 
+                  AND o.assigned_employee_id = :employee_id";
+        
+        $stmt = $db->prepare($query);
+        $stmt->bindParam(':order_id', $orderId);
+        $stmt->bindParam(':employee_id', $employeeId);
+        $stmt->execute();
+        
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        // Log para debug
+        error_log("DEBUG: Query ejecutada para order_id: $orderId, employee_id: $employeeId");
+        error_log("DEBUG: Resultado: " . ($result ? "ENCONTRADO" : "NO ENCONTRADO"));
+        
+        return $result;
+        
+    } catch (Exception $e) {
+        error_log("Error al obtener detalles del pedido: " . $e->getMessage());
+        return false;
     }
-
+}
     /**
      * Obtener items del pedido
      */
