@@ -364,46 +364,112 @@ echo renderSystemMessages();
     <?php if ($order['customer_confirmed_at'] || $order['employee_confirmed_at']): ?>
         <div class="delivery-status-panel">
             <h3>
-                <img src="public/icons/me-gusta.png" alt="Confirmado">
+                <img src="public/icons/me-gusta.png" alt="Confirmado" style="width:18px;height:18px;">
                 📋 Estado de Confirmación de Entrega
             </h3>
             
-            <div class="confirmation-grid">
-                <?php if ($order['customer_confirmed_at']): ?>
-                    <div class="confirmation-item customer-confirmed">
-                        <div class="confirmation-icon">
-                            <img src="public/icons/usuario.png" alt="Cliente">
+            <div class="confirmation-panel-organized">
+                <div class="confirmation-row">
+                    <?php if ($order['customer_confirmed_at']): ?>
+                        <div class="confirmation-item customer-confirmed">
+                            <div class="confirmation-icon">
+                                <img src="public/icons/usuario.png" alt="Cliente" style="width:22px;height:22px;">
+                            </div>
+                            <div class="confirmation-details">
+                                <h4 style="margin-bottom:6px;">✅ Confirmado por Cliente</h4>
+                                <p><strong>Fecha:</strong> <?php echo date('d/m/Y H:i', strtotime($order['customer_confirmed_at'])); ?></p>
+                                <?php if ($order['customer_delivery_notes']): ?>
+                                    <p><strong>Comentarios:</strong> <?php echo htmlspecialchars($order['customer_delivery_notes']); ?></p>
+                                <?php endif; ?>
+                                <?php if ($order['delivery_proof_image']): ?>
+                                    <p>
+                                        <strong>Foto adjunta:</strong> 
+                                        <a href="<?php echo $order['delivery_proof_image']; ?>" target="_blank" class="photo-link">
+                                            <img src="public/icons/imagen.png" alt="Foto" style="width:18px;height:18px;vertical-align:middle;"> Ver foto de entrega
+                                        </a>
+                                    </p>
+                                <?php endif; ?>
+                            </div>
                         </div>
-                        <div class="confirmation-details">
-                            <h4>✅ Confirmado por Cliente</h4>
-                            <p><strong>Fecha:</strong> <?php echo date('d/m/Y H:i', strtotime($order['customer_confirmed_at'])); ?></p>
-                            <?php if ($order['customer_delivery_notes']): ?>
-                                <p><strong>Comentarios:</strong> <?php echo htmlspecialchars($order['customer_delivery_notes']); ?></p>
-                            <?php endif; ?>
-                            <?php if ($order['delivery_proof_image']): ?>
-                                <p>
-                                    <strong>Foto adjunta:</strong> 
-                                    <a href="<?php echo $order['delivery_proof_image']; ?>" target="_blank" class="photo-link">
-                                        📸 Ver foto de entrega
-                                    </a>
-                                </p>
-                            <?php endif; ?>
+                    <?php endif; ?>
+                    
+                    <?php if ($order['employee_confirmed_at']): ?>
+                        <div class="confirmation-item employee-confirmed">
+                            <div class="confirmation-icon">
+                                <img src="public/icons/empleado.png" alt="Empleado" style="width:22px;height:22px;">
+                            </div>
+                            <div class="confirmation-details">
+                                <h4 style="margin-bottom:6px;">✅ Confirmado por Empleado</h4>
+                                <p><strong>Fecha:</strong> <?php echo date('d/m/Y H:i', strtotime($order['employee_confirmed_at'])); ?></p>
+                                <p><strong>Empleado:</strong> <?php echo htmlspecialchars($order['employee_name']); ?></p>
+                            </div>
                         </div>
-                    </div>
-                <?php endif; ?>
-                
-                <?php if ($order['employee_confirmed_at']): ?>
-                    <div class="confirmation-item employee-confirmed">
-                        <div class="confirmation-icon">
-                            <img src="public/icons/empleado.png" alt="Empleado">
-                        </div>
-                        <div class="confirmation-details">
-                            <h4>✅ Confirmado por Empleado</h4>
-                            <p><strong>Fecha:</strong> <?php echo date('d/m/Y H:i', strtotime($order['employee_confirmed_at'])); ?></p>
-                            <p><strong>Empleado:</strong> <?php echo htmlspecialchars($order['employee_name']); ?></p>
-                        </div>
-                    </div>
-                <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <style>
+            .confirmation-panel-organized {
+                background: #f9f9f9;
+                border-radius: 12px;
+                padding: 22px 18px;
+                box-shadow: 0 2px 10px rgba(155,77,202,0.06);
+                margin-bottom: 18px;
+            }
+            .confirmation-row {
+                display: flex;
+                gap: 30px;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+            }
+            .confirmation-item {
+                background: #fff;
+                border-radius: 10px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+                padding: 16px 14px;
+                display: flex;
+                align-items: flex-start;
+                min-width: 260px;
+                flex: 1 1 260px;
+                margin-bottom: 10px;
+            }
+            .confirmation-icon {
+                margin-right: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 22px;
+            }
+            .confirmation-details h4 {
+                font-size: 1rem;
+                color: #9b4dca;
+                margin: 0 0 6px 0;
+            }
+            .confirmation-details p {
+                margin: 4px 0;
+                font-size: 0.97rem;
+                color: #333;
+            }
+            .photo-link {
+                color: #c8aa39;
+                text-decoration: underline;
+                font-size: 0.95rem;
+                margin-left: 2px;
+            }
+            .photo-link img {
+                vertical-align: middle;
+                margin-right: 4px;
+            }
+            @media (max-width: 700px) {
+                .confirmation-row {
+                    flex-direction: column;
+                    gap: 14px;
+                }
+                .confirmation-item {
+                    min-width: 0;
+                    width: 100%;
+                }
+            }
+            </style>
             </div>
             
             <?php if ($order['delivery_confirmation_type'] === 'both'): ?>

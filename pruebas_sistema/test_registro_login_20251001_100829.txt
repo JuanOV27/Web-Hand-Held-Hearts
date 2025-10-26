@@ -1,0 +1,51 @@
+[2025-10-01 10:08:29] ============================================================
+[2025-10-01 10:08:29] PRUEBA: REGISTRO Y LOGIN DE NUEVO USUARIO
+[2025-10-01 10:08:29] ============================================================
+[2025-10-01 10:08:29] Usuario: test_user_20251001100829_sdxa
+[2025-10-01 10:08:29] Email: test_20251001100829_sdxa@test.com
+[2025-10-01 10:08:29] Password: TestPassword123!
+[2025-10-01 10:08:29] ============================================================
+[2025-10-01 10:08:40] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:08:40] ------------------------------------------------------------
+[2025-10-01 10:08:40] 
+[1.1] Cargando pagina principal...
+[2025-10-01 10:08:50] APROBADO: Pagina principal cargada
+[2025-10-01 10:08:50] 
+[1.2] Navegando al formulario de registro...
+[2025-10-01 10:09:03] NO APROBADO: No se pudo navegar al formulario de registro
+[2025-10-01 10:09:03] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_nav_registro_20251001_100903.png
+[2025-10-01 10:09:03] 
+ERROR: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff675b11eb5+80197]
+	GetHandleVerifier [0x0x7ff675b11f10+80288]
+	(No symbol) [0x0x7ff6758902fa]
+	(No symbol) [0x0x7ff6758e7cd7]
+	(No symbol) [0x0x7ff6758e7f9c]
+	(No symbol) [0x0x7ff67593ba87]
+	(No symbol) [0x0x7ff6759103bf]
+	(No symbol) [0x0x7ff6759387fb]
+	(No symbol) [0x0x7ff675910153]
+	(No symbol) [0x0x7ff6758d8b02]
+	(No symbol) [0x0x7ff6758d98d3]
+	GetHandleVerifier [0x0x7ff675dce83d+2949837]
+	GetHandleVerifier [0x0x7ff675dc8c6a+2926330]
+	GetHandleVerifier [0x0x7ff675de86c7+3055959]
+	GetHandleVerifier [0x0x7ff675b2cfee+191102]
+	GetHandleVerifier [0x0x7ff675b350af+224063]
+	GetHandleVerifier [0x0x7ff675b1af64+117236]
+	GetHandleVerifier [0x0x7ff675b1b119+117673]
+	GetHandleVerifier [0x0x7ff675b010a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:09:03] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_100903.png
+[2025-10-01 10:09:03] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:09:03] 
+Tiempo total de ejecucion: 33.78 segundos
+[2025-10-01 10:09:05] Navegador cerrado correctamente
+[2025-10-01 10:09:05] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_registro_login_20251001_100829.txt
+[2025-10-01 10:09:05] ============================================================

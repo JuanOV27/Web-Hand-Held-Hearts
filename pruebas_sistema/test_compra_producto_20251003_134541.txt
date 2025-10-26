@@ -1,0 +1,118 @@
+[2025-10-03 13:45:41] ============================================================
+[2025-10-03 13:45:41] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-03 13:45:41] ============================================================
+[2025-10-03 13:45:41] Usuario: test_buyer_20251003134541_nyg9
+[2025-10-03 13:45:41] Email: test_buyer_20251003134541_nyg9@test.com
+[2025-10-03 13:45:41] Password: TestPassword123!
+[2025-10-03 13:45:41] ============================================================
+[2025-10-03 13:45:42] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-03 13:45:42] ------------------------------------------------------------
+[2025-10-03 13:45:42] 
+[1.1] Navegando al formulario de registro...
+[2025-10-03 13:45:49] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-03 13:45:51] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-03 13:45:53] APROBADO: Formulario de registro cargado
+[2025-10-03 13:45:53] 
+[1.2] Completando formulario de registro...
+[2025-10-03 13:45:54] Username ingresado: test_buyer_20251003134541_nyg9
+[2025-10-03 13:45:54] Email ingresado: test_buyer_20251003134541_nyg9@test.com
+[2025-10-03 13:45:54] Passwords ingresadas
+[2025-10-03 13:45:54] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-03 13:45:55] Fecha seleccionada: dia=6, mes=6, anio=2001
+[2025-10-03 13:45:55] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-03 13:45:56] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-03 13:45:56] Terminos aceptados
+[2025-10-03 13:45:56] 
+[1.5] Enviando formulario de registro...
+[2025-10-03 13:45:57] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-03 13:46:01] APROBADO: Usuario registrado exitosamente
+[2025-10-03 13:46:01] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-03 13:46:01] ------------------------------------------------------------
+[2025-10-03 13:46:01] 
+[2.1] Navegando al formulario de login...
+[2025-10-03 13:46:04] 
+[2.2] Completando formulario de login...
+[2025-10-03 13:46:07] Click exitoso en boton de login (metodo normal)
+[2025-10-03 13:46:11] APROBADO: Login exitoso
+[2025-10-03 13:46:11] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-03 13:46:11] ------------------------------------------------------------
+[2025-10-03 13:46:11] 
+[3.1] Buscando productos destacados en la pagina principal...
+[2025-10-03 13:46:13] 
+[3.2] Buscando botones 'Ver detalles'...
+[2025-10-03 13:46:13] Encontrados 5 productos con 'Ver detalles'
+[2025-10-03 13:46:13] Producto seleccionado: Figura Articulada Premium - Big Boss Naked Snake - Edición Selva
+[2025-10-03 13:46:14] 
+[3.3] Haciendo clic en 'Ver detalles'...
+[2025-10-03 13:46:15] Click exitoso en boton 'Ver detalles' (metodo normal)
+[2025-10-03 13:46:18] APROBADO: Página de detalles del producto cargada
+[2025-10-03 13:46:18] 
+[3.4] Haciendo scroll para encontrar boton de compra...
+[2025-10-03 13:46:20] 
+[3.5] Buscando y haciendo clic en 'Comprar ahora'...
+[2025-10-03 13:46:22] Click exitoso en boton 'Comprar ahora' (metodo normal)
+[2025-10-03 13:46:25] APROBADO: Producto agregado y redirigido a checkout/carrito
+[2025-10-03 13:46:25] 
+[FASE 4] COMPLETAR PROCESO DE COMPRA DIRECTA
+[2025-10-03 13:46:25] ------------------------------------------------------------
+[2025-10-03 13:46:25] 
+[4.1] Verificando que estamos en la página de checkout...
+[2025-10-03 13:46:27] APROBADO: Página de checkout cargada
+[2025-10-03 13:46:27] 
+[4.2] Completando información de contacto...
+[2025-10-03 13:46:27] Nombre completo ingresado
+[2025-10-03 13:46:27] Teléfono ingresado
+[2025-10-03 13:46:27] 
+[4.3] Completando información de envío...
+[2025-10-03 13:46:27] Haciendo scroll gradual hacia los selectores...
+[2025-10-03 13:46:31] Buscando selector de departamento...
+[2025-10-03 13:46:33] Encontradas 33 opciones de departamento
+[2025-10-03 13:46:33] Departamento seleccionado: Amazonas
+[2025-10-03 13:46:37] Esperando a que se carguen municipios (llamada AJAX)...
+[2025-10-03 13:46:40] Selector de municipio habilitado
+[2025-10-03 13:46:42] Encontradas 3 opciones de municipio
+[2025-10-03 13:46:42] Municipio seleccionado: Leticia
+[2025-10-03 13:46:44] Haciendo scroll gradual hacia el campo de direccion...
+[2025-10-03 13:46:48] Buscando campo de direccion...
+[2025-10-03 13:46:50] Dirección de envío ingresada
+[2025-10-03 13:46:52] Código postal ingresado
+[2025-10-03 13:46:53] 
+[4.4] Subiendo comprobante de pago...
+[2025-10-03 13:46:53] Haciendo scroll gradual hacia el campo de comprobante...
+[2025-10-03 13:46:59] No se encontró botón de seleccionar archivo, buscando input file directamente
+[2025-10-03 13:46:59] Imagen de prueba creada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_comprobante.png
+[2025-10-03 13:46:59] Comprobante de pago subido
+[2025-10-03 13:47:02] 
+[4.5] Finalizando pedido...
+[2025-10-03 13:47:02] Haciendo scroll gradual hacia el boton 'Completar Pedido'...
+[2025-10-03 13:47:06] Boton 'Completar Pedido' encontrado por ID
+[2025-10-03 13:47:08] Haciendo clic en 'Completar Pedido'...
+[2025-10-03 13:47:09] Click exitoso en boton 'Completar Pedido' (metodo normal)
+[2025-10-03 13:47:14] APROBADO: Pedido completado exitosamente
+[2025-10-03 13:47:14] 
+[FASE 5] VERIFICAR ORDEN EN HISTORIAL
+[2025-10-03 13:47:14] ------------------------------------------------------------
+[2025-10-03 13:47:14] 
+[5.1] Navegando a mis ordenes...
+[2025-10-03 13:47:15] Click exitoso en dropdown de usuario (metodo normal)
+[2025-10-03 13:47:37] APROBADO: Página de órdenes cargada
+[2025-10-03 13:47:37] 
+[5.2] Verificando ordenes en el historial...
+[2025-10-03 13:47:41] NO APROBADO: Error verificando orden: No se encontraron órdenes en el historial
+[2025-10-03 13:47:41] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_verificar_orden_20251003_134741.png
+[2025-10-03 13:47:41] 
+ERROR: No se encontraron órdenes en el historial
+[2025-10-03 13:47:41] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251003_134741.png
+[2025-10-03 13:47:41] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-03 13:47:41] 
+Tiempo total de ejecucion: 120.84 segundos
+[2025-10-03 13:47:44] Navegador cerrado correctamente
+[2025-10-03 13:47:44] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251003_134541.txt
+[2025-10-03 13:47:44] ============================================================

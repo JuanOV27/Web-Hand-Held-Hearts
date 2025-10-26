@@ -1,0 +1,155 @@
+[2025-10-01 11:12:29] ============================================================
+[2025-10-01 11:12:29] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-01 11:12:29] ============================================================
+[2025-10-01 11:12:29] Usuario: test_buyer_20251001111229_ybtm
+[2025-10-01 11:12:29] Email: test_buyer_20251001111229_ybtm@test.com
+[2025-10-01 11:12:29] Password: TestPassword123!
+[2025-10-01 11:12:29] ============================================================
+[2025-10-01 11:12:36] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 11:12:36] ------------------------------------------------------------
+[2025-10-01 11:12:36] 
+[1.1] Navegando al formulario de registro...
+[2025-10-01 11:12:42] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-01 11:12:45] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-01 11:12:47] APROBADO: Formulario de registro cargado
+[2025-10-01 11:12:47] 
+[1.2] Completando formulario de registro...
+[2025-10-01 11:12:47] Username ingresado: test_buyer_20251001111229_ybtm
+[2025-10-01 11:12:47] Email ingresado: test_buyer_20251001111229_ybtm@test.com
+[2025-10-01 11:12:48] Passwords ingresadas
+[2025-10-01 11:12:48] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-01 11:12:49] Fecha seleccionada: dia=20, mes=6, anio=1997
+[2025-10-01 11:12:49] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-01 11:12:49] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 11:12:49] Terminos aceptados
+[2025-10-01 11:12:49] 
+[1.5] Enviando formulario de registro...
+[2025-10-01 11:12:51] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 11:12:55] APROBADO: Usuario registrado exitosamente
+[2025-10-01 11:12:55] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-01 11:12:55] ------------------------------------------------------------
+[2025-10-01 11:12:55] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 11:12:58] 
+[2.2] Completando formulario de login...
+[2025-10-01 11:13:00] Click exitoso en boton de login (metodo normal)
+[2025-10-01 11:13:04] APROBADO: Login exitoso
+[2025-10-01 11:13:04] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-01 11:13:04] ------------------------------------------------------------
+[2025-10-01 11:13:04] 
+[3.1] Buscando productos destacados en la pagina principal...
+[2025-10-01 11:13:06] 
+[3.2] Buscando botones 'Ver detalles'...
+[2025-10-01 11:13:06] Encontrados 5 productos con 'Ver detalles'
+[2025-10-01 11:13:06] Producto seleccionado: Figura Articulada Premium - Big Boss Naked Snake - Edición Selva
+[2025-10-01 11:13:07] 
+[3.3] Haciendo clic en 'Ver detalles'...
+[2025-10-01 11:13:08] Click exitoso en boton 'Ver detalles' (metodo normal)
+[2025-10-01 11:13:11] APROBADO: Página de detalles del producto cargada
+[2025-10-01 11:13:11] 
+[3.4] Haciendo scroll para encontrar boton de compra...
+[2025-10-01 11:13:13] 
+[3.5] Buscando y haciendo clic en 'Comprar ahora'...
+[2025-10-01 11:13:15] Click exitoso en boton 'Comprar ahora' (metodo normal)
+[2025-10-01 11:13:18] APROBADO: Producto agregado y redirigido a checkout/carrito
+[2025-10-01 11:13:18] 
+[FASE 4] COMPLETAR PROCESO DE COMPRA DIRECTA
+[2025-10-01 11:13:18] ------------------------------------------------------------
+[2025-10-01 11:13:18] 
+[4.1] Verificando que estamos en la página de checkout...
+[2025-10-01 11:13:20] APROBADO: Página de checkout cargada
+[2025-10-01 11:13:20] 
+[4.2] Completando información de contacto...
+[2025-10-01 11:13:20] Nombre completo ingresado
+[2025-10-01 11:13:20] Teléfono ingresado
+[2025-10-01 11:13:20] 
+[4.3] Completando información de envío...
+[2025-10-01 11:13:39] Error completando información de envío: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff761431eb5+80197]
+	GetHandleVerifier [0x0x7ff761431f10+80288]
+	(No symbol) [0x0x7ff7611b02fa]
+	(No symbol) [0x0x7ff761207cd7]
+	(No symbol) [0x0x7ff761207f9c]
+	(No symbol) [0x0x7ff76125ba87]
+	(No symbol) [0x0x7ff7612303bf]
+	(No symbol) [0x0x7ff7612587fb]
+	(No symbol) [0x0x7ff761230153]
+	(No symbol) [0x0x7ff7611f8b02]
+	(No symbol) [0x0x7ff7611f98d3]
+	GetHandleVerifier [0x0x7ff7616ee83d+2949837]
+	GetHandleVerifier [0x0x7ff7616e8c6a+2926330]
+	GetHandleVerifier [0x0x7ff7617086c7+3055959]
+	GetHandleVerifier [0x0x7ff76144cfee+191102]
+	GetHandleVerifier [0x0x7ff7614550af+224063]
+	GetHandleVerifier [0x0x7ff76143af64+117236]
+	GetHandleVerifier [0x0x7ff76143b119+117673]
+	GetHandleVerifier [0x0x7ff7614210a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 11:13:39] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_info_envio_20251001_111339.png
+[2025-10-01 11:13:39] NO APROBADO: Error en el proceso de compra: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff761431eb5+80197]
+	GetHandleVerifier [0x0x7ff761431f10+80288]
+	(No symbol) [0x0x7ff7611b02fa]
+	(No symbol) [0x0x7ff761207cd7]
+	(No symbol) [0x0x7ff761207f9c]
+	(No symbol) [0x0x7ff76125ba87]
+	(No symbol) [0x0x7ff7612303bf]
+	(No symbol) [0x0x7ff7612587fb]
+	(No symbol) [0x0x7ff761230153]
+	(No symbol) [0x0x7ff7611f8b02]
+	(No symbol) [0x0x7ff7611f98d3]
+	GetHandleVerifier [0x0x7ff7616ee83d+2949837]
+	GetHandleVerifier [0x0x7ff7616e8c6a+2926330]
+	GetHandleVerifier [0x0x7ff7617086c7+3055959]
+	GetHandleVerifier [0x0x7ff76144cfee+191102]
+	GetHandleVerifier [0x0x7ff7614550af+224063]
+	GetHandleVerifier [0x0x7ff76143af64+117236]
+	GetHandleVerifier [0x0x7ff76143b119+117673]
+	GetHandleVerifier [0x0x7ff7614210a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 11:13:39] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_fase_compra_20251001_111339.png
+[2025-10-01 11:13:39] 
+ERROR: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff761431eb5+80197]
+	GetHandleVerifier [0x0x7ff761431f10+80288]
+	(No symbol) [0x0x7ff7611b02fa]
+	(No symbol) [0x0x7ff761207cd7]
+	(No symbol) [0x0x7ff761207f9c]
+	(No symbol) [0x0x7ff76125ba87]
+	(No symbol) [0x0x7ff7612303bf]
+	(No symbol) [0x0x7ff7612587fb]
+	(No symbol) [0x0x7ff761230153]
+	(No symbol) [0x0x7ff7611f8b02]
+	(No symbol) [0x0x7ff7611f98d3]
+	GetHandleVerifier [0x0x7ff7616ee83d+2949837]
+	GetHandleVerifier [0x0x7ff7616e8c6a+2926330]
+	GetHandleVerifier [0x0x7ff7617086c7+3055959]
+	GetHandleVerifier [0x0x7ff76144cfee+191102]
+	GetHandleVerifier [0x0x7ff7614550af+224063]
+	GetHandleVerifier [0x0x7ff76143af64+117236]
+	GetHandleVerifier [0x0x7ff76143b119+117673]
+	GetHandleVerifier [0x0x7ff7614210a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 11:13:39] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_111339.png
+[2025-10-01 11:13:39] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 11:13:39] 
+Tiempo total de ejecucion: 69.98 segundos
+[2025-10-01 11:13:42] Navegador cerrado correctamente
+[2025-10-01 11:13:42] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251001_111229.txt
+[2025-10-01 11:13:42] ============================================================

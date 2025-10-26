@@ -1,0 +1,98 @@
+[2025-10-01 10:40:12] ============================================================
+[2025-10-01 10:40:12] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-01 10:40:12] ============================================================
+[2025-10-01 10:40:12] Usuario: test_buyer_20251001104012_i2v9
+[2025-10-01 10:40:12] Email: test_buyer_20251001104012_i2v9@test.com
+[2025-10-01 10:40:12] Password: TestPassword123!
+[2025-10-01 10:40:12] ============================================================
+[2025-10-01 10:40:14] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:40:14] ------------------------------------------------------------
+[2025-10-01 10:40:14] 
+[1.1] Navegando al formulario de registro...
+[2025-10-01 10:40:20] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-01 10:40:23] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-01 10:40:25] APROBADO: Formulario de registro cargado
+[2025-10-01 10:40:25] 
+[1.2] Completando formulario de registro...
+[2025-10-01 10:40:25] Username ingresado: test_buyer_20251001104012_i2v9
+[2025-10-01 10:40:26] Email ingresado: test_buyer_20251001104012_i2v9@test.com
+[2025-10-01 10:40:26] Passwords ingresadas
+[2025-10-01 10:40:26] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-01 10:40:27] Fecha seleccionada: dia=3, mes=10, anio=2003
+[2025-10-01 10:40:27] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-01 10:40:27] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 10:40:27] Terminos aceptados
+[2025-10-01 10:40:27] 
+[1.5] Enviando formulario de registro...
+[2025-10-01 10:40:29] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 10:40:33] APROBADO: Usuario registrado exitosamente
+[2025-10-01 10:40:33] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-01 10:40:33] ------------------------------------------------------------
+[2025-10-01 10:40:33] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 10:40:36] 
+[2.2] Completando formulario de login...
+[2025-10-01 10:40:38] Click exitoso en boton de login (metodo normal)
+[2025-10-01 10:40:42] APROBADO: Login exitoso
+[2025-10-01 10:40:42] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-01 10:40:42] ------------------------------------------------------------
+[2025-10-01 10:40:42] 
+[3.1] Navegando a la seccion de productos...
+[2025-10-01 10:40:48] Click exitoso en enlace de tienda (metodo normal)
+[2025-10-01 10:40:50] APROBADO: Seccion de productos cargada
+[2025-10-01 10:40:50] 
+[3.1] Probando combinaciones de filtros para encontrar productos...
+[2025-10-01 10:40:52] No se pudo obtener lista de categorias
+[2025-10-01 10:40:54] No se pudo obtener lista de tipos
+[2025-10-01 10:40:54] 
+[3.2] Intento 1: Sin filtros...
+[2025-10-01 10:40:56] No hay boton limpiar o ya esta limpio
+[2025-10-01 10:40:56] Detectado mensaje: No hay productos disponibles
+[2025-10-01 10:40:56] 
+[3.3] Intento 2: Solo productos destacados...
+[2025-10-01 10:40:58] No se pudo aplicar filtro destacados: Message: element not interactable
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementnotinteractableexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a6011c]
+	(No symbol) [0x0x7ff634ab9243]
+	(No symbol) [0x0x7ff634aaabc8]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:40:58] NO APROBADO: No se encontraron productos con ninguna combinacion de filtros
+[2025-10-01 10:40:58] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\sin_productos_disponibles_20251001_104058.png
+[2025-10-01 10:40:58] NO APROBADO: Error en agregar producto al carrito: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:40:58] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_fase_carrito_20251001_104058.png
+[2025-10-01 10:40:58] 
+ERROR: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:40:58] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_104058.png
+[2025-10-01 10:40:58] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:40:58] 
+Tiempo total de ejecucion: 46.06 segundos
+[2025-10-01 10:41:01] Navegador cerrado correctamente
+[2025-10-01 10:41:01] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251001_104012.txt
+[2025-10-01 10:41:01] ============================================================

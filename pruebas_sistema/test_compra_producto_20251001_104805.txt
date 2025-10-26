@@ -1,0 +1,328 @@
+[2025-10-01 10:48:05] ============================================================
+[2025-10-01 10:48:05] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-01 10:48:05] ============================================================
+[2025-10-01 10:48:05] Usuario: test_buyer_20251001104805_qzq0
+[2025-10-01 10:48:05] Email: test_buyer_20251001104805_qzq0@test.com
+[2025-10-01 10:48:05] Password: TestPassword123!
+[2025-10-01 10:48:05] ============================================================
+[2025-10-01 10:48:06] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:48:06] ------------------------------------------------------------
+[2025-10-01 10:48:06] 
+[1.1] Navegando al formulario de registro...
+[2025-10-01 10:48:12] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-01 10:48:15] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-01 10:48:17] APROBADO: Formulario de registro cargado
+[2025-10-01 10:48:17] 
+[1.2] Completando formulario de registro...
+[2025-10-01 10:48:17] Username ingresado: test_buyer_20251001104805_qzq0
+[2025-10-01 10:48:17] Email ingresado: test_buyer_20251001104805_qzq0@test.com
+[2025-10-01 10:48:18] Passwords ingresadas
+[2025-10-01 10:48:18] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-01 10:48:19] Fecha seleccionada: dia=24, mes=1, anio=2001
+[2025-10-01 10:48:19] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-01 10:48:19] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 10:48:19] Terminos aceptados
+[2025-10-01 10:48:19] 
+[1.5] Enviando formulario de registro...
+[2025-10-01 10:48:21] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 10:48:25] APROBADO: Usuario registrado exitosamente
+[2025-10-01 10:48:25] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-01 10:48:25] ------------------------------------------------------------
+[2025-10-01 10:48:25] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 10:48:28] 
+[2.2] Completando formulario de login...
+[2025-10-01 10:48:30] Click exitoso en boton de login (metodo normal)
+[2025-10-01 10:48:35] APROBADO: Login exitoso
+[2025-10-01 10:48:35] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-01 10:48:35] ------------------------------------------------------------
+[2025-10-01 10:48:35] 
+[3.1] Navegando a la seccion de productos...
+[2025-10-01 10:48:39] Click exitoso en enlace de tienda (metodo normal)
+[2025-10-01 10:48:41] APROBADO: Seccion de productos cargada
+[2025-10-01 10:48:41] 
+[3.1] Probando combinaciones de filtros para encontrar productos...
+[2025-10-01 10:48:41] 
+[3.1.1] Abriendo panel de filtros...
+[2025-10-01 10:48:43] Click exitoso en boton Filtrar (metodo normal)
+[2025-10-01 10:48:45] APROBADO: Panel de filtros desplegado
+[2025-10-01 10:48:45] 
+[3.1.2] Buscando selectores de filtros...
+[2025-10-01 10:48:45] Encontrados 2 selectores en la página
+[2025-10-01 10:48:45] Selector 1 (Categoría) - Opciones encontradas: ['Todas las categorías', 'Anime', 'Cómics', 'Películas', 'Videojuegos']
+[2025-10-01 10:48:45] Selector 2 (Tipo) - Opciones encontradas: ['Todos', 'Drops', 'Productos Independientes']
+[2025-10-01 10:48:45] 
+[3.2] Intento 1: Sin filtros...
+[2025-10-01 10:48:47] No hay boton limpiar o ya esta limpio
+[2025-10-01 10:48:47] Detectado mensaje: No hay productos disponibles
+[2025-10-01 10:48:47] 
+[3.3] Intento 2: Solo productos destacados...
+[2025-10-01 10:48:59] Click exitoso en checkbox destacados (metodo normal)
+[2025-10-01 10:49:00] Click exitoso en boton aplicar filtros (metodo normal)
+[2025-10-01 10:49:02] Detectado mensaje: No hay productos disponibles
+[2025-10-01 10:49:02] 
+[3.4] Intento 3: Categoria 'Todas las categorías'...
+[2025-10-01 10:49:04] Error probando categoria 'Todas las categorías': Message: stale element reference: stale element not found
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634a76b15]
+	(No symbol) [0x0x7ff634a75603]
+	(No symbol) [0x0x7ff634a68bc7]
+	(No symbol) [0x0x7ff634a66a70]
+	(No symbol) [0x0x7ff634a6af6f]
+	(No symbol) [0x0x7ff634a6b02f]
+	(No symbol) [0x0x7ff634ab19eb]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:04] 
+[3.5] Intento 4: Categoria 'Anime'...
+[2025-10-01 10:49:06] Error probando categoria 'Anime': Message: stale element reference: stale element not found
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634a76b15]
+	(No symbol) [0x0x7ff634a75603]
+	(No symbol) [0x0x7ff634a68bc7]
+	(No symbol) [0x0x7ff634a66a70]
+	(No symbol) [0x0x7ff634a6af6f]
+	(No symbol) [0x0x7ff634a6b02f]
+	(No symbol) [0x0x7ff634ab19eb]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:06] 
+[3.6] Intento 5: Categoria 'Cómics'...
+[2025-10-01 10:49:09] Error probando categoria 'Cómics': Message: stale element reference: stale element not found
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634a76b15]
+	(No symbol) [0x0x7ff634a75603]
+	(No symbol) [0x0x7ff634a68bc7]
+	(No symbol) [0x0x7ff634a66a70]
+	(No symbol) [0x0x7ff634a6af6f]
+	(No symbol) [0x0x7ff634a6b02f]
+	(No symbol) [0x0x7ff634ab19eb]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:09] 
+[3.7] Intento 6: Categoria 'Películas'...
+[2025-10-01 10:49:11] Error probando categoria 'Películas': Message: stale element reference: stale element not found
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634a76b15]
+	(No symbol) [0x0x7ff634a75603]
+	(No symbol) [0x0x7ff634a68bc7]
+	(No symbol) [0x0x7ff634a66a70]
+	(No symbol) [0x0x7ff634a6af6f]
+	(No symbol) [0x0x7ff634a6b02f]
+	(No symbol) [0x0x7ff634ab19eb]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:11] 
+[3.8] Intento 7: Categoria 'Videojuegos'...
+[2025-10-01 10:49:13] Error probando categoria 'Videojuegos': Message: stale element reference: stale element not found
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634a76b15]
+	(No symbol) [0x0x7ff634a75603]
+	(No symbol) [0x0x7ff634a68bc7]
+	(No symbol) [0x0x7ff634a66a70]
+	(No symbol) [0x0x7ff634a6af6f]
+	(No symbol) [0x0x7ff634a6b02f]
+	(No symbol) [0x0x7ff634ab19eb]
+	(No symbol) [0x0x7ff634ae037a]
+	(No symbol) [0x0x7ff634aaa456]
+	(No symbol) [0x0x7ff634ae0590]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:13] 
+[3.9] Intento 8: Tipo 'Todos'...
+[2025-10-01 10:49:17] Error probando tipo 'Todos': Message: no such element: Unable to locate element: {"method":"css selector","selector":"[name="tipo"]"}
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:17] 
+[3.10] Intento 9: Tipo 'Drops'...
+[2025-10-01 10:49:21] Error probando tipo 'Drops': Message: no such element: Unable to locate element: {"method":"css selector","selector":"[name="tipo"]"}
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:21] 
+[3.11] Intento 10: Tipo 'Productos Independientes'...
+[2025-10-01 10:49:25] Error probando tipo 'Productos Independientes': Message: no such element: Unable to locate element: {"method":"css selector","selector":"[name="tipo"]"}
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:49:25] NO APROBADO: No se encontraron productos con ninguna combinacion de filtros
+[2025-10-01 10:49:25] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\sin_productos_disponibles_20251001_104925.png
+[2025-10-01 10:49:25] NO APROBADO: Error en agregar producto al carrito: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:49:25] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_fase_carrito_20251001_104925.png
+[2025-10-01 10:49:25] 
+ERROR: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:49:25] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_104925.png
+[2025-10-01 10:49:25] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:49:25] 
+Tiempo total de ejecucion: 80.98 segundos
+[2025-10-01 10:49:28] Navegador cerrado correctamente
+[2025-10-01 10:49:28] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251001_104805.txt
+[2025-10-01 10:49:28] ============================================================

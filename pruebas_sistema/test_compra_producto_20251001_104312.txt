@@ -1,0 +1,79 @@
+[2025-10-01 10:43:12] ============================================================
+[2025-10-01 10:43:12] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-01 10:43:12] ============================================================
+[2025-10-01 10:43:12] Usuario: test_buyer_20251001104312_eidf
+[2025-10-01 10:43:12] Email: test_buyer_20251001104312_eidf@test.com
+[2025-10-01 10:43:12] Password: TestPassword123!
+[2025-10-01 10:43:12] ============================================================
+[2025-10-01 10:43:14] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:43:14] ------------------------------------------------------------
+[2025-10-01 10:43:14] 
+[1.1] Navegando al formulario de registro...
+[2025-10-01 10:43:20] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-01 10:43:23] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-01 10:43:25] APROBADO: Formulario de registro cargado
+[2025-10-01 10:43:25] 
+[1.2] Completando formulario de registro...
+[2025-10-01 10:43:25] Username ingresado: test_buyer_20251001104312_eidf
+[2025-10-01 10:43:25] Email ingresado: test_buyer_20251001104312_eidf@test.com
+[2025-10-01 10:43:26] Passwords ingresadas
+[2025-10-01 10:43:26] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-01 10:43:27] Fecha seleccionada: dia=16, mes=4, anio=1996
+[2025-10-01 10:43:27] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-01 10:43:27] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 10:43:27] Terminos aceptados
+[2025-10-01 10:43:27] 
+[1.5] Enviando formulario de registro...
+[2025-10-01 10:43:29] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 10:43:33] APROBADO: Usuario registrado exitosamente
+[2025-10-01 10:43:33] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-01 10:43:33] ------------------------------------------------------------
+[2025-10-01 10:43:33] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 10:43:36] 
+[2.2] Completando formulario de login...
+[2025-10-01 10:43:38] Click exitoso en boton de login (metodo normal)
+[2025-10-01 10:43:42] APROBADO: Login exitoso
+[2025-10-01 10:43:42] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-01 10:43:42] ------------------------------------------------------------
+[2025-10-01 10:43:42] 
+[3.1] Navegando a la seccion de productos...
+[2025-10-01 10:43:47] Click exitoso en enlace de tienda (metodo normal)
+[2025-10-01 10:43:49] APROBADO: Seccion de productos cargada
+[2025-10-01 10:43:49] 
+[3.1] Probando combinaciones de filtros para encontrar productos...
+[2025-10-01 10:43:49] 
+[3.1.1] Abriendo panel de filtros...
+[2025-10-01 10:43:50] Click exitoso en boton Filtrar (metodo normal)
+[2025-10-01 10:43:52] APROBADO: Panel de filtros desplegado
+[2025-10-01 10:43:54] No se pudo obtener lista de categorias
+[2025-10-01 10:43:56] No se pudo obtener lista de tipos
+[2025-10-01 10:43:56] 
+[3.2] Intento 1: Sin filtros...
+[2025-10-01 10:43:59] No hay boton limpiar o ya esta limpio
+[2025-10-01 10:43:59] Detectado mensaje: No hay productos disponibles
+[2025-10-01 10:43:59] 
+[3.3] Intento 2: Solo productos destacados...
+[2025-10-01 10:44:10] Click exitoso en checkbox destacados (metodo normal)
+[2025-10-01 10:44:12] Click exitoso en boton aplicar filtros (metodo normal)
+[2025-10-01 10:44:14] Detectado mensaje: No hay productos disponibles
+[2025-10-01 10:44:14] NO APROBADO: No se encontraron productos con ninguna combinacion de filtros
+[2025-10-01 10:44:14] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\sin_productos_disponibles_20251001_104414.png
+[2025-10-01 10:44:14] NO APROBADO: Error en agregar producto al carrito: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:44:14] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_fase_carrito_20251001_104414.png
+[2025-10-01 10:44:14] 
+ERROR: No se encontraron productos disponibles con ninguna combinacion de filtros
+[2025-10-01 10:44:14] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_104414.png
+[2025-10-01 10:44:14] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:44:14] 
+Tiempo total de ejecucion: 61.71 segundos
+[2025-10-01 10:44:17] Navegador cerrado correctamente
+[2025-10-01 10:44:17] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251001_104312.txt
+[2025-10-01 10:44:17] ============================================================

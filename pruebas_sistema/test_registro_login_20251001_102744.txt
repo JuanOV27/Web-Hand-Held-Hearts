@@ -1,0 +1,82 @@
+[2025-10-01 10:27:44] ============================================================
+[2025-10-01 10:27:44] PRUEBA: REGISTRO Y LOGIN DE NUEVO USUARIO
+[2025-10-01 10:27:44] ============================================================
+[2025-10-01 10:27:44] Usuario: test_user_20251001102744_q424
+[2025-10-01 10:27:44] Email: test_20251001102744_q424@test.com
+[2025-10-01 10:27:44] Password: TestPassword123!
+[2025-10-01 10:27:44] Fecha de nacimiento: dia=23, mes=5, anio=2005
+[2025-10-01 10:27:44] ============================================================
+[2025-10-01 10:27:46] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:27:46] ------------------------------------------------------------
+[2025-10-01 10:27:46] 
+[1.1] Cargando pagina principal...
+[2025-10-01 10:27:50] APROBADO: Pagina principal cargada
+[2025-10-01 10:27:50] 
+[1.2] Navegando a la pagina de login...
+[2025-10-01 10:27:51] Click exitoso en enlace de login (metodo normal)
+[2025-10-01 10:27:53] APROBADO: Pagina de login cargada
+[2025-10-01 10:27:53] 
+[1.3] Navegando al formulario de registro...
+[2025-10-01 10:27:55] Click exitoso en enlace 'Crea una aqui' (metodo normal)
+[2025-10-01 10:27:57] APROBADO: Formulario de registro cargado
+[2025-10-01 10:27:57] 
+[1.4] Completando formulario de registro...
+[2025-10-01 10:27:58] Username ingresado: test_user_20251001102744_q424
+[2025-10-01 10:27:58] Email ingresado: test_20251001102744_q424@test.com
+[2025-10-01 10:27:58] Password ingresado
+[2025-10-01 10:27:59] Confirmacion de password ingresada
+[2025-10-01 10:27:59] 
+[1.5] Seleccionando fecha de nacimiento...
+[2025-10-01 10:27:59] Encontrados 3 elementos select en la pagina
+[2025-10-01 10:28:00] Dia seleccionado: indice 23
+[2025-10-01 10:28:00] Mes seleccionado: indice 5
+[2025-10-01 10:28:00] Anio seleccionado: 2005
+[2025-10-01 10:28:00] 
+[1.6] Aceptando terminos y condiciones...
+[2025-10-01 10:28:00] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 10:28:00] Terminos y condiciones aceptados
+[2025-10-01 10:28:00] 
+[1.7] Enviando formulario de registro...
+[2025-10-01 10:28:03] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 10:28:03] Formulario de registro enviado
+[2025-10-01 10:28:07] URL actual despues del registro: http://localhost/handhelhearts/index.php?controller=user&action=login
+[2025-10-01 10:28:07] APROBADO: Registro exitoso - redirigido a login
+[2025-10-01 10:28:07] 
+[FASE 2] LOGIN CON CUENTA RECIEN CREADA
+[2025-10-01 10:28:07] ------------------------------------------------------------
+[2025-10-01 10:28:07] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 10:28:10] APROBADO: Formulario de login cargado
+[2025-10-01 10:28:10] 
+[2.2] Completando formulario de login...
+[2025-10-01 10:28:11] Email ingresado: test_20251001102744_q424@test.com
+[2025-10-01 10:28:11] Password ingresado
+[2025-10-01 10:28:14] Click exitoso en boton de login (metodo normal)
+[2025-10-01 10:28:14] Formulario de login enviado
+[2025-10-01 10:28:18] 
+[2.3] Verificando login exitoso...
+[2025-10-01 10:28:18] APROBADO: Login exitoso - dropdown de usuario detectado
+[2025-10-01 10:28:18] APROBADO: Usuario 'test_user_20251001102744_q424' visible en header
+[2025-10-01 10:28:18] 
+[2.4] Cerrando sesion...
+[2025-10-01 10:28:19] Click bloqueado en dropdown de usuario, intentando scroll...
+[2025-10-01 10:28:20] Click exitoso en dropdown de usuario (con scroll)
+[2025-10-01 10:28:23] Click exitoso en enlace de logout (metodo normal)
+[2025-10-01 10:28:25] APROBADO: Cierre de sesion exitoso
+[2025-10-01 10:28:25] 
+============================================================
+[2025-10-01 10:28:25] RESUMEN DE LA PRUEBA
+[2025-10-01 10:28:25] ============================================================
+[2025-10-01 10:28:25] Usuario creado: test_user_20251001102744_q424
+[2025-10-01 10:28:25] Email: test_20251001102744_q424@test.com
+[2025-10-01 10:28:25] 
+*** RESULTADO FINAL: APROBADO ***
+[2025-10-01 10:28:25] Registro y login completados exitosamente
+[2025-10-01 10:28:25] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\exito_final_20251001_102825.png
+[2025-10-01 10:28:25] 
+Tiempo total de ejecucion: 41.51 segundos
+[2025-10-01 10:28:28] Navegador cerrado correctamente
+[2025-10-01 10:28:28] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_registro_login_20251001_102744.txt
+[2025-10-01 10:28:28] ============================================================

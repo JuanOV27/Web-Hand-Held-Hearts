@@ -5,16 +5,16 @@
         <h1>Historial de la Orden #<?php echo str_pad($orderInfo['id'], 5, '0', STR_PAD_LEFT); ?></h1>
         <div class="header-actions">
             <a href="index.php?controller=admin&action=salesManagement" class="btn-back">
-                <img src="public/icons/cancelar.png" alt="Volver">
+                <img src="public/icons/cancelar.png" alt="Volver" style="width:20px;height:20px;">
                 Volver a Ventas
             </a>
             <a href="index.php?controller=admin&action=orderDetailsViewer&order_id=<?php echo $orderInfo['id']; ?>" 
                class="btn-details">
-                <img src="public/icons/ojo.png" alt="Detalles">
+                <img src="public/icons/ojo.png" alt="Detalles" style="width:20px;height:20px;">
                 Ver Detalles
             </a>
             <button onclick="exportHistory()" class="btn-export">
-                <img src="public/icons/carga-en-la-nube.png" alt="Exportar">
+                <img src="public/icons/carga-en-la-nube.png" alt="Exportar" style="width:20px;height:20px;">
                 Exportar Historial
             </button>
         </div>
@@ -58,7 +58,7 @@
     <!-- Historial de cambios de estado -->
     <div class="history-section">
         <h3>
-            <img src="public/icons/expediente.png" alt="Historial">
+            <img src="public/icons/expediente.png" alt="Historial" style="width:20px;height:20px;">
             Historial de Cambios
         </h3>
         
@@ -214,7 +214,7 @@
     <?php if (!empty($chatMessages)): ?>
     <div class="chat-section">
         <h3>
-            <img src="public/icons/bot-conversacional.png" alt="Chat">
+            <img src="public/icons/bot-conversacional.png" alt="Chat" style="width:20px;height:20px;">
             Chat de la Orden
         </h3>
         

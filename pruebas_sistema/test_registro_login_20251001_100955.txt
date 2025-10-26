@@ -1,0 +1,55 @@
+[2025-10-01 10:09:55] ============================================================
+[2025-10-01 10:09:55] PRUEBA: REGISTRO Y LOGIN DE NUEVO USUARIO
+[2025-10-01 10:09:55] ============================================================
+[2025-10-01 10:09:55] Usuario: test_user_20251001100955_untg
+[2025-10-01 10:09:55] Email: test_20251001100955_untg@test.com
+[2025-10-01 10:09:55] Password: TestPassword123!
+[2025-10-01 10:09:55] ============================================================
+[2025-10-01 10:09:57] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:09:57] ------------------------------------------------------------
+[2025-10-01 10:09:57] 
+[1.1] Cargando pagina principal...
+[2025-10-01 10:10:01] APROBADO: Pagina principal cargada
+[2025-10-01 10:10:01] 
+[1.2] Navegando al formulario de registro...
+[2025-10-01 10:10:04] Click en enlace de login realizado
+[2025-10-01 10:10:05] 
+ERROR: Message: element click intercepted: Element is not clickable at point (823, 662)
+  (Session info: chrome=140.0.7339.207); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception
+Stacktrace:
+	GetHandleVerifier [0x0x7ff7ef5c1eb5+80197]
+	GetHandleVerifier [0x0x7ff7ef5c1f10+80288]
+	(No symbol) [0x0x7ff7ef3402fa]
+	(No symbol) [0x0x7ff7ef39fe69]
+	(No symbol) [0x0x7ff7ef39d7ee]
+	(No symbol) [0x0x7ff7ef39a731]
+	(No symbol) [0x0x7ff7ef399620]
+	(No symbol) [0x0x7ff7ef38abc8]
+	(No symbol) [0x0x7ff7ef3c037a]
+	(No symbol) [0x0x7ff7ef38a456]
+	(No symbol) [0x0x7ff7ef3c0590]
+	(No symbol) [0x0x7ff7ef3e87fb]
+	(No symbol) [0x0x7ff7ef3c0153]
+	(No symbol) [0x0x7ff7ef388b02]
+	(No symbol) [0x0x7ff7ef3898d3]
+	GetHandleVerifier [0x0x7ff7ef87e83d+2949837]
+	GetHandleVerifier [0x0x7ff7ef878c6a+2926330]
+	GetHandleVerifier [0x0x7ff7ef8986c7+3055959]
+	GetHandleVerifier [0x0x7ff7ef5dcfee+191102]
+	GetHandleVerifier [0x0x7ff7ef5e50af+224063]
+	GetHandleVerifier [0x0x7ff7ef5caf64+117236]
+	GetHandleVerifier [0x0x7ff7ef5cb119+117673]
+	GetHandleVerifier [0x0x7ff7ef5b10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:10:06] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_101005.png
+[2025-10-01 10:10:06] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:10:06] 
+Tiempo total de ejecucion: 11.18 segundos
+[2025-10-01 10:10:08] Navegador cerrado correctamente
+[2025-10-01 10:10:08] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_registro_login_20251001_100955.txt
+[2025-10-01 10:10:08] ============================================================

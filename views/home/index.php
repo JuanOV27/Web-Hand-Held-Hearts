@@ -103,7 +103,7 @@
                         <div class="category-info">
                             <h3><?php echo htmlspecialchars($category['name']); ?></h3>
                             <p>Figuras de <?php echo strtolower(htmlspecialchars($category['name'])); ?> de la mejor calidad.</p>
-                            <a href="index.php?controller=product&action=catalog&category=<?php echo $category['id']; ?>" 
+                            <a href="index.php?controller=product&action=catalog&category=<?php echo $category['id'];" 
                                class="btn-explore">Explorar</a>
                         </div>
                     </div>

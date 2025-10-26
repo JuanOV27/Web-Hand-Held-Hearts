@@ -1,0 +1,138 @@
+[2025-10-01 10:34:20] ============================================================
+[2025-10-01 10:34:20] PRUEBA: PROCESO COMPLETO DE COMPRA DE PRODUCTO
+[2025-10-01 10:34:20] ============================================================
+[2025-10-01 10:34:20] Usuario: test_buyer_20251001103420_n9ku
+[2025-10-01 10:34:20] Email: test_buyer_20251001103420_n9ku@test.com
+[2025-10-01 10:34:20] Password: TestPassword123!
+[2025-10-01 10:34:20] ============================================================
+[2025-10-01 10:34:22] 
+[FASE 1] REGISTRO DE NUEVO USUARIO
+[2025-10-01 10:34:22] ------------------------------------------------------------
+[2025-10-01 10:34:22] 
+[1.1] Navegando al formulario de registro...
+[2025-10-01 10:34:28] Click bloqueado en enlace 'Crea una aqui', intentando scroll...
+[2025-10-01 10:34:31] Click exitoso en enlace 'Crea una aqui' (con scroll)
+[2025-10-01 10:34:33] APROBADO: Formulario de registro cargado
+[2025-10-01 10:34:33] 
+[1.2] Completando formulario de registro...
+[2025-10-01 10:34:33] Username ingresado: test_buyer_20251001103420_n9ku
+[2025-10-01 10:34:33] Email ingresado: test_buyer_20251001103420_n9ku@test.com
+[2025-10-01 10:34:34] Passwords ingresadas
+[2025-10-01 10:34:34] 
+[1.3] Seleccionando fecha de nacimiento...
+[2025-10-01 10:34:34] Fecha seleccionada: dia=2, mes=7, anio=2004
+[2025-10-01 10:34:34] 
+[1.4] Aceptando terminos y condiciones...
+[2025-10-01 10:34:35] Click exitoso en checkbox de terminos (metodo normal)
+[2025-10-01 10:34:35] Terminos aceptados
+[2025-10-01 10:34:35] 
+[1.5] Enviando formulario de registro...
+[2025-10-01 10:34:36] Click exitoso en boton 'Crear cuenta' (metodo normal)
+[2025-10-01 10:34:40] APROBADO: Usuario registrado exitosamente
+[2025-10-01 10:34:40] 
+[FASE 2] LOGIN DEL USUARIO
+[2025-10-01 10:34:40] ------------------------------------------------------------
+[2025-10-01 10:34:40] 
+[2.1] Navegando al formulario de login...
+[2025-10-01 10:34:43] 
+[2.2] Completando formulario de login...
+[2025-10-01 10:34:46] Click exitoso en boton de login (metodo normal)
+[2025-10-01 10:34:50] APROBADO: Login exitoso
+[2025-10-01 10:34:50] 
+[FASE 3] AGREGAR PRODUCTO AL CARRITO
+[2025-10-01 10:34:50] ------------------------------------------------------------
+[2025-10-01 10:34:50] 
+[3.1] Navegando a la seccion de productos...
+[2025-10-01 10:34:54] Click exitoso en enlace de tienda (metodo normal)
+[2025-10-01 10:34:56] APROBADO: Seccion de productos cargada
+[2025-10-01 10:34:56] 
+[3.2] Buscando productos disponibles...
+[2025-10-01 10:34:56] Encontrados 1 productos
+[2025-10-01 10:34:57] Producto seleccionado: No hay productos disponibles
+[2025-10-01 10:34:57] 
+[3.3] Agregando producto al carrito...
+[2025-10-01 10:35:08] Click exitoso en producto (metodo normal)
+[2025-10-01 10:35:27] Error agregando al carrito: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:35:28] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_agregar_carrito_20251001_103527.png
+[2025-10-01 10:35:28] NO APROBADO: Error en agregar producto al carrito: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:35:28] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_fase_carrito_20251001_103528.png
+[2025-10-01 10:35:28] 
+ERROR: Message: 
+Stacktrace:
+	GetHandleVerifier [0x0x7ff634ce1eb5+80197]
+	GetHandleVerifier [0x0x7ff634ce1f10+80288]
+	(No symbol) [0x0x7ff634a602fa]
+	(No symbol) [0x0x7ff634ab7cd7]
+	(No symbol) [0x0x7ff634ab7f9c]
+	(No symbol) [0x0x7ff634b0ba87]
+	(No symbol) [0x0x7ff634ae03bf]
+	(No symbol) [0x0x7ff634b087fb]
+	(No symbol) [0x0x7ff634ae0153]
+	(No symbol) [0x0x7ff634aa8b02]
+	(No symbol) [0x0x7ff634aa98d3]
+	GetHandleVerifier [0x0x7ff634f9e83d+2949837]
+	GetHandleVerifier [0x0x7ff634f98c6a+2926330]
+	GetHandleVerifier [0x0x7ff634fb86c7+3055959]
+	GetHandleVerifier [0x0x7ff634cfcfee+191102]
+	GetHandleVerifier [0x0x7ff634d050af+224063]
+	GetHandleVerifier [0x0x7ff634ceaf64+117236]
+	GetHandleVerifier [0x0x7ff634ceb119+117673]
+	GetHandleVerifier [0x0x7ff634cd10a8+11064]
+	BaseThreadInitThunk [0x0x7ffc1925e8d7+23]
+	RtlUserThreadStart [0x0x7ffc19e8c53c+44]
+
+[2025-10-01 10:35:28] Captura guardada: c:/xampp/htdocs/handhelhearts/pruebas_sistema\error_critico_20251001_103528.png
+[2025-10-01 10:35:28] 
+*** RESULTADO FINAL: NO APROBADO ***
+[2025-10-01 10:35:28] 
+Tiempo total de ejecucion: 67.86 segundos
+[2025-10-01 10:35:30] Navegador cerrado correctamente
+[2025-10-01 10:35:30] 
+Log completo guardado en: c:/xampp/htdocs/handhelhearts/pruebas_sistema\test_compra_producto_20251001_103420.txt
+[2025-10-01 10:35:30] ============================================================

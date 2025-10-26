@@ -326,11 +326,11 @@ if ($order['status'] === 'delivered') {
                 Volver a Pedidos
             </a>
             <?php if ($order['status'] === 'delivered'): ?>
-            <a href="index.php?controller=employee&action=downloadProcessReport&order_id=<?php echo $order['id']; ?>" 
+            <!-- <a href="index.php?controller=employee&action=downloadProcessReport&order_id=<?php echo $order['id']; ?>" 
                class="btn-download-report">
-                <img src="public/icons/carga-en-la-nube.png" alt="Descargar">
+                <img src="public/icons/carga-en-la-nube.png" alt="Descargar" style="width:16px;height:16px;">
                 Descargar Reporte
-            </a>
+            </a> -->
             <?php endif; ?>
         </div>
     </div>

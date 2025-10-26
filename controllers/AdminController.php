@@ -5443,43 +5443,32 @@ public function manageReviews() {
     $database = new Database();
     $db = $database->getConnection();
 
-    // Obtener pedidos entregados sin reseñas (candidatos a solicitar reseña)
-    $candidatesQuery = "SELECT o.id, o.order_code, u.first_name, u.last_name, 
-                               u.email, o.delivered_at, o.total_amount
-                        FROM orders o
-                        JOIN users u ON o.user_id = u.id
-                        LEFT JOIN reviews r ON r.order_id = o.id
-                        WHERE o.status = 'delivered' 
-                        AND r.id IS NULL
-                        AND o.delivered_at BETWEEN DATE_SUB(NOW(), INTERVAL 30 DAY) AND DATE_SUB(NOW(), INTERVAL 3 DAY)
-                        ORDER BY o.delivered_at DESC
-                        LIMIT 50";
-    $stmt = $db->prepare($candidatesQuery);
-    $stmt->execute();
-    $reviewCandidates = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Paginación
+    $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+    $limit = 10;
+    $offset = ($page - 1) * $limit;
 
-    // Obtener reseñas pendientes de aprobación
-    $pendingQuery = "SELECT r.*, u.username, p.name as product_name
+    // Obtener total de reseñas pendientes
+    $countQuery = "SELECT COUNT(*) as total FROM reviews WHERE approved = 0";
+    $stmt = $db->prepare($countQuery);
+    $stmt->execute();
+    $totalPending = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    $totalPages = max(1, ceil($totalPending / $limit));
+    $currentPage = $page;
+
+    // Obtener reseñas pendientes de aprobación (paginadas)
+    $pendingQuery = "SELECT r.*, u.first_name, u.last_name, u.username, p.name as product_name
                      FROM reviews r
                      JOIN users u ON r.user_id = u.id
                      JOIN products p ON r.product_id = p.id
                      WHERE r.approved = 0
-                     ORDER BY r.created_at DESC";
+                     ORDER BY r.created_at DESC
+                     LIMIT :limit OFFSET :offset";
     $stmt = $db->prepare($pendingQuery);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
     $stmt->execute();
-    $pendingReviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // Estadísticas
-    $stats = [];
-    $stats['pending_reviews'] = count($pendingReviews);
-    $stats['review_candidates'] = count($reviewCandidates);
-
-    $approvedQuery = "SELECT COUNT(*) as count FROM reviews 
-                      WHERE approved = 1 
-                      AND DATE(updated_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
-    $stmt = $db->prepare($approvedQuery);
-    $stmt->execute();
-    $stats['approved_this_month'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     include_once VIEWS_PATH . 'templates/header.php';
     include_once VIEWS_PATH . 'admin/manage_reviews.php';
