@@ -322,16 +322,21 @@ if ($order['status'] === 'delivered') {
         
         <div class="header-actions">
             <a href="index.php?controller=employee&action=manageOrders" class="btn-back">
-                <img src="public/icons/cancelar.png" alt="Volver">
-                Volver a Pedidos
+            <img src="public/icons/cancelar.png" alt="Volver">
+            Volver a Pedidos
             </a>
-            <?php if ($order['status'] === 'delivered'): ?>
-            <!-- <a href="index.php?controller=employee&action=downloadProcessReport&order_id=<?php echo $order['id']; ?>" 
+            <!-- <?php if ($order['status'] === 'delivered'): ?>
+            <a href="index.php?controller=employee&action=generateProcessReport&order_id=<?php echo $order['id']; ?>" 
                class="btn-download-report">
-                <img src="public/icons/carga-en-la-nube.png" alt="Descargar" style="width:16px;height:16px;">
-                Descargar Reporte
-            </a> -->
-            <?php endif; ?>
+            <img src="public/icons/informe.png" alt="Generar" style="width:16px;height:16px;">
+            Generar Reporte
+            </a>
+            <a href="index.php?controller=employee&action=downloadProcessReport&order_id=<?php echo $order['id']; ?>" 
+               class="btn-download-report">
+            <img src="public/icons/carga-en-la-nube.png" alt="Descargar" style="width:16px;height:16px;">
+            Descargar Reporte
+            </a> 
+            <?php endif; ?> -->
         </div>
     </div>
 

@@ -83,14 +83,14 @@
                     </div>
                 </a>
 
-                <!-- Reportes de ventas -->
+                <!-- Reportes de ventas
                 <a href="index.php?controller=admin&action=processReports" class="menu-option">
                     <div class="option-content">
                         <img src="public/icons/informe.png" alt="Reportes">
                         <span>Reporte de ventas</span>
                         <small>Reportes individuales de venta</small>
                     </div>
-                </a>
+                </a> -->
 
                 <!-- Gestión de catálogo -->
                 <a href="index.php?controller=admin&action=manageCatalog" class="menu-option">
@@ -183,12 +183,10 @@
     
 
     <!-- Actividad reciente -->
-    <div class="recent-activity">
+    <!-- <div class="recent-activity">
         <h3>Actividad Reciente del Sistema</h3>
         <div class="activity-list" id="recentActivityList">
-            <!-- La actividad se carga dinámicamente -->
             <div class="activity-loading">
-                <!-- <img src="public/icons/carga-en-la-nube.png" alt="Cargando" > -->
                 <span>Cargando actividad reciente...</span>
             </div>
         </div>
@@ -234,12 +232,8 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
-    <!-- Resumen de rendimiento -->
-    <div class="performance-summary">
-        
-    </div>
 </div>
 <style>
     .alert-icon img {

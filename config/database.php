@@ -52,16 +52,22 @@ class Database {
      */
     public function testConnection() {
         $conn = $this->getConnection();
-        if ($conn !== null) {
+        if ($conn) {
+            echo "✅ Conexión exitosa a la base de datos!<br>";
+            echo "📊 Base de datos: " . $this->db_name . "<br>";
+            echo "🖥️ Host: " . $this->host . "<br>";
+            
+            // Probar consulta simple
             try {
-                $stmt = $conn->query("SELECT 1");
-                return true;
+                $stmt = $conn->query("SELECT COUNT(*) as total FROM products");
+                $result = $stmt->fetch();
+                echo "✅ Productos en BD: " . $result['total'] . "<br>";
             } catch(PDOException $e) {
-                error_log("Error en test de conexión: " . $e->getMessage());
-                return false;
+                echo "❌ Error al consultar: " . $e->getMessage();
             }
+        } else {
+            echo "❌ No se pudo conectar a la base de datos";
         }
-        return false;
     }
 }
 ?>

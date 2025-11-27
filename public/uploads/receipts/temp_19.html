@@ -1,0 +1,91 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Recibo de Compra - HandHeldHearts</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+            .header { text-align: center; border-bottom: 2px solid #9b4dca; padding-bottom: 20px; margin-bottom: 30px; }
+            .company-name { color: #9b4dca; font-size: 28px; font-weight: bold; margin: 0; }
+            .receipt-title { color: #666; font-size: 18px; margin: 10px 0; }
+            .order-info { display: flex; justify-content: space-between; margin-bottom: 30px; }
+            .info-section { width: 48%; }
+            .info-title { color: #9b4dca; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+            .products-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            .products-table th, .products-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+            .products-table th { background-color: #f8f9fa; color: #9b4dca; font-weight: bold; }
+            .totals-section { margin-top: 30px; text-align: right; }
+            .total-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 5px 0; }
+            .total-final { font-size: 18px; font-weight: bold; color: #9b4dca; border-top: 2px solid #9b4dca; padding-top: 10px; }
+            .footer { margin-top: 40px; text-align: center; color: #666; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1 class="company-name">HandHeldHearts</h1>
+            <p class="receipt-title">Recibo de Compra</p>
+            <p>Fecha: 07/10/2025 22:45</p>
+        </div>
+
+        <div class="order-info">
+            <div class="info-section">
+                <div class="info-title">Información del Pedido</div>
+                <p><strong>Número de Orden:</strong> #00000019</p>
+                <p><strong>Fecha del Pedido:</strong> 07/10/2025 15:33</p>
+                <p><strong>Estado:</strong> Pago Verificado</p>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-title">Información del Cliente</div>
+                <p><strong>Nombre:</strong> Test Usuario Compra</p>
+                <p><strong>Teléfono:</strong> </p>
+                <p><strong>Dirección:</strong> Calle Test 123, Barrio Centro, Ciudad Test</p>
+                <p><strong>Ciudad:</strong> Leticia, Amazonas</p>
+            </div>
+        </div>
+
+        <div class="products-section">
+            <div class="info-title">Productos Adquiridos</div>
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Figura Articulada Premium - Big Boss Naked Snake - Edición Selva</td>
+                        <td>1</td>
+                        <td>$100,000</td>
+                        <td>$100,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="totals-section">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span>$100,000</span>
+            </div>
+            <div class="total-row">
+                <span>Envío:</span>
+                <span>$15,000</span>
+            </div>
+            <div class="total-row total-final">
+                <span>TOTAL:</span>
+                <span>$115,000</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>¡Gracias por tu compra!</strong></p>
+            <p>HandHeldHearts - Lleva un pedacito de corazón contigo</p>
+            <p>Para cualquier consulta, contáctanos: info@handhelhearts.com | WhatsApp: +57 300 XXXXXXX</p>
+        </div>
+    </body>
+    </html>

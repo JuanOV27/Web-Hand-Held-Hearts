@@ -128,57 +128,111 @@
             <?php if (!empty($products)): ?>
                 <div class="products-grid">
                     <?php foreach ($products as $product): ?>
-                        <div class="product-card">
-                            <div class="product-image">
-                                <?php if ($product['primary_image']): ?>
-                                    <img src="<?php echo htmlspecialchars($product['primary_image']); ?>" 
-                                         alt="<?php echo htmlspecialchars($product['name']); ?>">
-                                <?php else: ?>
-                                    <div class="product-placeholder">
-                                        <img src="public/icons/agregar-producto.png" alt="Sin imagen">
-                                    </div>
-                                <?php endif; ?>
-                                
-                                <?php if ($product['current_discount'] > 0): ?>
-                                    <div class="discount-badge">
-                                        -<?php echo $product['current_discount']; ?>%
-                                    </div>
-                                <?php endif; ?>
-                                
-                                <?php if ($product['featured']): ?>
-                                    <div class="featured-badge">
-                                        <img src="public/icons/insignia.png" alt="Destacado">
-                                    </div>
-                                <?php endif; ?>
-                            </div>
-                            
-                            <div class="product-info">
-                                <h3><?php echo htmlspecialchars($product['name']); ?></h3>
-                                
-                                <div class="product-rating">
-                                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <span class="star <?php echo $i <= 4 ? 'filled' : ''; ?>">★</span>
-                                    <?php endfor; ?>
-                                </div>
-                                
-                                <div class="product-price">
-                                    <?php if ($product['current_discount'] > 0): ?>
-                                        <span class="original-price">COP <?php echo number_format($product['price'], 0); ?></span>
-                                        <span class="discounted-price">COP <?php echo number_format($product['current_price'], 0); ?></span>
-                                    <?php else: ?>
-                                        <span class="current-price">COP <?php echo number_format($product['current_price'], 0); ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                
-                                <div class="product-actions">
-                                    <a href="index.php?controller=product&action=viewProduct&id=<?php echo $product['id']; ?>" 
-                                       class="btn-view">Ver detalles</a>
-                                    <button class="btn-add-cart" data-product-id="<?php echo $product['id']; ?>">
-                                        <img src="public/icons/bolsa-de-la-compra.png" alt="Agregar al carrito">
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Tarjeta de Producto - Nuevo Diseño -->
+<div class="modern-product-card" data-product-id="<?php echo $product['id']; ?>">
+    <!-- Imagen del producto -->
+    <div class="product-image-container">
+        <?php if ($product['primary_image']): ?>
+            <img src="<?php echo htmlspecialchars($product['primary_image']); ?>" 
+                 alt="<?php echo htmlspecialchars($product['name']); ?>"
+                 class="product-main-image">
+        <?php else: ?>
+            <div class="product-no-image">
+                <i class="fas fa-image"></i>
+                <span>Sin imagen</span>
+            </div>
+        <?php endif; ?>
+        
+        <!-- Badge de descuento (si aplica) -->
+        <?php if (isset($product['current_discount']) && $product['current_discount'] > 0): ?>
+            <div class="product-discount-badge">
+                -<?php echo $product['current_discount']; ?>%
+            </div>
+        <?php endif; ?>
+        
+        <!-- Botón de carrito en la esquina inferior derecha -->
+        <button class="quick-add-cart" 
+                data-product-id="<?php echo $product['id']; ?>"
+                data-product-name="<?php echo htmlspecialchars($product['name']); ?>"
+                title="Añadir al carrito">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </button>
+        
+        <!-- Overlay con botón "Visualizar" (aparece en hover) -->
+        <div class="product-hover-overlay">
+            <a href="index.php?controller=product&action=viewProduct&id=<?php echo $product['id']; ?>" 
+               class="btn-view-product">
+                Visualizar
+            </a>
+        </div>
+    </div>
+    
+    <!-- Información del producto -->
+    <div class="product-info-container">
+        <!-- Nombre del producto -->
+        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+        
+        <!-- Rating y número de reseñas -->
+        <div class="product-rating-container">
+            <div class="product-stars">
+                <?php 
+                $rating = isset($product['average_rating']) ? floatval($product['average_rating']) : 0;
+                $fullStars = floor($rating);
+                $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                
+                // Estrellas completas
+                for ($i = 0; $i < $fullStars; $i++): ?>
+                    <span class="star filled">★</span>
+                <?php endfor; ?>
+                
+                <?php // Media estrella si aplica
+                if ($hasHalfStar): ?>
+                    <span class="star half">★</span>
+                <?php endif; ?>
+                
+                <?php // Estrellas vacías
+                $emptyStars = 5 - $fullStars - ($hasHalfStar ? 1 : 0);
+                for ($i = 0; $i < $emptyStars; $i++): ?>
+                    <span class="star empty">★</span>
+                <?php endfor; ?>
+            </div>
+            
+            <!-- Número de reseñas -->
+            <div class="review-count">
+                <?php 
+                $reviewCount = isset($product['review_count']) ? intval($product['review_count']) : 0;
+                echo $reviewCount;
+                ?>
+            </div>
+        </div>
+        
+        <!-- Precio -->
+        <div class="product-price-container">
+            <?php if (isset($product['current_discount']) && $product['current_discount'] > 0): ?>
+                <span class="product-price-original">$<?php echo number_format($product['price'], 0, ',', '.'); ?></span>
+                <span class="product-price-current">
+                    $<?php echo number_format($product['price'] * (1 - $product['current_discount'] / 100), 0, ',', '.'); ?>
+                </span>
+            <?php else: ?>
+                <span class="product-price-current">$<?php echo number_format($product['price'], 0, ',', '.'); ?></span>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<!-- 
+EJEMPLO DE USO EN UN GRID:
+
+<div class="products-grid-modern">
+    <?php foreach ($products as $product): ?>
+        [incluir la tarjeta aquí]
+    <?php endforeach; ?>
+</div>
+-->
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>

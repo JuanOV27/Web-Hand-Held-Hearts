@@ -437,129 +437,152 @@ if ($isEditMode) {
                     </button>
                 </div>
             </form>
+            <?php if ($isEditMode && !empty($productImages)): ?>
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                if (window.imageManager && Array.isArray(<?php echo json_encode($productImages); ?>)) {
+                    const images = <?php echo json_encode($productImages); ?>;
+                    images.forEach(function(img, idx) {
+                        // Simular estructura de subida
+                        window.imageManager.images.push({
+                            src: img.image_path,
+                            name: img.name || 'Imagen ' + (idx + 1),
+                            size: img.size || 0,
+                            id: Date.now() + Math.random(),
+                            file: null // No hay File real, pero se puede dejar null
+                        });
+                    });
+                    window.imageManager.primaryIndex = images.findIndex(i => i.is_primary) !== -1 ? images.findIndex(i => i.is_primary) : 0;
+                    window.imageManager.updateDisplay();
+                    window.imageManager.updateProductPreview(window.imageManager.images[window.imageManager.primaryIndex].src);
+                }
+            });
+            </script>
+            <?php endif; ?>
         </div>
 
-        <!-- Panel de vista previa adaptativo -->
-        <div class="product-preview-section <?php echo $pageMode; ?>-preview <?php echo $isDropMode ? 'drop-preview' : 'independent-preview'; ?>">
-            <h3>
-                👁️ Vista Previa
-                <?php if ($isDropMode): ?>
-                    <span class="preview-badge drop-badge-small">
-                        <?php echo isset($drop['drop_code']) ? htmlspecialchars($drop['drop_code']) : (isset($productData['drop_code']) ? htmlspecialchars($productData['drop_code']) : ''); ?>
-                    </span>
-                <?php endif; ?>
-                <?php if ($isEditMode): ?>
-                    <span class="preview-badge edit-badge-small">Editando</span>
-                <?php endif; ?>
-            </h3>
-            
-            <?php if ($isDropMode): ?>
-                <div class="drop-context">
-                    <div class="context-header">
-                        <img src="public/icons/logotipo-de-dropbox.png" alt="Drop" class="context-icon">
-                        <div class="context-info">
-                            <h4><?php echo isset($drop['drop_name']) ? htmlspecialchars($drop['drop_name']) : (isset($productData['drop_name']) ? htmlspecialchars($productData['drop_name']) : 'Drop'); ?></h4>
-                            <p><?php echo isset($drop['category_name']) ? htmlspecialchars($drop['category_name']) : (isset($productData['category_name']) ? htmlspecialchars($productData['category_name']) : ''); ?></p>
-                        </div>
-                    </div>
-                    <p class="context-description">
-                        <?php echo $isEditMode ? 'Editando producto de esta colección' : 'Tu producto será parte de esta colección'; ?>
-                    </p>
-                </div>
-            <?php endif; ?>
-            
-            <div class="product-preview-card <?php echo $pageMode; ?>-card-preview <?php echo $isDropMode ? 'drop-card-preview' : 'independent-card-preview'; ?>">
-                <div class="preview-image">
-                    <img id="previewImage" 
-                         src="public/icons/<?php echo $pageIcon; ?>" 
-                         alt="Vista previa">
-                    <div class="preview-badges">
-                        <span class="age-badge" id="ageBadge" style="display: none;">+18</span>
-                        <span class="featured-badge" id="featuredBadge" style="display: none;">⭐</span>
-                        <?php if ($isDropMode): ?>
-                            <span class="drop-badge-preview">
-                                <?php echo isset($drop['drop_code']) ? htmlspecialchars($drop['drop_code']) : (isset($productData['drop_code']) ? htmlspecialchars($productData['drop_code']) : 'DROP'); ?>
-                            </span>
-                        <?php endif; ?>
-                        <?php if ($isEditMode): ?>
-                            <span class="edit-badge-preview">✏️</span>
-                        <?php endif; ?>
-                    </div>
-                </div>
-                <div class="preview-info">
-                    <div class="preview-header">
-                        <h4 id="previewName">
-                            <?php 
-                            if ($isEditMode) {
-                                echo htmlspecialchars($productData['name']);
-                            } elseif ($isDropMode) {
-                                echo 'Nombre del Diseño';
-                            } else {
-                                echo 'Nombre del Producto';
-                            }
-                            ?>
-                        </h4>
-                        <span class="preview-category" id="previewCategory">
-                            <?php 
-                            if ($isDropMode) {
-                                echo isset($drop['category_name']) ? htmlspecialchars($drop['category_name']) : (isset($productData['category_name']) ? htmlspecialchars($productData['category_name']) : 'Categoría');
-                            } else {
-                                echo 'Categoría';
-                            }
-                            ?>
-                        </span>
-                    </div>
-                    <p class="preview-price" id="previewPrice">
-                        $<?php echo isset($productData['price']) ? number_format($productData['price'], 0) : '0'; ?>
-                    </p>
-                    <p class="preview-description" id="previewDescription">
-                        <?php 
-                        if ($isEditMode && !empty($productData['description'])) {
-                            echo htmlspecialchars(substr($productData['description'], 0, 120)) . (strlen($productData['description']) > 120 ? '...' : '');
-                        } elseif ($isDropMode) {
-                            echo 'La descripción del diseño aparecerá aquí...';
-                        } else {
-                            echo 'La descripción del producto aparecerá aquí...';
-                        }
-                        ?>
-                    </p>
-                    <div class="preview-details">
-                        <div class="detail-item" id="previewSize" style="<?php echo (!$isEditMode || empty($productData['size'])) ? 'display: none;' : ''; ?>">
-                            <strong>Tamaño:</strong> <span><?php echo isset($productData['size']) ? htmlspecialchars($productData['size']) : ''; ?></span>
-                        </div>
-                        <div class="detail-item" id="previewMaterial" style="<?php echo (!$isEditMode || empty($productData['material'])) ? 'display: none;' : ''; ?>">
-                            <strong>Material:</strong> <span><?php echo isset($productData['material']) ? htmlspecialchars($productData['material']) : ''; ?></span>
-                        </div>
-                        <div class="detail-item">
-                            <strong>Disponibilidad:</strong> 
-                            <span id="previewType">
-                                <?php echo (isset($productData['type']) && $productData['type'] === 'custom_order') ? 'Por encargo' : 'Con stock'; ?>
-                            </span>
-                        </div>
-                        <?php if ($isDropMode): ?>
-                            <div class="detail-item">
-                                <strong>Colección:</strong> 
-                                <?php echo isset($drop['drop_name']) ? htmlspecialchars($drop['drop_name']) : (isset($productData['drop_name']) ? htmlspecialchars($productData['drop_name']) : 'Drop'); ?>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ($isEditMode): ?>
-                            <div class="detail-item">
-                                <strong>ID:</strong> #<?php echo $productData['id']; ?>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+        <!-- Panel de vista previa adaptativo MEJORADO -->
+<div class="product-preview-section <?php echo $pageMode; ?>-preview <?php echo $isDropMode ? 'drop-preview' : 'independent-preview'; ?>">
+    <h3>
+        👁️ Vista Previa
+        <?php if ($isDropMode): ?>
+            <span class="preview-badge drop-badge-small">
+                <?php echo isset($drop['drop_code']) ? htmlspecialchars($drop['drop_code']) : (isset($productData['drop_code']) ? htmlspecialchars($productData['drop_code']) : ''); ?>
+            </span>
+        <?php endif; ?>
+        <?php if ($isEditMode): ?>
+            <span class="preview-badge edit-badge-small">Editando</span>
+        <?php endif; ?>
+    </h3>
+    
+    <?php if ($isDropMode): ?>
+        <div class="drop-context">
+            <div class="context-header">
+                <img src="public/icons/logotipo-de-dropbox.png" alt="Drop" class="context-icon">
+                <div class="context-info">
+                    <h4><?php echo isset($drop['drop_name']) ? htmlspecialchars($drop['drop_name']) : (isset($productData['drop_name']) ? htmlspecialchars($productData['drop_name']) : 'Drop'); ?></h4>
+                    <p><?php echo isset($drop['category_name']) ? htmlspecialchars($drop['category_name']) : (isset($productData['category_name']) ? htmlspecialchars($productData['category_name']) : ''); ?></p>
                 </div>
             </div>
-            
-            <?php if ($isDropMode): ?>
-                <div class="drop-actions-preview">
-                    <a href="<?php echo $isEditMode && !empty($productData['drop_id']) ? 'index.php?controller=product&action=manageDrop&id=' . $productData['drop_id'] : (isset($drop['id']) ? 'index.php?controller=product&action=manageDrop&id=' . $drop['id'] : '#'); ?>" class="btn-view-drop">
-                        <img src="public/icons/logotipo-de-dropbox.png" alt="Ver Drop">
-                        Ver Drop Completo
-                    </a>
-                </div>
-            <?php endif; ?>
+            <p class="context-description">
+                <?php echo $isEditMode ? 'Editando producto de esta colección' : 'Tu producto será parte de esta colección'; ?>
+            </p>
         </div>
+    <?php endif; ?>
+    
+    <!-- NUEVA TARJETA ESTILO CATÁLOGO -->
+    <div class="modern-product-card-preview">
+        <!-- Contenedor de imagen con editor -->
+        <div class="preview-image-container">
+            <!-- Herramientas de edición de imagen -->
+            <div class="image-editor-tools" id="imageEditorTools" style="display: none;">
+                <button type="button" class="tool-btn" id="btnZoomIn" title="Acercar">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" id="btnZoomOut" title="Alejar">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.5 7.5a.5.5 0 000 1h7a.5.5 0 000-1h-7z"/>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" id="btnResetPosition" title="Restablecer">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Imagen con capacidad de arrastre -->
+            <div class="preview-image-wrapper" id="previewImageWrapper">
+                <img id="previewMainImage" 
+                     src="public/icons/<?php echo $pageIcon; ?>" 
+                     alt="Vista previa"
+                     class="preview-draggable-image">
+            </div>
+            
+            <!-- Badges superpuestos -->
+            <div class="preview-badges-overlay">
+                <?php if ($isDropMode): ?>
+                    <span class="drop-badge-preview">
+                        <?php echo isset($drop['drop_code']) ? htmlspecialchars($drop['drop_code']) : (isset($productData['drop_code']) ? htmlspecialchars($productData['drop_code']) : 'DROP'); ?>
+                    </span>
+                <?php endif; ?>
+                <span class="age-badge-preview" id="ageBadgePreview" style="display: none;">+18</span>
+                <span class="discount-badge-preview" id="discountBadgePreview" style="display: none;">-20%</span>
+            </div>
+            
+            <!-- Botón de carrito flotante -->
+            <button type="button" class="quick-add-cart-preview" title="Agregar al carrito">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
+                </svg>
+            </button>
+            
+            <!-- Overlay hover -->
+            <div class="preview-hover-overlay">
+                <div class="btn-view-product-preview">VISUALIZAR</div>
+            </div>
+        </div>
+        
+        <!-- Información del producto -->
+        <div class="preview-info-container">
+            <h4 class="preview-product-name" id="previewProductName">
+                <?php 
+                if ($isEditMode) {
+                    echo htmlspecialchars($productData['name']);
+                } elseif ($isDropMode) {
+                    echo 'Nombre del Diseño';
+                } else {
+                    echo 'Nombre del Producto';
+                }
+                ?>
+            </h4>
+            
+            <!-- Rating y reseñas -->
+            <div class="preview-rating-container">
+                <div class="preview-stars">
+                    <span class="star filled">★</span>
+                    <span class="star filled">★</span>
+                    <span class="star filled">★</span>
+                    <span class="star filled">★</span>
+                    <span class="star half">★</span>
+                </div>
+                <div class="preview-review-count">0</div>
+            </div>
+            
+            <!-- Precio -->
+            <div class="preview-price-container">
+                <span class="preview-price-current" id="previewPriceCurrent">$0</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Instrucciones -->
+    <div class="preview-instructions">
+        <p><strong>💡 Tip:</strong> Una vez que subas una imagen, podrás ajustar su posición y zoom arrastrándola o usando los controles.</p>
+    </div>
+</div>
     </div>
 </div>
 
@@ -587,6 +610,303 @@ if ($isEditMode) {
     --admin-card-bg: #ffffff;
     --admin-radius: 12px;
     --admin-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.modern-product-card-preview {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin: 20px 25px;
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.modern-product-card-preview:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Contenedor de imagen con editor */
+.preview-image-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #f8f9fa;
+    overflow: hidden;
+}
+
+/* Herramientas de edición */
+.image-editor-tools {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    gap: 5px;
+    z-index: 15;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 5px;
+    border-radius: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.tool-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #333;
+}
+
+.tool-btn:hover {
+    background: #f0f0f0;
+    color: #ff4081;
+}
+
+.tool-btn:active {
+    transform: scale(0.95);
+}
+
+/* Wrapper de imagen draggable */
+.preview-image-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    cursor: move;
+}
+
+.preview-draggable-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.1s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Badges superpuestos */
+.preview-badges-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 10;
+}
+
+.drop-badge-preview,
+.age-badge-preview,
+.discount-badge-preview {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.drop-badge-preview {
+    background: linear-gradient(135deg, #9b4dca 0%, #b968e0 100%);
+    color: white;
+}
+
+.age-badge-preview {
+    background: linear-gradient(135deg, #e74c3c 0%, #ff6b6b 100%);
+    color: white;
+}
+
+.discount-badge-preview {
+    background: linear-gradient(135deg, #ff4081 0%, #ff6b9d 100%);
+    color: white;
+}
+
+/* Botón de carrito */
+.quick-add-cart-preview {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 48px;
+    height: 48px;
+    background: #ffdd00;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 221, 0, 0.4);
+    z-index: 10;
+}
+
+.quick-add-cart-preview:hover {
+    transform: scale(1.15);
+    box-shadow: 0 6px 20px rgba(255, 221, 0, 0.6);
+    background: #ffed4e;
+}
+
+.quick-add-cart-preview svg {
+    color: #1a1a1a;
+}
+
+/* Overlay hover */
+.preview-hover-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 8;
+    pointer-events: none;
+}
+
+.modern-product-card-preview:hover .preview-hover-overlay {
+    opacity: 1;
+}
+
+.btn-view-product-preview {
+    background: white;
+    color: #1a1a1a;
+    padding: 12px 32px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    transform: translateY(10px);
+}
+
+.modern-product-card-preview:hover .btn-view-product-preview {
+    transform: translateY(0);
+}
+
+/* Información del producto */
+.preview-info-container {
+    padding: 1.25rem 1rem 1rem 1rem;
+}
+
+.preview-product-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    min-height: 2.6rem;
+}
+
+/* Rating */
+.preview-rating-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.preview-stars {
+    display: flex;
+    gap: 2px;
+}
+
+.preview-stars .star {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.preview-stars .star.filled {
+    color: #ffc107;
+}
+
+.preview-stars .star.half {
+    background: linear-gradient(90deg, #ffc107 50%, #e0e0e0 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.preview-review-count {
+    background: #2196f3;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Precio */
+.preview-price-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.preview-price-current {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #2d3748;
+}
+
+/* Instrucciones */
+.preview-instructions {
+    padding: 15px 25px;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.preview-instructions p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.4;
+}
+
+/* Estados activos */
+.preview-image-wrapper.dragging {
+    cursor: grabbing;
+}
+
+.preview-draggable-image.dragging {
+    transition: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .image-editor-tools {
+        top: 8px;
+        left: 8px;
+    }
+    
+    .tool-btn {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .quick-add-cart-preview {
+        width: 42px;
+        height: 42px;
+    }
 }
 
 /* Clases base para los modos */
@@ -1872,6 +2192,500 @@ if ($isEditMode) {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
+
+
+/* ==========================================
+   ESTILOS ADICIONALES PARA VISTA PREVIA MEJORADA
+   Agregar estos estilos en style-admin.css o en create_product.php
+   ========================================== */
+
+/* Mejoras al contenedor principal de vista previa */
+.product-preview-section {
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+    background: var(--admin-card-bg, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.product-preview-section:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Header de la vista previa */
+.product-preview-section h3 {
+    margin: 0;
+    color: var(--mode-primary, #9b4dca);
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding: 20px 25px;
+    background: linear-gradient(135deg, 
+        rgba(155, 77, 202, 0.1) 0%, 
+        rgba(155, 77, 202, 0.05) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid rgba(155, 77, 202, 0.1);
+}
+
+/* Badges en el header */
+.preview-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    animation: fadeInScale 0.3s ease;
+}
+
+.drop-badge-small {
+    background: linear-gradient(135deg, #9b4dca, #b968e0);
+    color: white;
+}
+
+.edit-badge-small {
+    background: linear-gradient(135deg, #3498db, #5dade2);
+    color: white;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Contexto del Drop mejorado */
+.drop-context {
+    padding: 20px 25px;
+    background: linear-gradient(135deg, 
+        rgba(139, 92, 246, 0.08) 0%, 
+        rgba(139, 92, 246, 0.03) 100%);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.drop-context::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, 
+        rgba(139, 92, 246, 0.1) 0%, 
+        transparent 70%);
+    border-radius: 50%;
+}
+
+.context-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.context-icon {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 4px rgba(139, 92, 246, 0.3));
+}
+
+.context-info h4 {
+    margin: 0;
+    color: #8b5cf6;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.context-info p {
+    margin: 2px 0 0 0;
+    color: #6b7280;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.context-description {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+}
+
+/* Animaciones de carga */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.preview-loading {
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 0%,
+        #f8f8f8 50%,
+        #f0f0f0 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite;
+}
+
+/* Mejoras para los controles de zoom */
+.tool-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.tool-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 64, 129, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+.tool-btn:active::before {
+    width: 100%;
+    height: 100%;
+}
+
+/* Indicador de arrastre */
+.preview-image-wrapper::after {
+    content: '↔️ Arrastra para ajustar';
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 20;
+}
+
+.preview-image-wrapper:hover::after {
+    opacity: 1;
+}
+
+.preview-image-wrapper.has-image::after {
+    content: '↔️ Arrastra para ajustar';
+}
+
+.preview-image-wrapper.dragging::after {
+    opacity: 0 !important;
+}
+
+/* Efecto de enfoque en la imagen */
+.preview-draggable-image {
+    filter: brightness(1);
+    transition: filter 0.3s ease;
+}
+
+.modern-product-card-preview:hover .preview-draggable-image {
+    filter: brightness(1.05);
+}
+
+/* Pulse animation para el botón de carrito */
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(255, 221, 0, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(255, 221, 0, 0.7);
+    }
+}
+
+.quick-add-cart-preview {
+    animation: pulse 2s infinite;
+}
+
+.quick-add-cart-preview:hover {
+    animation: none;
+}
+
+/* Efecto de brillo en badges */
+@keyframes badgeShine {
+    0% {
+        background-position: -200px 0;
+    }
+    100% {
+        background-position: 200px 0;
+    }
+}
+
+.discount-badge-preview::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    animation: badgeShine 3s infinite;
+}
+
+/* Mejorar las estrellas de rating */
+.preview-stars .star {
+    position: relative;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+.preview-stars .star.filled {
+    animation: starPop 0.5s ease backwards;
+}
+
+@keyframes starPop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Delay secuencial para las estrellas */
+.preview-stars .star:nth-child(1) { animation-delay: 0s; }
+.preview-stars .star:nth-child(2) { animation-delay: 0.1s; }
+.preview-stars .star:nth-child(3) { animation-delay: 0.2s; }
+.preview-stars .star:nth-child(4) { animation-delay: 0.3s; }
+.preview-stars .star:nth-child(5) { animation-delay: 0.4s; }
+
+/* Efecto hover en el precio */
+.preview-price-current {
+    position: relative;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.modern-product-card-preview:hover .preview-price-current {
+    color: #ff4081;
+    transform: scale(1.05);
+}
+
+/* Tooltip para instrucciones */
+.preview-instructions {
+    position: relative;
+}
+
+.preview-instructions::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 25px;
+    right: 25px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #e9ecef,
+        transparent
+    );
+}
+
+.preview-instructions p strong {
+    color: #ff4081;
+}
+
+/* Estado cuando no hay imagen */
+.preview-image-container.no-image {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.preview-image-container.no-image::before {
+    content: '📸';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 4rem;
+    opacity: 0.3;
+    z-index: 1;
+}
+
+/* Indicador de carga de imagen */
+.preview-image-wrapper.loading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 100;
+}
+
+.preview-image-wrapper.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #ff4081;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    z-index: 101;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive adicional */
+@media (max-width: 1200px) {
+    .product-preview-section {
+        position: relative;
+        top: 0;
+        margin-bottom: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-preview-section h3 {
+        font-size: 1.1rem;
+        padding: 15px 20px;
+    }
+    
+    .drop-context {
+        padding: 15px 20px;
+    }
+    
+    .context-icon {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .preview-instructions {
+        padding: 12px 20px;
+    }
+    
+    .preview-instructions p {
+        font-size: 0.8rem;
+    }
+}
+
+/* Transición suave al cambiar de imagen */
+.preview-draggable-image.transitioning {
+    animation: imageTransition 0.5s ease;
+}
+
+@keyframes imageTransition {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Cursor personalizado durante el arrastre */
+.preview-image-wrapper {
+    cursor: grab;
+}
+
+.preview-image-wrapper.dragging {
+    cursor: grabbing;
+}
+
+.preview-image-wrapper.dragging * {
+    cursor: grabbing !important;
+}
+
+/* Grid de referencia (opcional, mostrar solo en hover) */
+.preview-image-wrapper.show-grid::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(0,0,0,0.05) 24px, rgba(0,0,0,0.05) 25px),
+        repeating-linear-gradient(90deg, transparent, transparent 24px, rgba(0,0,0,0.05) 24px, rgba(0,0,0,0.05) 25px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.preview-image-wrapper.show-grid:hover::before {
+    opacity: 1;
+}
+
+/* Mejora de accesibilidad */
+.tool-btn:focus {
+    outline: 2px solid #ff4081;
+    outline-offset: 2px;
+}
+
+.quick-add-cart-preview:focus {
+    outline: 3px solid #ffdd00;
+    outline-offset: 2px;
+}
+
+/* Modo oscuro (opcional) */
+@media (prefers-color-scheme: dark) {
+    .modern-product-card-preview {
+        background: #1a1a1a;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+    
+    .preview-product-name {
+        color: #f0f0f0;
+    }
+    
+    .preview-price-current {
+        color: #f0f0f0;
+    }
+    
+    .preview-instructions {
+        background: #2a2a2a;
+        border-top-color: #333;
+    }
+    
+    .preview-instructions p {
+        color: #a0a0a0;
+    }
+}
 </style>
 
 <!-- JAVASCRIPT CORREGIDO Y OPTIMIZADO -->
@@ -1890,6 +2704,8 @@ console.log('📊 Contexto:', {
     hasProduct: !!PRODUCT_DATA,
     hasDrop: !!DROP_INFO
 });
+
+
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🔄 DOM cargado, configurando funcionalidades...');
@@ -1943,6 +2759,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.btnToggleReorder = document.getElementById('btnToggleReorder');
                 this.previewUpdate = document.getElementById('previewUpdate');
                 this.uploadSpinner = document.getElementById('uploadSpinner');
+
+                // Verificación de input de archivos
+                if (!this.fileInput) {
+                    console.error('❌ Input de archivos no encontrado: #enhancedImageInput');
+                    if (typeof showMessage === 'function') {
+                        showMessage('No se encontró el input de archivos (#enhancedImageInput). Verifica el HTML.', 'error');
+                    } else {
+                        alert('No se encontró el input de archivos (#enhancedImageInput). Verifica el HTML.');
+                    }
+                }
             }
 
             bindEvents() {
@@ -2217,7 +3043,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             updateProductPreview(imageSrc) {
                 // Actualizar imagen en vista previa del producto
-                const previewImage = document.getElementById('previewImage');
+                const previewImage = document.getElementById('previewMainImage');
                 if (previewImage) {
                     previewImage.src = imageSrc;
                 }
@@ -2307,28 +3133,27 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Inicializar el gestor de imágenes cuando el DOM esté listo
+
         let imageManager;
-        
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                imageManager = new EnhancedImageManager();
-            });
-        } else {
+        function initImageManagerAndGlobals() {
             imageManager = new EnhancedImageManager();
+            window.imageManager = imageManager;
+            window.setPrimaryImage = function(index) {
+                imageManager.setPrimary(index);
+            };
+            window.removeImageEnhanced = function(index) {
+                imageManager.removeImage(index);
+            };
+            window.clearAllImagesEnhanced = function() {
+                imageManager.clearAllImages();
+            };
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initImageManagerAndGlobals);
+        } else {
+            initImageManagerAndGlobals();
         }
 
-        // Exponer funciones globalmente para compatibilidad
-        window.setPrimaryImage = function(index) {
-            imageManager.setPrimary(index);
-        };
-
-        window.removeImageEnhanced = function(index) {
-            imageManager.removeImage(index);
-        };
-
-        window.clearAllImagesEnhanced = function() {
-            imageManager.clearAllImages();
-        };
 
 // Configurar vista previa en tiempo real
 function setupRealTimePreview() {
@@ -2833,6 +3658,1137 @@ function showMessage(message, type) {
         alert(message);
     }
 }
+
+// ===========================================
+// SISTEMA DE EDICIÓN DE IMAGEN EN VISTA PREVIA
+// ===========================================
+
+class ImagePreviewEditor {
+    constructor() {
+        this.imageWrapper = document.getElementById('previewImageWrapper');
+        this.image = document.getElementById('previewMainImage');
+        this.tools = document.getElementById('imageEditorTools');
+        
+        this.scale = 1;
+        this.posX = 0;
+        this.posY = 0;
+        this.isDragging = false;
+        this.startX = 0;
+        this.startY = 0;
+        
+        this.init();
+    }
+    
+    init() {
+        if (!this.image || !this.imageWrapper) return;
+        
+        // Botones de control
+        document.getElementById('btnZoomIn')?.addEventListener('click', () => this.zoomIn());
+        document.getElementById('btnZoomOut')?.addEventListener('click', () => this.zoomOut());
+        document.getElementById('btnResetPosition')?.addEventListener('click', () => this.reset());
+        
+        // Eventos de arrastre
+        this.imageWrapper.addEventListener('mousedown', (e) => this.startDrag(e));
+        document.addEventListener('mousemove', (e) => this.drag(e));
+        document.addEventListener('mouseup', () => this.endDrag());
+        
+        // Touch events para móviles
+        this.imageWrapper.addEventListener('touchstart', (e) => this.startDrag(e.touches[0]));
+        document.addEventListener('touchmove', (e) => this.drag(e.touches[0]));
+        document.addEventListener('touchend', () => this.endDrag());
+        
+        // Scroll para zoom (opcional)
+        this.imageWrapper.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                this.zoomIn();
+            } else {
+                this.zoomOut();
+            }
+        });
+    }
+    
+    showTools() {
+        if (this.tools) {
+            this.tools.style.display = 'flex';
+        }
+    }
+    
+    hideTools() {
+        if (this.tools) {
+            this.tools.style.display = 'none';
+        }
+    }
+    
+    zoomIn() {
+        this.scale = Math.min(this.scale + 0.1, 3);
+        this.updateTransform();
+    }
+    
+    zoomOut() {
+        this.scale = Math.max(this.scale - 0.1, 0.5);
+        this.updateTransform();
+    }
+    
+    reset() {
+        this.scale = 1;
+        this.posX = 0;
+        this.posY = 0;
+        this.updateTransform();
+    }
+    
+    startDrag(e) {
+        this.isDragging = true;
+        this.startX = e.clientX - this.posX;
+        this.startY = e.clientY - this.posY;
+        this.imageWrapper.classList.add('dragging');
+        this.image.classList.add('dragging');
+    }
+    
+    drag(e) {
+        if (!this.isDragging) return;
+        
+        e.preventDefault();
+        this.posX = e.clientX - this.startX;
+        this.posY = e.clientY - this.startY;
+        this.updateTransform();
+    }
+    
+    endDrag() {
+        this.isDragging = false;
+        this.imageWrapper.classList.remove('dragging');
+        this.image.classList.remove('dragging');
+    }
+    
+    updateTransform() {
+        if (!this.image) return;
+        
+        this.image.style.transform = `translate(${this.posX}px, ${this.posY}px) scale(${this.scale})`;
+    }
+    
+    setNewImage(src) {
+        if (!this.image) return;
+        
+        this.image.src = src;
+        this.reset();
+        this.showTools();
+    }
+}
+
+// Instancia global del editor
+let imagePreviewEditor;
+
+// Inicializar cuando el documento esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    imagePreviewEditor = new ImagePreviewEditor();
+    
+    // Actualizar vista previa cuando se sube una imagen
+    const fileInput = document.getElementById('images');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files && files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreviewEditor.setNewImage(event.target.result);
+                };
+                reader.readAsDataURL(files[0]);
+            }
+        });
+    }
+    
+    // Actualizar nombre en tiempo real
+    const nameInput = document.getElementById('name');
+    const namePreview = document.getElementById('previewProductName');
+    if (nameInput && namePreview) {
+        nameInput.addEventListener('input', function() {
+            const defaultText = IS_DROP_MODE ? 'Nombre del Diseño' : 'Nombre del Producto';
+            namePreview.textContent = this.value || defaultText;
+        });
+    }
+    
+    // Actualizar precio en tiempo real
+    const priceInput = document.getElementById('price');
+    const pricePreview = document.getElementById('previewPriceCurrent');
+    if (priceInput && pricePreview) {
+        priceInput.addEventListener('input', function() {
+            const price = parseFloat(this.value) || 0;
+            pricePreview.textContent = '$' + price.toLocaleString('es-CO');
+        });
+    }
+    
+    // Actualizar badge de edad
+    const ageCheck = document.getElementById('age_restricted');
+    const ageBadge = document.getElementById('ageBadgePreview');
+    if (ageCheck && ageBadge) {
+        ageCheck.addEventListener('change', function() {
+            ageBadge.style.display = this.checked ? 'block' : 'none';
+        });
+    }
+});
+
+// ===========================================
+// INTEGRACIÓN DEL EDITOR DE VISTA PREVIA CON IMAGE MANAGER
+// Agregar este código en create_product.php después del ImageManager existente
+// ===========================================
+
+// Extender el ImageManager para actualizar la vista previa
+const originalSetPrimary = imageManager.setPrimary.bind(imageManager);
+imageManager.setPrimary = function(index) {
+    originalSetPrimary(index);
+    
+    // Actualizar la vista previa con la nueva imagen principal
+    const primaryImage = this.images[index];
+    if (primaryImage && imagePreviewEditor) {
+        imagePreviewEditor.setNewImage(primaryImage.src);
+        
+        // Mostrar notificación
+        showPreviewUpdateNotification();
+    }
+};
+
+const originalRemoveImage = imageManager.removeImage.bind(imageManager);
+imageManager.removeImage = function(index) {
+    originalRemoveImage(index);
+    
+    // Si eliminamos la imagen principal, actualizar con la siguiente
+    if (this.images.length > 0 && imagePreviewEditor) {
+        imagePreviewEditor.setNewImage(this.images[0].src);
+    } else if (this.images.length === 0 && imagePreviewEditor) {
+        // Si no hay más imágenes, volver al placeholder
+        const pageMode = document.body.dataset.pageMode || 'independent';
+        const iconMap = {
+            'independent': 'objetivo.png',
+            'drop': 'logotipo-de-dropbox.png',
+            'edit': 'editar.png'
+        };
+        imagePreviewEditor.setNewImage('public/icons/' + iconMap[pageMode]);
+        imagePreviewEditor.hideTools();
+    }
+};
+
+// Función para mostrar notificación de actualización
+function showPreviewUpdateNotification() {
+    const notification = document.createElement('div');
+    notification.className = 'preview-update-notification';
+    notification.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+        </svg>
+        <span>Vista previa actualizada</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Animar entrada
+    setTimeout(() => notification.classList.add('show'), 10);
+    
+    // Remover después de 3 segundos
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Mejorar la función de subida de archivos existente
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('images');
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            
+            if (files.length > 0) {
+                // La primera imagen se muestra automáticamente en la vista previa
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    if (imagePreviewEditor) {
+                        imagePreviewEditor.setNewImage(event.target.result);
+                        showPreviewUpdateNotification();
+                    }
+                };
+                reader.readAsDataURL(files[0]);
+            }
+        });
+    }
+    
+    // Sincronizar descuentos si existen
+    const discountInput = document.getElementById('discount_percentage');
+    const discountBadge = document.getElementById('discountBadgePreview');
+    
+    if (discountInput && discountBadge) {
+        discountInput.addEventListener('input', function() {
+            const discount = parseInt(this.value) || 0;
+            if (discount > 0) {
+                discountBadge.textContent = `-${discount}%`;
+                discountBadge.style.display = 'block';
+            } else {
+                discountBadge.style.display = 'none';
+            }
+        });
+        
+        // Inicializar valor existente
+        if (discountInput.value) {
+            discountInput.dispatchEvent(new Event('input'));
+        }
+    }
+});
+
+// Sistema de guardado de posición de imagen
+class ImagePositionSaver {
+    constructor() {
+        this.positions = {};
+        this.currentProductId = document.getElementById('product_id')?.value || 'new';
+    }
+    
+    savePosition(imageUrl, transform) {
+        this.positions[imageUrl] = transform;
+        
+        // Guardar en localStorage para persistencia
+        try {
+            const saved = JSON.parse(localStorage.getItem('imagePositions') || '{}');
+            saved[this.currentProductId] = this.positions;
+            localStorage.setItem('imagePositions', JSON.stringify(saved));
+        } catch (e) {
+            console.warn('No se pudo guardar la posición de la imagen:', e);
+        }
+    }
+    
+    loadPosition(imageUrl) {
+        try {
+            const saved = JSON.parse(localStorage.getItem('imagePositions') || '{}');
+            const productPositions = saved[this.currentProductId] || {};
+            return productPositions[imageUrl] || null;
+        } catch (e) {
+            console.warn('No se pudo cargar la posición de la imagen:', e);
+            return null;
+        }
+    }
+    
+    clearPositions() {
+        this.positions = {};
+        try {
+            const saved = JSON.parse(localStorage.getItem('imagePositions') || '{}');
+            delete saved[this.currentProductId];
+            localStorage.setItem('imagePositions', JSON.stringify(saved));
+        } catch (e) {
+            console.warn('No se pudo limpiar las posiciones:', e);
+        }
+    }
+}
+
+// Instancia global del guardador de posiciones
+let imagePositionSaver;
+
+// Extender ImagePreviewEditor para incluir guardado de posición
+if (typeof ImagePreviewEditor !== 'undefined') {
+    const originalUpdateTransform = ImagePreviewEditor.prototype.updateTransform;
+    
+    ImagePreviewEditor.prototype.updateTransform = function() {
+        originalUpdateTransform.call(this);
+        
+        // Guardar la posición actual
+        if (imagePositionSaver && this.image) {
+            const transform = {
+                scale: this.scale,
+                posX: this.posX,
+                posY: this.posY
+            };
+            imagePositionSaver.savePosition(this.image.src, transform);
+        }
+    };
+    
+    const originalSetNewImage = ImagePreviewEditor.prototype.setNewImage;
+    
+    ImagePreviewEditor.prototype.setNewImage = function(src) {
+        originalSetNewImage.call(this, src);
+        
+        // Intentar cargar posición guardada
+        if (imagePositionSaver) {
+            const savedPosition = imagePositionSaver.loadPosition(src);
+            if (savedPosition) {
+                this.scale = savedPosition.scale;
+                this.posX = savedPosition.posX;
+                this.posY = savedPosition.posY;
+                this.updateTransform();
+            }
+        }
+    };
+}
+
+// Inicializar el guardador de posiciones
+document.addEventListener('DOMContentLoaded', function() {
+    imagePositionSaver = new ImagePositionSaver();
+    
+    // Agregar campo oculto para guardar las transformaciones en el formulario
+    const form = document.getElementById('productForm');
+    if (form) {
+        const transformInput = document.createElement('input');
+        transformInput.type = 'hidden';
+        transformInput.name = 'image_transform';
+        transformInput.id = 'imageTransform';
+        form.appendChild(transformInput);
+        
+        // Antes de enviar el formulario, guardar la transformación actual
+        form.addEventListener('submit', function(e) {
+            if (imagePreviewEditor && imagePreviewEditor.image) {
+                const transform = {
+                    scale: imagePreviewEditor.scale,
+                    posX: imagePreviewEditor.posX,
+                    posY: imagePreviewEditor.posY
+                };
+                transformInput.value = JSON.stringify(transform);
+            }
+        });
+    }
+});
+
+// CSS para la notificación
+const notificationStyles = document.createElement('style');
+notificationStyles.textContent = `
+.preview-update-notification {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    color: white;
+    padding: 16px 24px;
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    z-index: 10000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.preview-update-notification.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.preview-update-notification svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .preview-update-notification {
+        bottom: 20px;
+        right: 20px;
+        left: 20px;
+        padding: 14px 20px;
+        font-size: 0.9rem;
+    }
+}
+`;
+document.head.appendChild(notificationStyles);
+
+
+// ==========================================
+// CARACTERÍSTICAS AVANZADAS OPCIONALES
+// Agregar según necesites funcionalidades extra
+// ==========================================
+
+// 1. SISTEMA DE FILTROS DE IMAGEN
+// ==========================================
+class ImageFilters {
+    constructor(imageElement) {
+        this.image = imageElement;
+        this.filters = {
+            brightness: 100,
+            contrast: 100,
+            saturation: 100,
+            blur: 0
+        };
+    }
+    
+    applyFilters() {
+        const filterString = `
+            brightness(${this.filters.brightness}%)
+            contrast(${this.filters.contrast}%)
+            saturate(${this.filters.saturation}%)
+            blur(${this.filters.blur}px)
+        `.trim();
+        
+        this.image.style.filter = filterString;
+    }
+    
+    setBrightness(value) {
+        this.filters.brightness = Math.max(0, Math.min(200, value));
+        this.applyFilters();
+    }
+    
+    setContrast(value) {
+        this.filters.contrast = Math.max(0, Math.min(200, value));
+        this.applyFilters();
+    }
+    
+    setSaturation(value) {
+        this.filters.saturation = Math.max(0, Math.min(200, value));
+        this.applyFilters();
+    }
+    
+    reset() {
+        this.filters = {
+            brightness: 100,
+            contrast: 100,
+            saturation: 100,
+            blur: 0
+        };
+        this.applyFilters();
+    }
+}
+
+// Uso: Agregar panel de filtros en el HTML
+function addFiltersPanel() {
+    const filtersHTML = `
+        <div class="image-filters-panel" id="filtersPanel" style="display: none;">
+            <h5>Ajustar Imagen</h5>
+            <div class="filter-control">
+                <label>Brillo</label>
+                <input type="range" id="filterBrightness" min="0" max="200" value="100">
+            </div>
+            <div class="filter-control">
+                <label>Contraste</label>
+                <input type="range" id="filterContrast" min="0" max="200" value="100">
+            </div>
+            <div class="filter-control">
+                <label>Saturación</label>
+                <input type="range" id="filterSaturation" min="0" max="200" value="100">
+            </div>
+            <button type="button" id="btnResetFilters">Restablecer Filtros</button>
+        </div>
+    `;
+    
+    // Insertar después de las herramientas de edición
+    const tools = document.getElementById('imageEditorTools');
+    if (tools) {
+        tools.insertAdjacentHTML('afterend', filtersHTML);
+    }
+}
+
+// Inicializar filtros
+let imageFilters;
+document.addEventListener('DOMContentLoaded', function() {
+    const previewImage = document.getElementById('previewMainImage');
+    if (previewImage) {
+        imageFilters = new ImageFilters(previewImage);
+        
+        // Event listeners para los controles
+        document.getElementById('filterBrightness')?.addEventListener('input', (e) => {
+            imageFilters.setBrightness(e.target.value);
+        });
+        
+        document.getElementById('filterContrast')?.addEventListener('input', (e) => {
+            imageFilters.setContrast(e.target.value);
+        });
+        
+        document.getElementById('filterSaturation')?.addEventListener('input', (e) => {
+            imageFilters.setSaturation(e.target.value);
+        });
+        
+        document.getElementById('btnResetFilters')?.addEventListener('click', () => {
+            imageFilters.reset();
+            document.getElementById('filterBrightness').value = 100;
+            document.getElementById('filterContrast').value = 100;
+            document.getElementById('filterSaturation').value = 100;
+        });
+    }
+});
+
+
+// 2. MODO DE COMPARACIÓN ANTES/DESPUÉS
+// ==========================================
+class BeforeAfterComparison {
+    constructor() {
+        this.originalImage = null;
+        this.isComparing = false;
+    }
+    
+    saveOriginal(imageSrc) {
+        this.originalImage = imageSrc;
+    }
+    
+    toggleComparison() {
+        const image = document.getElementById('previewMainImage');
+        if (!image || !this.originalImage) return;
+        
+        this.isComparing = !this.isComparing;
+        
+        if (this.isComparing) {
+            // Mostrar original
+            image.dataset.editedSrc = image.src;
+            image.src = this.originalImage;
+        } else {
+            // Volver a la editada
+            if (image.dataset.editedSrc) {
+                image.src = image.dataset.editedSrc;
+            }
+        }
+    }
+}
+
+// Agregar botón de comparación
+function addComparisonButton() {
+    const tools = document.getElementById('imageEditorTools');
+    if (!tools) return;
+    
+    const compareBtn = document.createElement('button');
+    compareBtn.type = 'button';
+    compareBtn.className = 'tool-btn';
+    compareBtn.id = 'btnCompare';
+    compareBtn.title = 'Comparar con original';
+    compareBtn.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+        </svg>
+    `;
+    tools.appendChild(compareBtn);
+}
+
+
+// 3. CAPTURA Y DESCARGA DE LA VISTA PREVIA
+// ==========================================
+class PreviewCapture {
+    async capturePreview() {
+        const card = document.querySelector('.modern-product-card-preview');
+        if (!card) return;
+        
+        try {
+            // Usar html2canvas si está disponible
+            if (typeof html2canvas !== 'undefined') {
+                const canvas = await html2canvas(card, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    logging: false
+                });
+                
+                return canvas.toDataURL('image/png');
+            } else {
+                console.warn('html2canvas no está disponible');
+                return null;
+            }
+        } catch (error) {
+            console.error('Error al capturar preview:', error);
+            return null;
+        }
+    }
+    
+    async downloadPreview() {
+        const dataUrl = await this.capturePreview();
+        if (!dataUrl) return;
+        
+        const link = document.createElement('a');
+        link.download = `preview_${Date.now()}.png`;
+        link.href = dataUrl;
+        link.click();
+    }
+}
+
+// Agregar botón de descarga
+function addDownloadButton() {
+    const previewSection = document.querySelector('.product-preview-section h3');
+    if (!previewSection) return;
+    
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'btn-download-preview';
+    downloadBtn.title = 'Descargar vista previa';
+    downloadBtn.innerHTML = `
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+        </svg>
+    `;
+    
+    downloadBtn.addEventListener('click', async () => {
+        const capture = new PreviewCapture();
+        await capture.downloadPreview();
+    });
+    
+    previewSection.appendChild(downloadBtn);
+}
+
+
+// 4. HISTORIAL DE CAMBIOS (UNDO/REDO)
+// ==========================================
+class ImageHistory {
+    constructor() {
+        this.history = [];
+        this.currentIndex = -1;
+        this.maxHistory = 10;
+    }
+    
+    saveState(state) {
+        // Eliminar estados futuros si estamos en medio del historial
+        this.history = this.history.slice(0, this.currentIndex + 1);
+        
+        // Agregar nuevo estado
+        this.history.push(JSON.parse(JSON.stringify(state)));
+        
+        // Limitar tamaño del historial
+        if (this.history.length > this.maxHistory) {
+            this.history.shift();
+        } else {
+            this.currentIndex++;
+        }
+    }
+    
+    undo() {
+        if (this.currentIndex > 0) {
+            this.currentIndex--;
+            return this.history[this.currentIndex];
+        }
+        return null;
+    }
+    
+    redo() {
+        if (this.currentIndex < this.history.length - 1) {
+            this.currentIndex++;
+            return this.history[this.currentIndex];
+        }
+        return null;
+    }
+    
+    canUndo() {
+        return this.currentIndex > 0;
+    }
+    
+    canRedo() {
+        return this.currentIndex < this.history.length - 1;
+    }
+}
+
+// Integrar con ImagePreviewEditor
+let imageHistory;
+
+function enhanceEditorWithHistory() {
+    imageHistory = new ImageHistory();
+    
+    if (!imagePreviewEditor) return;
+    
+    // Override updateTransform para guardar en historial
+    const originalUpdate = imagePreviewEditor.updateTransform.bind(imagePreviewEditor);
+    imagePreviewEditor.updateTransform = function() {
+        originalUpdate();
+        
+        // Guardar estado actual
+        imageHistory.saveState({
+            scale: this.scale,
+            posX: this.posX,
+            posY: this.posY
+        });
+        
+        // Actualizar botones
+        updateHistoryButtons();
+    };
+}
+
+function updateHistoryButtons() {
+    const undoBtn = document.getElementById('btnUndo');
+    const redoBtn = document.getElementById('btnRedo');
+    
+    if (undoBtn) undoBtn.disabled = !imageHistory.canUndo();
+    if (redoBtn) redoBtn.disabled = !imageHistory.canRedo();
+}
+
+// Agregar botones de undo/redo
+function addHistoryButtons() {
+    const tools = document.getElementById('imageEditorTools');
+    if (!tools) return;
+    
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'tool-btn';
+    undoBtn.id = 'btnUndo';
+    undoBtn.title = 'Deshacer';
+    undoBtn.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+        </svg>
+    `;
+    
+    const redoBtn = document.createElement('button');
+    redoBtn.type = 'button';
+    redoBtn.className = 'tool-btn';
+    redoBtn.id = 'btnRedo';
+    redoBtn.title = 'Rehacer';
+    redoBtn.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10.293 16.707a1 1 0 001.414 0l6-6a1 1 0 000-1.414l-6-6a1 1 0 00-1.414 1.414L14.586 9H3a1 1 0 100 2h11.586l-4.293 4.293a1 1 0 000 1.414z" clip-rule="evenodd"/>
+        </svg>
+    `;
+    
+    undoBtn.addEventListener('click', () => {
+        const state = imageHistory.undo();
+        if (state && imagePreviewEditor) {
+            imagePreviewEditor.scale = state.scale;
+            imagePreviewEditor.posX = state.posX;
+            imagePreviewEditor.posY = state.posY;
+            imagePreviewEditor.updateTransform();
+        }
+    });
+    
+    redoBtn.addEventListener('click', () => {
+        const state = imageHistory.redo();
+        if (state && imagePreviewEditor) {
+            imagePreviewEditor.scale = state.scale;
+            imagePreviewEditor.posX = state.posX;
+            imagePreviewEditor.posY = state.posY;
+            imagePreviewEditor.updateTransform();
+        }
+    });
+    
+    tools.appendChild(undoBtn);
+    tools.appendChild(redoBtn);
+}
+
+
+// 5. PREVISUALIZACIÓN EN DIFERENTES TAMAÑOS
+// ==========================================
+class ResponsivePreview {
+    constructor() {
+        this.sizes = {
+            desktop: { width: 280, label: 'Desktop' },
+            tablet: { width: 240, label: 'Tablet' },
+            mobile: { width: 160, label: 'Móvil' }
+        };
+        this.currentSize = 'desktop';
+    }
+    
+    changeSize(size) {
+        const card = document.querySelector('.modern-product-card-preview');
+        if (!card) return;
+        
+        this.currentSize = size;
+        const width = this.sizes[size].width;
+        
+        card.style.width = `${width}px`;
+        card.style.transition = 'width 0.3s ease';
+    }
+    
+    showSizeSelector() {
+        const container = document.querySelector('.product-preview-section');
+        if (!container) return;
+        
+        const selector = document.createElement('div');
+        selector.className = 'size-selector';
+        selector.innerHTML = `
+            <label>Vista:</label>
+            ${Object.entries(this.sizes).map(([key, value]) => `
+                <button type="button" class="size-btn ${key === this.currentSize ? 'active' : ''}" 
+                        data-size="${key}">
+                    ${value.label}
+                </button>
+            `).join('')}
+        `;
+        
+        container.insertBefore(selector, container.querySelector('.modern-product-card-preview'));
+        
+        // Event listeners
+        selector.querySelectorAll('.size-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                selector.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                this.changeSize(e.target.dataset.size);
+            });
+        });
+    }
+}
+
+
+// 6. ATAJOS DE TECLADO
+// ==========================================
+class KeyboardShortcuts {
+    constructor() {
+        this.shortcuts = {
+            'ctrl+z': () => document.getElementById('btnUndo')?.click(),
+            'ctrl+y': () => document.getElementById('btnRedo')?.click(),
+            'ctrl+0': () => document.getElementById('btnResetPosition')?.click(),
+            'ctrl++': () => document.getElementById('btnZoomIn')?.click(),
+            'ctrl+-': () => document.getElementById('btnZoomOut')?.click(),
+        };
+        
+        this.init();
+    }
+    
+    init() {
+        document.addEventListener('keydown', (e) => {
+            const key = (e.ctrlKey ? 'ctrl+' : '') + e.key.toLowerCase();
+            
+            if (this.shortcuts[key]) {
+                e.preventDefault();
+                this.shortcuts[key]();
+            }
+        });
+    }
+    
+    showHelp() {
+        const helpModal = document.createElement('div');
+        helpModal.className = 'shortcuts-help-modal';
+        helpModal.innerHTML = `
+            <div class="shortcuts-help-content">
+                <h4>⌨️ Atajos de Teclado</h4>
+                <ul>
+                    <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> - Deshacer</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>Y</kbd> - Rehacer</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>0</kbd> - Restablecer</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>+</kbd> - Acercar</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>-</kbd> - Alejar</li>
+                </ul>
+                <button type="button" onclick="this.parentElement.parentElement.remove()">Cerrar</button>
+            </div>
+        `;
+        
+        document.body.appendChild(helpModal);
+    }
+}
+
+
+// 7. VALIDACIÓN DE IMAGEN ANTES DE SUBIR
+// ==========================================
+class ImageValidator {
+    constructor() {
+        this.rules = {
+            minWidth: 400,
+            minHeight: 400,
+            maxWidth: 4000,
+            maxHeight: 4000,
+            maxFileSize: 5 * 1024 * 1024, // 5MB
+            allowedFormats: ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+        };
+    }
+    
+    async validate(file) {
+        const errors = [];
+        
+        // Validar formato
+        if (!this.rules.allowedFormats.includes(file.type)) {
+            errors.push(`Formato no permitido. Use: JPG, PNG, WebP o GIF`);
+        }
+        
+        // Validar tamaño
+        if (file.size > this.rules.maxFileSize) {
+            const maxMB = this.rules.maxFileSize / (1024 * 1024);
+            errors.push(`Archivo muy grande. Máximo ${maxMB}MB`);
+        }
+        
+        // Validar dimensiones
+        try {
+            const dimensions = await this.getImageDimensions(file);
+            
+            if (dimensions.width < this.rules.minWidth || dimensions.height < this.rules.minHeight) {
+                errors.push(`Imagen muy pequeña. Mínimo ${this.rules.minWidth}x${this.rules.minHeight}px`);
+            }
+            
+            if (dimensions.width > this.rules.maxWidth || dimensions.height > this.rules.maxHeight) {
+                errors.push(`Imagen muy grande. Máximo ${this.rules.maxWidth}x${this.rules.maxHeight}px`);
+            }
+        } catch (error) {
+            errors.push('No se pudo leer la imagen');
+        }
+        
+        return {
+            valid: errors.length === 0,
+            errors: errors
+        };
+    }
+    
+    getImageDimensions(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    resolve({ width: img.width, height: img.height });
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+}
+
+
+// INICIALIZACIÓN DE CARACTERÍSTICAS AVANZADAS
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Inicializando características avanzadas...');
+    
+    // Descomentar las que quieras activar:
+    
+    // addFiltersPanel();
+    // addComparisonButton();
+    // addDownloadButton();
+    // addHistoryButtons();
+    // enhanceEditorWithHistory();
+    
+    // const responsivePreview = new ResponsivePreview();
+    // responsivePreview.showSizeSelector();
+    
+    // const keyboard = new KeyboardShortcuts();
+    
+    // Agregar botón de ayuda
+    // const helpBtn = document.createElement('button');
+    // helpBtn.textContent = '❓';
+    // helpBtn.onclick = () => keyboard.showHelp();
+    // document.body.appendChild(helpBtn);
+});
+
+
+// ESTILOS ADICIONALES PARA CARACTERÍSTICAS AVANZADAS
+// ==========================================
+const advancedStyles = `
+<style>
+/* Panel de filtros */
+.image-filters-panel {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 20;
+    min-width: 200px;
+}
+
+.image-filters-panel h5 {
+    margin: 0 0 10px 0;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.filter-control {
+    margin-bottom: 10px;
+}
+
+.filter-control label {
+    display: block;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.filter-control input[type="range"] {
+    width: 100%;
+}
+
+/* Selector de tamaño */
+.size-selector {
+    padding: 15px 25px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.size-selector label {
+    font-weight: 600;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.size-btn {
+    padding: 6px 12px;
+    border: 2px solid #e9ecef;
+    background: white;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.size-btn:hover {
+    border-color: #ff4081;
+    color: #ff4081;
+}
+
+.size-btn.active {
+    background: #ff4081;
+    color: white;
+    border-color: #ff4081;
+}
+
+/* Botón de descarga */
+.btn-download-preview {
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-download-preview:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Modal de ayuda */
+.shortcuts-help-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.shortcuts-help-content {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    max-width: 400px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.shortcuts-help-content h4 {
+    margin: 0 0 20px 0;
+    color: #333;
+}
+
+.shortcuts-help-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+}
+
+.shortcuts-help-content li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.shortcuts-help-content kbd {
+    padding: 2px 6px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9em;
+}
+
+.shortcuts-help-content button {
+    width: 100%;
+    padding: 10px;
+    background: #ff4081;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+</style>
+`;
 
 console.log('📜 Script corregido cargado exitosamente para modo:', 
     IS_EDIT_MODE ? 'EDICIÓN' : (IS_DROP_MODE ? 'DROP' : 'INDEPENDIENTE'));

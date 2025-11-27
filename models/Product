@@ -1,0 +1,368 @@
+<?php
+
+/**
+ * Modelo Product - Adaptado para handheldhearts_db
+ * 
+ * Este modelo maneja toda la lógica relacionada con los productos
+ * y sus ventas para la generación de reportes estadísticos
+ * 
+ * ESTRUCTURA DE TU BASE DE DATOS:
+ * - products: id, name, description, price, stock, category_id, image, status, type
+ * - orders: id, user_id, assigned_employee_id, total_amount, status, created_at
+ * - order_details: id, order_id, product_id, product_name, quantity, price
+ * - categories: id, name, description
+ */
+class Product {
+    private $conn;
+    private $table = 'products';
+    
+    // Propiedades del producto
+    public $id;
+    public $name;
+    public $description;
+    public $price;
+    public $stock;
+    public $category_id;
+    public $image;
+    public $status;
+    public $type;
+    public $created_at;
+    public $updated_at;
+    
+    /**
+     * Constructor
+     * @param PDO $db - Conexión a la base de datos
+     */
+    public function __construct($db) {
+        $this->conn = $db;
+    }
+    
+    /**
+     * Obtener todos los productos
+     * @return PDOStatement
+     */
+    public function getAll() {
+        $query = "SELECT p.*, c.name as category_name 
+                  FROM " . $this->table . " p
+                  LEFT JOIN categories c ON p.category_id = c.id
+                  WHERE p.status = 'active'
+                  ORDER BY p.name ASC";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute();
+        return $stmt;
+    }
+    
+    /**
+     * Obtener productos más vendidos
+     * 
+     * MODIFICACIÓN: Cambiar el parámetro $limit para obtener más o menos productos
+     * MODIFICACIÓN: Cambiar las fechas en WHERE para filtrar por período específico
+     * 
+     * @param int $limit - Número de productos a retornar (default: 10)
+     * @param string $start_date - Fecha inicio del período (formato: Y-m-d)
+     * @param string $end_date - Fecha fin del período (formato: Y-m-d)
+     * @return array - Array de productos con estadísticas de ventas
+     */
+    public function getTopSelling($limit = 10, $start_date = null, $end_date = null) {
+        $query = "SELECT 
+                    p.id,
+                    p.name,
+                    p.description,
+                    p.price,
+                    p.image,
+                    p.category_id,
+                    p.status,
+                    p.type,
+                    c.name as category_name,
+                    COUNT(DISTINCT o.id) as total_orders,
+                    SUM(od.quantity) as total_quantity_sold,
+                    SUM(od.quantity * od.price) as total_revenue,
+                    AVG(od.quantity) as avg_quantity_per_order
+                  FROM " . $this->table . " p
+                  INNER JOIN order_details od ON p.id = od.product_id
+                  INNER JOIN orders o ON od.order_id = o.id
+                  LEFT JOIN categories c ON p.category_id = c.id
+                  WHERE o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')";
+        
+        // Filtrar por fechas si se proporcionan
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $query .= " GROUP BY p.id, p.name, p.description, p.price, p.image, 
+                           p.category_id, p.status, p.type, c.name
+                   ORDER BY total_quantity_sold DESC
+                   LIMIT :limit";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        // Bind de parámetros
+        $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener ventas de un producto por fecha
+     * 
+     * Retorna las ventas agrupadas por día para crear gráficas temporales
+     * 
+     * MODIFICACIÓN: Cambiar el formato de agrupación (DAY, WEEK, MONTH, YEAR)
+     * MODIFICACIÓN: Ajustar el período de fechas según necesidad
+     * 
+     * @param int $product_id - ID del producto
+     * @param string $start_date - Fecha inicio
+     * @param string $end_date - Fecha fin
+     * @param string $group_by - Agrupación: 'DAY', 'WEEK', 'MONTH', 'YEAR'
+     * @return array
+     */
+    public function getSalesByDate($product_id, $start_date = null, $end_date = null, $group_by = 'DAY') {
+        // Determinar el formato de fecha según la agrupación
+        $date_format = match($group_by) {
+            'DAY' => '%Y-%m-%d',
+            'WEEK' => '%Y-%u',
+            'MONTH' => '%Y-%m',
+            'YEAR' => '%Y',
+            default => '%Y-%m-%d'
+        };
+        
+        $query = "SELECT 
+                    DATE_FORMAT(o.created_at, :date_format) as period,
+                    DATE(o.created_at) as sale_date,
+                    SUM(od.quantity) as quantity_sold,
+                    SUM(od.quantity * od.price) as revenue,
+                    COUNT(DISTINCT o.id) as number_of_sales
+                  FROM orders o
+                  INNER JOIN order_details od ON o.id = od.order_id
+                  WHERE od.product_id = :product_id
+                  AND o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')";
+        
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $query .= " GROUP BY period, sale_date
+                   ORDER BY sale_date ASC";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':product_id', $product_id, PDO::PARAM_INT);
+        $stmt->bindParam(':date_format', $date_format);
+        
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener estadísticas generales de ventas
+     * 
+     * @param string $start_date
+     * @param string $end_date
+     * @return array
+     */
+    public function getSalesStatistics($start_date = null, $end_date = null) {
+        $query = "SELECT 
+                    COUNT(DISTINCT o.id) as total_sales,
+                    COUNT(DISTINCT od.product_id) as products_sold,
+                    SUM(od.quantity) as total_items_sold,
+                    SUM(od.quantity * od.price) as total_revenue,
+                    AVG(o.total_amount) as avg_sale_value
+                  FROM orders o
+                  INNER JOIN order_details od ON o.id = od.order_id
+                  WHERE o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')";
+        
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener detalles completos de un producto incluyendo estadísticas
+     * 
+     * @param int $id - ID del producto
+     * @return array|false
+     */
+    public function getProductDetails($id) {
+        $query = "SELECT 
+                    p.*,
+                    c.name as category_name,
+                    COALESCE(SUM(od.quantity), 0) as total_sold,
+                    COALESCE(COUNT(DISTINCT o.id), 0) as times_ordered,
+                    COALESCE(SUM(od.quantity * od.price), 0) as total_revenue
+                  FROM " . $this->table . " p
+                  LEFT JOIN categories c ON p.category_id = c.id
+                  LEFT JOIN order_details od ON p.id = od.product_id
+                  LEFT JOIN orders o ON od.order_id = o.id 
+                             AND o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')
+                  WHERE p.id = :id
+                  GROUP BY p.id";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener ventas por categoría
+     * 
+     * @param string $start_date
+     * @param string $end_date
+     * @return array
+     */
+    public function getSalesByCategory($start_date = null, $end_date = null) {
+        $query = "SELECT 
+                    c.id as category_id,
+                    c.name as category_name,
+                    COUNT(DISTINCT p.id) as products_count,
+                    SUM(od.quantity) as total_quantity_sold,
+                    SUM(od.quantity * od.price) as total_revenue,
+                    COUNT(DISTINCT o.id) as total_orders
+                  FROM categories c
+                  INNER JOIN products p ON c.id = p.category_id
+                  INNER JOIN order_details od ON p.id = od.product_id
+                  INNER JOIN orders o ON od.order_id = o.id
+                  WHERE o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')";
+        
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $query .= " GROUP BY c.id, c.name
+                   ORDER BY total_revenue DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener ventas por empleado (específico para tu sistema)
+     * 
+     * @param string $start_date
+     * @param string $end_date
+     * @return array
+     */
+    public function getSalesByEmployee($start_date = null, $end_date = null) {
+        $query = "SELECT 
+                    u.id as employee_id,
+                    u.username as employee_name,
+                    u.email as employee_email,
+                    COUNT(DISTINCT o.id) as total_orders,
+                    SUM(o.total_amount) as total_revenue,
+                    COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.id END) as completed_orders
+                  FROM users u
+                  INNER JOIN orders o ON u.id = o.assigned_employee_id
+                  WHERE u.role = 'employee'";
+        
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $query .= " GROUP BY u.id, u.username, u.email
+                   ORDER BY total_revenue DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Obtener ventas por tipo de producto (stock vs custom_order)
+     * 
+     * @param string $start_date
+     * @param string $end_date
+     * @return array
+     */
+    public function getSalesByProductType($start_date = null, $end_date = null) {
+        $query = "SELECT 
+                    p.type as product_type,
+                    COUNT(DISTINCT o.id) as total_orders,
+                    SUM(od.quantity) as total_quantity_sold,
+                    SUM(od.quantity * od.price) as total_revenue
+                  FROM products p
+                  INNER JOIN order_details od ON p.id = od.product_id
+                  INNER JOIN orders o ON od.order_id = o.id
+                  WHERE o.status IN ('paid', 'ready', 'designing', 'manufacturing', 'finished', 'shipped', 'delivered')";
+        
+        if ($start_date) {
+            $query .= " AND DATE(o.created_at) >= :start_date";
+        }
+        if ($end_date) {
+            $query .= " AND DATE(o.created_at) <= :end_date";
+        }
+        
+        $query .= " GROUP BY p.type
+                   ORDER BY total_revenue DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if ($start_date) {
+            $stmt->bindParam(':start_date', $start_date);
+        }
+        if ($end_date) {
+            $stmt->bindParam(':end_date', $end_date);
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+}

@@ -4056,20 +4056,31 @@ public function salesManagement() {
 
     // Procesar filtros
     $status = $_GET['status'] ?? 'all';
-    $startDate = $_GET['start_date'] ?? date('Y-m-01');
-    $endDate = $_GET['end_date'] ?? date('Y-m-d');
+    $startDate = $_GET['start_date'] ?? date('Y-01-01'); // Primer día del año
+    $endDate = $_GET['end_date'] ?? date('Y-12-31'); // Último día del año
     $search = $_GET['search'] ?? '';
     $employeeId = $_GET['employee_id'] ?? 'all';
 
+    // DEBUG: Log de filtros
+    error_log("=== SALES MANAGEMENT DEBUG ===");
+    error_log("Status: " . $status);
+    error_log("Start Date: " . $startDate);
+    error_log("End Date: " . $endDate);
+    error_log("Search: " . $search);
+    error_log("Employee ID: " . $employeeId);
+
     // Obtener ventas con filtros
     $sales = $this->getSalesWithDetails($db, $status, $startDate, $endDate, $search, $employeeId);
-    
+    error_log("Total sales encontradas: " . count($sales));
+
     // Obtener estadísticas de ventas
     $salesStats = $this->getSalesStatistics($db, $startDate, $endDate);
-    
+    error_log("Sales Stats: " . json_encode($salesStats));
+
     // Obtener empleados activos para filtro
     $employees = $this->getActiveEmployees($db);
-    
+    error_log("Total employees: " . count($employees));
+
     // Obtener pagos pendientes de verificación
     $pendingPayments = $this->getPendingPaymentVerifications($db);
 
@@ -5793,7 +5804,7 @@ private function getSalesWithDetails($db, $status, $startDate, $endDate, $search
 
     $whereClause = "WHERE " . implode(" AND ", $conditions);
 
-    $query = "SELECT o.*, 
+    $query = "SELECT o.*,
                      u.username as customer_username,
                      e.username as employee_name,
                      pc.status as payment_status,
@@ -5806,9 +5817,23 @@ private function getSalesWithDetails($db, $status, $startDate, $endDate, $search
               {$whereClause}
               ORDER BY o.created_at DESC";
 
-    $stmt = $db->prepare($query);
-    $stmt->execute($params);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // DEBUG
+    error_log("SQL Query: " . $query);
+    error_log("Params: " . json_encode($params));
+
+    try {
+        $stmt = $db->prepare($query);
+        $stmt->execute($params);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        error_log("Rows returned: " . count($results));
+        if (count($results) > 0) {
+            error_log("First row sample: " . json_encode($results[0]));
+        }
+        return $results;
+    } catch (PDOException $e) {
+        error_log("ERROR in getSalesWithDetails: " . $e->getMessage());
+        return [];
+    }
 }
 
 /**

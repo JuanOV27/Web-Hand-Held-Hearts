@@ -1236,13 +1236,12 @@ function checkCartStatus() {
 }
 
 // Cambiar imagen principal
-function changeMainImage(imagePath, thumbnail) {
+window.changeMainImage = function(imagePath, thumbnail) {
     document.getElementById('mainImage').src = imagePath;
-    
     // Actualizar clase active en thumbnails
     document.querySelectorAll('.thumbnail').forEach(thumb => thumb.classList.remove('active'));
     thumbnail.classList.add('active');
-}
+};
 
 // Actualizar cantidad
 function updateQuantity(change) {
@@ -1397,8 +1396,8 @@ function updateCartCount(count) {
 }
 
 // CSS para animaciones de notificación
-const style = document.createElement('style');
-style.textContent = `
+const notificationStyle = document.createElement('style');
+notificationStyle.textContent = `
     @keyframes slideInRight {
         from { transform: translateX(100%); opacity: 0; }
         to { transform: translateX(0); opacity: 1; }
@@ -1408,5 +1407,5 @@ style.textContent = `
         to { transform: translateX(100%); opacity: 0; }
     }
 `;
-document.head.appendChild(style);
+document.head.appendChild(notificationStyle);
 </script>

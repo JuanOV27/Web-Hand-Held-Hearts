@@ -212,7 +212,7 @@
 </section>
 
 <!-- Equipo -->
-<section class="team-section">
+<!-- <section class="team-section">
     <div class="container">
         <h2 class="text-center mb-5">Nuestro Equipo</h2>
         
@@ -242,7 +242,7 @@
             </div>
         </div>
     </div>
-</section>
+</section> -->
 
 <!-- Call to action -->
 <section class="cta-section">

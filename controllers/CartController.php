@@ -1272,4 +1272,22 @@ public static function cleanOldCarts($daysOld = 30) {
         return false;
     }
 }
+
+
+/**
+ * Obtener el conteo de items en el carrito (AJAX)
+ * Agregar este método al CartController.php
+ */
+public function getCount() {
+    header('Content-Type: application/json');
+    
+    $cartDetails = $this->getCartDetails();
+    
+    echo json_encode([
+        'success' => true,
+        'count' => $cartDetails['item_count'],
+        'totals' => $cartDetails['totals']
+    ]);
+    exit;
+}
 }

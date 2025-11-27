@@ -1,0 +1,17 @@
+[2025-10-07 15:29:53] 🌐 Cargando página principal...
+[2025-10-07 15:29:56] ✅ Página principal cargada correctamente.
+[2025-10-07 15:29:58] 🔍 Buscando botón de login en el header...
+[2025-10-07 15:29:59] ✅ Click en 'Identifícate/Regístrate' realizado.
+[2025-10-07 15:30:01] ⏳ Esperando que cargue el formulario de login...
+[2025-10-07 15:30:01] ✅ Página de login cargada.
+[2025-10-07 15:30:01] 📝 Rellenando credenciales: Yusi
+[2025-10-07 15:30:02] ✅ Credenciales ingresadas.
+[2025-10-07 15:30:03] 📤 Formulario de login enviado.
+[2025-10-07 15:30:06] 🎉 Login exitoso: dropdown de usuario detectado.
+[2025-10-07 15:30:08] 🖱️ Abriendo menú de usuario...
+[2025-10-07 15:30:09] 🚪 Cerrando sesión...
+[2025-10-07 15:30:11] ✅ Click en 'Cerrar sesión' realizado.
+[2025-10-07 15:30:14] 🎉 Cierre de sesión exitoso.
+[2025-10-07 15:30:14] ⏱️ Prueba completada en 21.37 segundos.
+[2025-10-07 15:30:17] 🚪 Navegador cerrado.
+[2025-10-07 15:30:17] 📄 Log guardado en: test_login_logout_20251007_152951.log

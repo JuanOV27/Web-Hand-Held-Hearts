@@ -1124,52 +1124,74 @@ public function advanceToNextPhase() {
 
     redirect('index.php?controller=employee&action=viewOrder&id=' . $orderId);
 }
+// DENTRO DE EmployeeController.php - REEMPLAZAR el método generateProcessReport
+
 /**
  * Genera el reporte PDF del proceso (CORREGIDO)
  */
-private function generateProcessReport($orderId, $employeeId, $db) {
-    require_once 'utils/pdf_generator.php';
+public function generateProcessReport($orderId, $employeeId, $db) {
+    require_once UTILS_PATH . 'pdf_generator.php';
 
     try {
         // Obtener datos completos de la orden
-        $orderQuery = "SELECT o.*, u.username as customer_username, u.email as customer_email,
-                             e.first_name as employee_first_name, e.last_name as employee_last_name,
+        $orderQuery = "SELECT o.*, 
+                             u.username as customer_username, 
+                             u.email as customer_email,
+                             u.phone as customer_phone,
+                             e.first_name as employee_first_name, 
+                             e.last_name as employee_last_name,
                              e.username as employee_username
                        FROM orders o
                        LEFT JOIN users u ON o.user_id = u.id
                        LEFT JOIN users e ON o.assigned_employee_id = e.id
                        WHERE o.id = :order_id";
+        
         $stmt = $db->prepare($orderQuery);
         $stmt->execute([':order_id' => $orderId]);
         $orderData = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$orderData) {
+            throw new Exception("No se encontró la orden con ID: {$orderId}");
+        }
 
         // Obtener items del pedido
-        $itemsQuery = "SELECT od.*, p.name as product_name, p.description as product_description,
+        $itemsQuery = "SELECT od.*, 
+                             p.name as product_name, 
+                             p.description as product_description,
                              c.name as category_name
                        FROM order_details od
                        LEFT JOIN products p ON od.product_id = p.id
                        LEFT JOIN categories c ON p.category_id = c.id
                        WHERE od.order_id = :order_id";
+        
         $stmt = $db->prepare($itemsQuery);
         $stmt->execute([':order_id' => $orderId]);
         $orderItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Obtener historial
-        $historyQuery = "SELECT oh.*, u.first_name, u.last_name, u.username, oh.user_type
+        $historyQuery = "SELECT oh.*, 
+                               u.first_name, 
+                               u.last_name, 
+                               u.username, 
+                               oh.user_type
                         FROM order_history oh
                         LEFT JOIN users u ON oh.user_id = u.id
                         WHERE oh.order_id = :order_id
-                        ORDER BY oh.created_at";
+                        ORDER BY oh.created_at ASC";
+        
         $stmt = $db->prepare($historyQuery);
         $stmt->execute([':order_id' => $orderId]);
         $orderHistory = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Obtener evidencias
-        $evidenceQuery = "SELECT ope.*, u.first_name, u.last_name
+        $evidenceQuery = "SELECT ope.*, 
+                                u.first_name, 
+                                u.last_name
                          FROM order_phase_evidence ope
                          LEFT JOIN users u ON ope.uploaded_by = u.id
                          WHERE ope.order_id = :order_id
                          ORDER BY ope.phase, ope.created_at";
+        
         $stmt = $db->prepare($evidenceQuery);
         $stmt->execute([':order_id' => $orderId]);
         $evidences = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -1180,17 +1202,30 @@ private function generateProcessReport($orderId, $employeeId, $db) {
             mkdir($reportsDir, 0755, true);
         }
 
-        // Generar reporte HTML (en lugar de PDF)
-        $fileName = "reporte_proceso_orden_" . $orderId . "_" . date('Ymd_His') . ".html";
+        // Generar nombre de archivo
+        $fileName = "reporte_proceso_orden_" . str_pad($orderId, 8, '0', STR_PAD_LEFT) . "_" . date('Ymd_His') . ".pdf";
         $filePath = $reportsDir . $fileName;
 
+        // Generar reporte
         $pdfGenerator = new PDFGenerator();
-        $pdfGenerator->generateProcessReport($orderData, $orderItems, $orderHistory, $evidences, $filePath);
+        $generatedPath = $pdfGenerator->generateProcessReport(
+            $orderData, 
+            $orderItems, 
+            $orderHistory, 
+            $evidences, 
+            $filePath
+        );
 
-        return $filePath;
+        // Verificar que el archivo se creó
+        if (!file_exists($generatedPath)) {
+            throw new Exception("El archivo de reporte no se generó correctamente");
+        }
+
+        return $generatedPath;
 
     } catch (Exception $e) {
-        error_log("Error generando reporte: " . $e->getMessage());
+        error_log("Error generando reporte para orden {$orderId}: " . $e->getMessage());
+        error_log("Stack trace: " . $e->getTraceAsString());
         throw new Exception("Error al generar el reporte: " . $e->getMessage());
     }
 }
@@ -1270,8 +1305,7 @@ public function confirmDelivery() {
         if ($order['customer_confirmed_at'] || !$order['customer_confirmed_at']) {
             try {
                 $reportPath = $this->generateProcessReport($orderId, $employeeId, $db);
-                
-                // Guardar referencia del reporte
+                // Guardar referencia del reporte en la BD
                 $reportQuery = "INSERT INTO order_process_reports (order_id, generated_by, report_path) 
                                VALUES (:order_id, :generated_by, :report_path)
                                ON DUPLICATE KEY UPDATE 

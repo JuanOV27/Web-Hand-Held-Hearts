@@ -105,6 +105,7 @@ if ($showAdminMenu || $showEmployeeMenu) {
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     
     <!-- CSS personalizado -->
+     <link rel="stylesheet" href="public/css/style-product-cards.css">
     <link rel="stylesheet" href="public/css/styleNavbar.css">
     <link rel="stylesheet" href="public/css/style-footer.css">
     <link rel="stylesheet" href="public/css/style.css">
@@ -118,7 +119,7 @@ if ($showAdminMenu || $showEmployeeMenu) {
     <link rel="stylesheet" href="public/css/style-contact-about.css">
     <link rel="stylesheet" href="public/css/style-catalog-sections.css">
     <link rel="stylesheet" href="public/css/style-drop-public.css">
-    
+    <script src="public/js/product-cards.js"></script>
     <!-- Favicon -->
     <link rel="icon" href="public/images/favicon.png" type="image/x-icon">
     

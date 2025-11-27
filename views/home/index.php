@@ -1,6 +1,8 @@
 <!-- Carrusel principal con drops -->
-<section class="hero-carousel">
+<!-- Carrusel principal con drops - Nuevo Diseño 16:9 -->
+<section class="hero-carousel-modern">
     <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <!-- Indicadores -->
         <div class="carousel-indicators">
             <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Banner principal"></button>
             <?php if (!empty($activeDrops)): ?>
@@ -11,20 +13,31 @@
         </div>
 
         <div class="carousel-inner">
-            <!-- Primera slide: Banner original -->
+            <!-- Primera slide: Banner principal -->
             <div class="carousel-item active">
-                <div class="hero-slide original-banner">
-                    <div class="hero-content">
-                        <h1>Hand Held Hearts</h1>
-                        <p class="tagline">Lleva un pedacito de corazón contigo</p>
-                        <p class="description">
+                <div class="hero-slide-modern">
+                    <!-- Etiqueta superior izquierda -->
+                    <div class="slide-label">
+                        <span>Bienvenida</span>
+                    </div>
+                    
+                    <!-- Imagen de fondo (16:9) -->
+                    <div class="slide-background" style="background-image: url('public/images/banner-principal.jpg');">
+                        <!-- Overlay oscuro para el lado derecho -->
+                        <div class="slide-overlay"></div>
+                    </div>
+
+                    <!-- Contenido del lado derecho -->
+                    <div class="slide-content-right">
+                        <h1 class="slide-title">Hand Held Hearts</h1>
+                        <p class="slide-author">por HHH Team</p>
+                        <p class="slide-description">
                             Descubre nuestra amplia selección de figuras de anime, videojuegos, cómics y películas. 
                             Calidad garantizada y envío a todo el país.
                         </p>
-                        <div class="hero-actions">
-                            <a href="index.php?controller=product&action=catalog" class="btn-hero-primary">Ver Catálogo</a>
-                            <a href="index.php?controller=product&action=offers" class="btn-hero-secondary">Ver Ofertas</a>
-                        </div>
+                        <a href="index.php?controller=product&action=catalog" class="btn-explorar">
+                            Explorar
+                        </a>
                     </div>
                 </div>
             </div>
@@ -33,44 +46,33 @@
             <?php if (!empty($activeDrops)): ?>
                 <?php foreach ($activeDrops as $drop): ?>
                     <div class="carousel-item">
-                        <div class="hero-slide drop-banner" 
-                             style="background-image: url('<?php echo $drop['image'] ? htmlspecialchars($drop['image']) : 'public/images/default-drop.jpg'; ?>');">
-                            <div class="drop-overlay"></div>
-                            <div class="drop-content">
-                                <div class="drop-category"><?php echo htmlspecialchars($drop['category_name']); ?></div>
-                                <h2 class="drop-title"><?php echo htmlspecialchars($drop['drop_name']); ?></h2>
-                                <p class="drop-code">Código: <?php echo htmlspecialchars($drop['drop_code']); ?></p>
-                                
-                                <div class="drop-stats">
-                                    <div class="stat-item">
-                                        <span class="stat-number"><?php echo $drop['product_count']; ?></span>
-                                        <span class="stat-label">Figuras</span>
-                                    </div>
-                                    <?php if ($drop['min_price'] && $drop['max_price']): ?>
-                                        <div class="stat-item">
-                                            <span class="stat-number">
-                                                <?php if ($drop['min_price'] == $drop['max_price']): ?>
-                                                    $<?php echo number_format($drop['min_price'], 0); ?>
-                                                <?php else: ?>
-                                                    $<?php echo number_format($drop['min_price'], 0); ?> - $<?php echo number_format($drop['max_price'], 0); ?>
-                                                <?php endif; ?>
-                                            </span>
-                                            <span class="stat-label">Precio</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
+                        <div class="hero-slide-modern">
+                            <!-- Etiqueta superior izquierda -->
+                            <div class="slide-label drop-label">
+                                <span>Drop</span>
+                            </div>
+                            
+                            <!-- Imagen de fondo del drop (16:9) -->
+                            <div class="slide-background" style="background-image: url('<?php echo htmlspecialchars($drop['image']); ?>');">
+                                <!-- Overlay oscuro para el lado derecho -->
+                                <div class="slide-overlay"></div>
+                            </div>
 
+                            <!-- Contenido del lado derecho -->
+                            <div class="slide-content-right">
+                                <h1 class="slide-title"><?php echo htmlspecialchars($drop['drop_name']); ?></h1>
+                                <p class="slide-author">por <?php echo htmlspecialchars($drop['admin_username']); ?></p>
+                                
                                 <?php if (!empty($drop['description'])): ?>
-                                    <p class="drop-description"><?php echo substr(htmlspecialchars($drop['description']), 0, 150); ?>...</p>
+                                    <p class="slide-description">
+                                        <?php echo htmlspecialchars(substr($drop['description'], 0, 180)) . '...'; ?>
+                                    </p>
                                 <?php endif; ?>
 
-                                <div class="drop-actions">
-                                    <a href="index.php?controller=product&action=viewDropPublic&id=<?php echo $drop['id']; ?>" 
-                                       class="btn-drop-primary">
-                                        Explorar Drop
-                                    </a>
-                                    <span class="drop-author">por <?php echo htmlspecialchars($drop['admin_username']); ?></span>
-                                </div>
+                                <a href="index.php?controller=product&action=viewDropPublic&id=<?php echo $drop['id']; ?>" 
+                                   class="btn-explorar">
+                                    Explorar
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -99,11 +101,25 @@
             <?php if (!empty($categories)): ?>
                 <?php foreach ($categories as $category): ?>
                     <div class="category-card">
-                        <div class="category-image category-<?php echo strtolower($category['name']); ?>"></div>
+                        <div class="category-image category-<?php echo strtolower($category['name']); ?>">
+                            <?php if (!empty($category['image'])): ?>
+                                <img src="public/images/Categorias/<?php echo htmlspecialchars($category['image']); ?>" alt="<?php echo htmlspecialchars($category['name']); ?>" class="category-img" />
+                                <style>
+                                    .category-img {
+                                        width: 100%;
+                                        aspect-ratio: 1/1;
+                                        object-fit: cover;
+                                        border-radius: 10px;
+                                        display: block;
+                                       
+                                    }
+                                </style>
+                            <?php endif; ?>
+                        </div>
                         <div class="category-info">
                             <h3><?php echo htmlspecialchars($category['name']); ?></h3>
                             <p>Figuras de <?php echo strtolower(htmlspecialchars($category['name'])); ?> de la mejor calidad.</p>
-                            <a href="index.php?controller=product&action=catalog&category=<?php echo $category['id'];" 
+                            <a href="index.php?controller=product&action=catalog&category=<?php echo $category['id']; ?>" 
                                class="btn-explore">Explorar</a>
                         </div>
                     </div>
@@ -111,7 +127,9 @@
             <?php else: ?>
                 <!-- Categorías por defecto si no hay en BD -->
                 <div class="category-card">
-                    <div class="category-image anime"></div>
+                    <div class="category-image anime">
+                        <img src="public/images/Categorias/anime.png" alt="Anime" class="category-img" />
+                    </div>
                     <div class="category-info">
                         <h3>Anime</h3>
                         <p>Figuras de tus series y personajes favoritos de anime.</p>
@@ -120,7 +138,9 @@
                 </div>
                 
                 <div class="category-card">
-                    <div class="category-image videogames"></div>
+                    <div class="category-image videogames">
+                        <img src="public/images/Categorias/videogames.png" alt="Videojuegos" class="category-img" />
+                    </div>
                     <div class="category-info">
                         <h3>Videojuegos</h3>
                         <p>Personajes icónicos de los mejores videojuegos.</p>
@@ -129,7 +149,9 @@
                 </div>
                 
                 <div class="category-card">
-                    <div class="category-image comics"></div>
+                    <div class="category-image comics">
+                        <img src="public/images/Categorias/comics.png" alt="Cómics" class="category-img" />
+                    </div>
                     <div class="category-info">
                         <h3>Cómics</h3>
                         <p>Superhéroes y villanos de Marvel, DC y más.</p>
@@ -138,7 +160,9 @@
                 </div>
                 
                 <div class="category-card">
-                    <div class="category-image movies"></div>
+                    <div class="category-image movies">
+                        <img src="public/images/Categorias/movies.png" alt="Películas" class="category-img" />
+                    </div>
                     <div class="category-info">
                         <h3>Películas</h3>
                         <p>Figuras de las sagas más populares del cine.</p>
@@ -158,46 +182,110 @@
         
         <div class="products-slider">
             <?php foreach ($featuredProducts as $product): ?>
-                <div class="product-card">
-                    <div class="product-image">
-                        <?php if ($product['primary_image']): ?>
-                            <img src="<?php echo htmlspecialchars($product['primary_image']); ?>" 
-                                 alt="<?php echo htmlspecialchars($product['name']); ?>">
-                        <?php else: ?>
-                            <div class="no-image">Sin imagen</div>
-                        <?php endif; ?>
-                        
-                        <?php if ($product['current_discount'] > 0): ?>
-                            <div class="discount-badge">-<?php echo $product['current_discount']; ?>%</div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="product-info">
-                        <h3><?php echo htmlspecialchars($product['name']); ?></h3>
-                        <div class="price-container">
-                            <?php if ($product['current_discount'] > 0): ?>
-                                <span class="price-original">$<?php echo number_format($product['price'], 0); ?></span>
-                                <span class="price-current">$<?php echo number_format($product['current_price'], 0); ?></span>
-                            <?php else: ?>
-                                <span class="price">$<?php echo number_format($product['current_price'], 0); ?></span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="product-actions">
-                            <a href="index.php?controller=product&action=viewProduct&id=<?php echo $product['id']; ?>" 
-                               class="btn-view">Ver detalles</a>
-                            <button class="btn-add-cart" data-product-id="<?php echo $product['id']; ?>">
-                                <i class="fas fa-cart-plus"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+                <!-- Tarjeta de Producto - Nuevo Diseño -->
+<div class="modern-product-card" data-product-id="<?php echo $product['id']; ?>">
+    <!-- Imagen del producto -->
+    <div class="product-image-container">
+        <?php if ($product['primary_image']): ?>
+            <img src="<?php echo htmlspecialchars($product['primary_image']); ?>" 
+                 alt="<?php echo htmlspecialchars($product['name']); ?>"
+                 class="product-main-image">
+        <?php else: ?>
+            <div class="product-no-image">
+                <i class="fas fa-image"></i>
+                <span>Sin imagen</span>
+            </div>
+        <?php endif; ?>
+        
+        <!-- Badge de descuento (si aplica) -->
+        <?php if (isset($product['current_discount']) && $product['current_discount'] > 0): ?>
+            <div class="product-discount-badge">
+                -<?php echo $product['current_discount']; ?>%
+            </div>
+        <?php endif; ?>
+        
+        <!-- Botón de carrito en la esquina inferior derecha -->
+        <button class="quick-add-cart" 
+                data-product-id="<?php echo $product['id']; ?>"
+                data-product-name="<?php echo htmlspecialchars($product['name']); ?>"
+                title="Añadir al carrito">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </button>
+        
+        <!-- Overlay con botón "Visualizar" (aparece en hover) -->
+        <div class="product-hover-overlay">
+            <a href="index.php?controller=product&action=viewProduct&id=<?php echo $product['id']; ?>" 
+               class="btn-view-product">
+                Visualizar
+            </a>
+        </div>
+    </div>
+    
+    <!-- Información del producto -->
+    <div class="product-info-container">
+        <!-- Nombre del producto -->
+        <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+        
+        <!-- Rating y número de reseñas -->
+        <div class="product-rating-container">
+            <div class="product-stars">
+                <?php 
+                $rating = isset($product['average_rating']) ? floatval($product['average_rating']) : 0;
+                $fullStars = floor($rating);
+                $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                
+                // Estrellas completas
+                for ($i = 0; $i < $fullStars; $i++): ?>
+                    <span class="star filled">★</span>
+                <?php endfor; ?>
+                
+                <?php // Media estrella si aplica
+                if ($hasHalfStar): ?>
+                    <span class="star half">★</span>
+                <?php endif; ?>
+                
+                <?php // Estrellas vacías
+                $emptyStars = 5 - $fullStars - ($hasHalfStar ? 1 : 0);
+                for ($i = 0; $i < $emptyStars; $i++): ?>
+                    <span class="star empty">★</span>
+                <?php endfor; ?>
+            </div>
+            
+            <!-- Número de reseñas -->
+            <div class="review-count">
+                <?php 
+                $reviewCount = isset($product['review_count']) ? intval($product['review_count']) : 0;
+                echo $reviewCount;
+                ?>
+            </div>
+        </div>
+        
+        <!-- Precio -->
+        <div class="product-price-container">
+            <?php if (isset($product['current_discount']) && $product['current_discount'] > 0): ?>
+                <span class="product-price-original">$<?php echo number_format($product['price'], 0, ',', '.'); ?></span>
+                <span class="product-price-current">
+                    $<?php echo number_format($product['price'] * (1 - $product['current_discount'] / 100), 0, ',', '.'); ?>
+                </span>
+            <?php else: ?>
+                <span class="product-price-current">$<?php echo number_format($product['price'], 0, ',', '.'); ?></span>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+      <?php endforeach; ?>
         </div>
     </div>
 </section>
 <?php endif; ?>
 
 <!-- Sección de información -->
-<section class="about-us-preview">
+
+<!-- <section class="about-us-preview">
     <div class="container">
         <div class="about-content">
             <h2>Artesanía con Pasión</h2>
@@ -211,4 +299,4 @@
             <img src="public/images/about-preview.jpg" alt="Nuestro taller">
         </div>
     </div>
-</section>
+</section> -->

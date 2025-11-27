@@ -3,6 +3,7 @@
  * Modelo de Producto - Versión mejorada con funciones de carrito
  */
 class Product {
+    // Conexión a la base de datos y nombre de la tabla
     private $conn;
     private $table_name = "products";
 
@@ -12,6 +13,7 @@ class Product {
     public $description;
     public $price;
     public $stock;
+    public $min_stock;
     public $category_id;
     public $image;
     public $age_restricted;

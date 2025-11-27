@@ -1,596 +1,369 @@
-/* ================================================
-   CARRUSEL HERO CORREGIDO - Bootstrap Compatible
-   ================================================ */
+/* ========================================
+   CARRUSEL PRINCIPAL - DISEÑO MODERNO 16:9
+   ======================================== */
 
-/* Reset y configuración base del carrusel - SIN interferir con Bootstrap */
-.hero-carousel {
-    margin-bottom: 60px;
+.hero-carousel-modern {
     width: 100%;
-}
-
-/* NO TOCAR .carousel-inner - Es controlado por Bootstrap */
-
-/* ALTURA CONSISTENTE PARA TODOS LOS SLIDES */
-.carousel-item {
-    height: 80vh !important;
-    min-height: 600px !important;
-    max-height: 800px !important;
-    /* NO CAMBIAR display, position, etc - Bootstrap los controla */
-}
-
-/* ================================================
-   BANNER ORIGINAL CORREGIDO
-   ================================================ */
-
-.hero-slide.original-banner {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    width: 100%;
-    height: 100%;
-    /* PADDING CORREGIDO - Era 200px */
-    padding: 60px 20px !important;
-    /* Flexbox para centrado SIN interferir con Bootstrap */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center;
-    color: white;
     position: relative;
+    margin-bottom: 3rem;
 }
 
-/* Overlay sutil para mejor contraste */
-.hero-slide.original-banner::before {
-    content: '';
+/* Contenedor de cada slide */
+.hero-slide-modern {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #1a1a1a;
+}
+
+/* Imagen de fondo del slide */
+.slide-background {
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.1);
-    z-index: 1;
-    pointer-events: none;
-}
-
-.hero-content {
-    max-width: 900px;
     width: 100%;
-    z-index: 2;
-    position: relative;
-    padding: 0 20px;
-}
-
-.hero-content h1 {
-    font-size: 4.5rem;
-    font-weight: bold;
-    margin-bottom: 20px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
-    line-height: 1.1;
-}
-
-.hero-content .tagline {
-    font-size: 1.8rem;
-    margin-bottom: 15px;
-    color: #f8d52a;
-    font-weight: 500;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
-}
-
-.hero-content .description {
-    font-size: 1.2rem;
-    margin-bottom: 30px;
-    line-height: 1.6;
-    opacity: 0.95;
-    max-width: 700px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.hero-actions {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.btn-hero-primary {
-    background-color: #f8d52a;
-    color: #333;
-    padding: 18px 35px;
-    border-radius: 30px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-    display: inline-block;
-    box-shadow: 0 4px 15px rgba(248, 213, 42, 0.3);
-}
-
-.btn-hero-primary:hover {
-    background-color: #e9c922;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(248, 213, 42, 0.4);
-    color: #333;
-    text-decoration: none;
-}
-
-.btn-hero-secondary {
-    background-color: transparent;
-    color: white;
-    padding: 18px 35px;
-    border: 2px solid white;
-    border-radius: 30px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-    display: inline-block;
-}
-
-.btn-hero-secondary:hover {
-    background-color: white;
-    color: #333;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
-    text-decoration: none;
-}
-
-/* ================================================
-   SLIDES DE DROPS MEJORADOS
-   ================================================ */
-
-.hero-slide.drop-banner {
-    background-size: contain; /* Mostrar imagen completa */
+    height: 100%;
+    background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    width: 100%;
-    height: 100%;
-    /* Centrado SIN interferir con Bootstrap */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 60px 20px !important;
-    position: relative;
-    background-color: #222; /* Fondo para áreas vacías */
+    z-index: 1;
 }
 
-.drop-overlay {
+/* Overlay oscuro en el lado derecho */
+.slide-overlay {
     position: absolute;
     top: 0;
-    left: 0;
     right: 0;
-    bottom: 0;
-    background: linear-gradient(
-        135deg,
-        rgba(0,0,0,0.7) 0%,
-        rgba(0,0,0,0.3) 50%,
-        rgba(0,0,0,0.6) 100%
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(to right, 
+        rgba(0, 0, 0, 0) 0%, 
+        rgba(0, 0, 0, 0.85) 30%, 
+        rgba(0, 0, 0, 0.95) 100%
     );
-    z-index: 1;
-    pointer-events: none;
-}
-
-.drop-content {
-    position: relative;
     z-index: 2;
+}
+
+/* Etiqueta superior izquierda */
+.slide-label {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    background: #ff4081;
     color: white;
-    max-width: 700px;
-    width: 100%;
-    text-align: center;
-    padding: 0 20px;
-}
-
-.drop-category {
-    background-color: rgba(248, 213, 42, 0.9);
-    color: #333;
-    padding: 10px 25px;
+    padding: 0.6rem 1.5rem;
     border-radius: 25px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    display: inline-block;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    box-shadow: 0 2px 10px rgba(248, 213, 42, 0.3);
-}
-
-.drop-title {
-    font-size: 4rem;
-    font-weight: bold;
-    margin-bottom: 15px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-    line-height: 1.1;
-}
-
-.drop-code {
-    font-size: 1.2rem;
-    margin-bottom: 25px;
-    opacity: 0.9;
-    font-family: 'Courier New', monospace;
-    background-color: rgba(255,255,255,0.15);
-    padding: 8px 20px;
-    border-radius: 20px;
-    display: inline-block;
-    backdrop-filter: blur(10px);
-}
-
-.drop-stats {
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-}
-
-.stat-item {
-    text-align: center;
-    background-color: rgba(255,255,255,0.1);
-    padding: 15px 20px;
-    border-radius: 15px;
-    backdrop-filter: blur(10px);
-    min-width: 120px;
-}
-
-.stat-number {
-    display: block;
-    font-size: 2.2rem;
-    font-weight: bold;
-    color: #f8d52a;
-    line-height: 1;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
-}
-
-.stat-label {
-    display: block;
+    font-weight: 700;
     font-size: 0.9rem;
-    opacity: 0.9;
-    margin-top: 5px;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #764ba2;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+    animation: pulseLabel 2s ease-in-out infinite;
 }
 
-.drop-description {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    margin-bottom: 30px;
-    opacity: 0.95;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
+.slide-label.drop-label {
+    background: #ff4081;
 }
 
-.drop-actions {
+@keyframes pulseLabel {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 64, 129, 0.6);
+    }
+}
+
+/* Contenido del lado derecho */
+.slide-content-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 42%;
+    height: 100%;
+    padding: 3rem 3rem 3rem 2rem;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
+    align-items: flex-start;
+    z-index: 3;
+    color: white;
 }
 
-.btn-drop-primary {
-    background-color: #f8d52a;
-    color: #333;
-    padding: 18px 35px;
-    border-radius: 30px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-    display: inline-block;
-    box-shadow: 0 4px 15px rgba(248, 213, 42, 0.3);
+/* Título del slide */
+.slide-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.2;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    animation: slideInRight 0.8s ease-out;
 }
 
-.btn-drop-primary:hover {
-    background-color: #e9c922;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(248, 213, 42, 0.4);
-    color: #333;
-    text-decoration: none;
-}
-
-.drop-author {
+/* Autor */
+.slide-author {
     font-size: 1rem;
-    opacity: 0.8;
-    font-style: italic;
-    margin-top: 10px;
-    display: block;
-    width: 100%;
+    color: #ff4081;
+    margin: 0 0 1.5rem 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    animation: slideInRight 0.9s ease-out;
 }
 
-/* ================================================
-   CONTROLES DEL CARRUSEL MEJORADOS
-   ================================================ */
+/* Descripción */
+.slide-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0 0 2rem 0;
+    opacity: 0.95;
+    max-width: 90%;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+    animation: slideInRight 1s ease-out;
+}
 
-.carousel-control-prev,
-.carousel-control-next {
+/* Botón Explorar */
+.btn-explorar {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff4081 0%, #ff6b9d 100%);
+    color: white;
+    padding: 1rem 3rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 25px rgba(255, 64, 129, 0.4);
+    transition: all 0.3s ease;
+    animation: slideInRight 1.1s ease-out;
+}
+
+.btn-explorar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(255, 64, 129, 0.6);
+    background: linear-gradient(135deg, #ff6b9d 0%, #ff4081 100%);
+    color: white;
+}
+
+.btn-explorar:active {
+    transform: translateY(-1px);
+}
+
+/* Animaciones de entrada */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Controles del carrusel */
+.hero-carousel-modern .carousel-control-prev,
+.hero-carousel-modern .carousel-control-next {
     width: 60px;
     height: 60px;
-    background-color: rgba(0,0,0,0.6) !important;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 64, 129, 0.8);
     border-radius: 50%;
-    backdrop-filter: blur(10px);
-    border: 2px solid rgba(255,255,255,0.2);
+    opacity: 0.9;
     transition: all 0.3s ease;
-    /* Mantener posicionamiento de Bootstrap */
-    top: 50% !important;
-    transform: translateY(-50%) !important;
+    z-index: 20;
 }
 
-.carousel-control-prev {
-    left: 30px !important;
+.hero-carousel-modern .carousel-control-prev {
+    left: 2rem;
 }
 
-.carousel-control-next {
-    right: 30px !important;
+.hero-carousel-modern .carousel-control-next {
+    right: 2rem;
 }
 
-.carousel-control-prev:hover,
-.carousel-control-next:hover {
-    background-color: rgba(0,0,0,0.8) !important;
-    border-color: #f8d52a !important;
-    transform: translateY(-50%) scale(1.1) !important;
+.hero-carousel-modern .carousel-control-prev:hover,
+.hero-carousel-modern .carousel-control-next:hover {
+    opacity: 1;
+    background: rgba(255, 64, 129, 1);
+    transform: translateY(-50%) scale(1.1);
 }
 
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-    width: 24px !important;
-    height: 24px !important;
+.hero-carousel-modern .carousel-control-prev-icon,
+.hero-carousel-modern .carousel-control-next-icon {
+    width: 24px;
+    height: 24px;
 }
 
-.carousel-indicators {
-    bottom: 30px !important;
-    margin-bottom: 0 !important;
+/* Indicadores */
+.hero-carousel-modern .carousel-indicators {
+    bottom: 2rem;
+    margin: 0;
 }
 
-.carousel-indicators [data-bs-target] {
-    width: 15px !important;
-    height: 15px !important;
-    border-radius: 50% !important;
-    margin: 0 8px !important;
-    background-color: rgba(255,255,255,0.4) !important;
-    border: none !important;
+.hero-carousel-modern .carousel-indicators button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 6px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 2px solid transparent;
     transition: all 0.3s ease;
 }
 
-.carousel-indicators .active,
-.carousel-indicators [data-bs-target]:hover {
-    background-color: #f8d52a !important;
-    transform: scale(1.2);
+.hero-carousel-modern .carousel-indicators button.active {
+    width: 14px;
+    height: 14px;
+    background-color: #ff4081;
+    border-color: white;
+    box-shadow: 0 0 15px rgba(255, 64, 129, 0.8);
 }
 
-/* ================================================
-   RESPONSIVE DESIGN MEJORADO
-   ================================================ */
-
-/* Tablets grandes */
-@media (max-width: 1200px) {
-    .carousel-item {
-        height: 70vh !important;
-        min-height: 550px !important;
-    }
-    
-    .hero-content h1,
-    .drop-title {
-        font-size: 3.5rem;
-    }
-    
-    .hero-content .tagline {
-        font-size: 1.6rem;
-    }
-    
-    .hero-content .description,
-    .drop-description {
-        font-size: 1.1rem;
-    }
-}
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
 
 /* Tablets */
-@media (max-width: 992px) {
-    .carousel-item {
-        height: 60vh !important;
-        min-height: 500px !important;
+@media (max-width: 1024px) {
+    .slide-content-right {
+        width: 50%;
+        padding: 2.5rem;
     }
-    
-    .hero-slide.original-banner,
-    .hero-slide.drop-banner {
-        padding: 40px 20px !important;
+
+    .slide-title {
+        font-size: 2.2rem;
     }
-    
-    .hero-content h1,
-    .drop-title {
-        font-size: 3rem;
+
+    .slide-description {
+        font-size: 0.95rem;
     }
-    
-    .hero-content .tagline {
-        font-size: 1.4rem;
+
+    .btn-explorar {
+        padding: 0.9rem 2.5rem;
+        font-size: 1rem;
     }
-    
-    .drop-stats {
-        gap: 20px;
-    }
-    
-    .stat-item {
-        min-width: 100px;
-        padding: 12px 15px;
-    }
-    
-    .stat-number {
-        font-size: 1.8rem;
+
+    .slide-label {
+        top: 1.5rem;
+        left: 1.5rem;
+        padding: 0.5rem 1.2rem;
+        font-size: 0.85rem;
     }
 }
 
 /* Móviles grandes */
 @media (max-width: 768px) {
-    .carousel-item {
-        height: 50vh !important;
-        min-height: 450px !important;
-    }
-    
-    .hero-slide.original-banner,
-    .hero-slide.drop-banner {
-        padding: 30px 15px !important;
-    }
-    
-    .hero-content h1,
-    .drop-title {
-        font-size: 2.5rem;
-        margin-bottom: 15px;
+    .hero-slide-modern {
+        aspect-ratio: 4 / 3;
     }
 
-    .hero-content .tagline {
-        font-size: 1.2rem;
-        margin-bottom: 12px;
-    }
-
-    .hero-content .description,
-    .drop-description {
-        font-size: 1rem;
-        margin-bottom: 25px;
-    }
-
-    .hero-actions,
-    .drop-actions {
-        flex-direction: column;
-        align-items: center;
-        gap: 15px;
-    }
-    
-    .btn-hero-primary,
-    .btn-hero-secondary,
-    .btn-drop-primary {
-        padding: 15px 30px;
-        font-size: 1.1rem;
+    .slide-overlay {
         width: 100%;
-        max-width: 280px;
-        text-align: center;
+        background: linear-gradient(to top, 
+            rgba(0, 0, 0, 0) 0%, 
+            rgba(0, 0, 0, 0.7) 40%, 
+            rgba(0, 0, 0, 0.95) 100%
+        );
     }
 
-    .drop-stats {
-        gap: 15px;
-        margin-bottom: 20px;
+    .slide-content-right {
+        width: 100%;
+        padding: 2rem;
+        justify-content: flex-start;
+        padding-top: 5rem;
     }
 
-    .stat-item {
-        min-width: 80px;
-        padding: 10px 12px;
+    .slide-title {
+        font-size: 1.8rem;
     }
 
-    .stat-number {
-        font-size: 1.5rem;
-    }
-    
-    .stat-label {
-        font-size: 0.8rem;
-    }
-    
-    .drop-category {
-        padding: 8px 20px;
-        font-size: 0.85rem;
-        margin-bottom: 15px;
-    }
-    
-    .drop-code {
-        font-size: 1rem;
-        padding: 6px 15px;
-        margin-bottom: 20px;
+    .slide-author {
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
     }
 
-    /* Ocultar controles en móvil */
-    .carousel-control-prev,
-    .carousel-control-next {
-        display: none !important;
+    .slide-description {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        max-width: 100%;
     }
-    
-    .carousel-indicators {
-        bottom: 20px !important;
+
+    .btn-explorar {
+        padding: 0.8rem 2rem;
+        font-size: 0.95rem;
     }
-    
-    .carousel-indicators [data-bs-target] {
-        width: 12px !important;
-        height: 12px !important;
-        margin: 0 5px !important;
+
+    .slide-label {
+        top: 1rem;
+        left: 1rem;
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+    }
+
+    .hero-carousel-modern .carousel-control-prev,
+    .hero-carousel-modern .carousel-control-next {
+        width: 45px;
+        height: 45px;
+    }
+
+    .hero-carousel-modern .carousel-control-prev {
+        left: 1rem;
+    }
+
+    .hero-carousel-modern .carousel-control-next {
+        right: 1rem;
     }
 }
 
 /* Móviles pequeños */
-@media (max-width: 576px) {
-    .carousel-item {
-        height: 45vh !important;
-        min-height: 400px !important;
+@media (max-width: 480px) {
+    .hero-slide-modern {
+        aspect-ratio: 1 / 1;
     }
-    
-    .hero-slide.original-banner,
-    .hero-slide.drop-banner {
-        padding: 20px 15px !important;
+
+    .slide-content-right {
+        padding: 1.5rem;
+        padding-top: 4rem;
     }
-    
-    .hero-content h1,
-    .drop-title {
-        font-size: 2rem;
-        line-height: 1;
-        margin-bottom: 12px;
+
+    .slide-title {
+        font-size: 1.5rem;
     }
-    
-    .hero-content .tagline {
-        font-size: 1.1rem;
-        margin-bottom: 10px;
+
+    .slide-author {
+        font-size: 0.8rem;
     }
-    
-    .hero-content .description,
-    .drop-description {
-        font-size: 0.95rem;
-        margin-bottom: 20px;
+
+    .slide-description {
+        font-size: 0.85rem;
         line-height: 1.5;
     }
-    
-    .btn-hero-primary,
-    .btn-hero-secondary,
-    .btn-drop-primary {
-        padding: 12px 25px;
-        font-size: 1rem;
-        max-width: 250px;
-    }
-    
-    .drop-stats {
-        gap: 10px;
-        flex-direction: row;
-        justify-content: space-around;
-    }
-    
-    .stat-item {
-        min-width: 70px;
-        padding: 8px 10px;
-    }
-    
-    .stat-number {
-        font-size: 1.3rem;
-    }
-    
-    .stat-label {
-        font-size: 0.75rem;
-    }
-    
-    .drop-author {
-        font-size: 0.9rem;
-        margin-top: 8px;
-    }
-}
 
-/* Móviles muy pequeños */
-@media (max-width: 320px) {
-    .carousel-item {
-        min-height: 350px !important;
+    .btn-explorar {
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+        width: 100%;
+        text-align: center;
     }
-    
-    .hero-content h1,
-    .drop-title {
-        font-size: 1.8rem;
+
+    .hero-carousel-modern .carousel-indicators {
+        bottom: 1rem;
     }
-    
-    .btn-hero-primary,
-    .btn-hero-secondary,
-    .btn-drop-primary {
-        padding: 10px 20px;
-        font-size: 0.95rem;
+
+    .hero-carousel-modern .carousel-indicators button {
+        width: 8px;
+        height: 8px;
+        margin: 0 4px;
     }
-}
+
+        .hero-carousel-modern .carousel-indicators button.active {
+            width: 10px;
+            height: 10px;
+        }
+    }

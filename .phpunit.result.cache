@@ -1,0 +1,1 @@
+{"version":2,"defects":[],"times":{"ShoppingCartTest::testAddProductToCart":0.007,"ShoppingCartTest::testCalculateCartTotal":0,"ShoppingCartTest::testEmptyCart":0,"ShoppingCartTest::testRemoveProductFromCart":0.001,"ShoppingCartTest::testUpdateProductQuantity":0,"ShoppingCartTest::testGuestUserLosesCartOnSessionEnd":0,"ShoppingCartTest::testCountCartItems":0}}

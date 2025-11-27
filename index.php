@@ -99,7 +99,18 @@ $protectedActions = [
 if ($controller === 'Review') {
     $controllerFile = CONTROLLERS_PATH . 'ReviewController.php';
     if (file_exists($controllerFile)) {
-        require_once $controllerFile;
+                // Obtener argumentos necesarios para el reporte
+                $orderId = isset($_GET['order_id']) ? $_GET['order_id'] : null;
+                $employeeId = function_exists('getUserId') ? getUserId() : null;
+                $db = isset($pdo) ? $pdo : (isset($database) ? $database->getConnection() : null);
+                if ($orderId && $employeeId && $db) {
+                    $controllerObj->generateProcessReport($orderId, $employeeId, $db);
+                } else {
+                    echo '<div class="error-page">';
+                    echo '<h1>Error de argumentos</h1>';
+                    echo '<p>No se pudo obtener orderId, employeeId o la conexión a la base de datos.</p>';
+                    echo '</div>';
+                }
         $controllerClass = 'ReviewController';
         if (class_exists($controllerClass)) {
             $controllerObj = new $controllerClass();

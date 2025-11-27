@@ -432,7 +432,7 @@
 }
 
 .drop-description {
-    color: var(--text-light);
+    color: white;
     font-size: 0.9rem;
     margin-bottom: 15px;
     line-height: 1.4;
