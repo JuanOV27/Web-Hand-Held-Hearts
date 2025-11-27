@@ -4084,9 +4084,71 @@ public function salesManagement() {
     // Obtener pagos pendientes de verificación
     $pendingPayments = $this->getPendingPaymentVerifications($db);
 
+    // Obtener datos para gráficos
+    $salesByStatus = $this->getSalesByStatus($db, $startDate, $endDate);
+    $topProducts = $this->getTopProducts($db, 10, $startDate, $endDate);
+    $salesByEmployee = $this->getSalesByEmployee($db, $startDate, $endDate);
+    $dailySales = $this->getDailySales($db, 30);
+
+    error_log("Sales by status: " . count($salesByStatus));
+    error_log("Top products: " . count($topProducts));
+    error_log("Sales by employee: " . count($salesByEmployee));
+    error_log("Daily sales: " . count($dailySales));
+
     include_once VIEWS_PATH . 'templates/header.php';
     include_once VIEWS_PATH . 'admin/sales_management.php';
     include_once VIEWS_PATH . 'templates/footer.php';
+}
+
+/**
+ * Genera reporte de ventas en PDF
+ */
+public function generateSalesReport() {
+    if (!$this->checkAdminAccess()) return;
+
+    // Obtener parámetros
+    $reportType = $_GET['type'] ?? 'monthly';
+
+    // Calcular fechas según el tipo de reporte
+    if ($reportType === 'weekly') {
+        // Reporte semanal: últimos 7 días
+        $endDate = date('Y-m-d');
+        $startDate = date('Y-m-d', strtotime('-7 days'));
+    } elseif ($reportType === 'monthly') {
+        // Reporte mensual: mes actual completo
+        $startDate = date('Y-m-01'); // Primer día del mes
+        $endDate = date('Y-m-t');    // Último día del mes
+    } else {
+        // Reporte personalizado: usar fechas del filtro
+        $startDate = $_GET['start_date'] ?? date('Y-01-01');
+        $endDate = $_GET['end_date'] ?? date('Y-12-31');
+    }
+
+    try {
+        $database = new Database();
+        $db = $database->getConnection();
+
+        // Cargar el generador de reportes
+        require_once __DIR__ . '/../utils/SalesReportGenerator.php';
+
+        // Crear instancia del generador
+        $pdf = new SalesReportGenerator($db, $startDate, $endDate, $reportType);
+
+        // Generar el reporte
+        $pdf->generateReport();
+
+        // Nombre del archivo
+        $fileName = 'Reporte_Ventas_' . ucfirst($reportType) . '_' . $startDate . '_a_' . $endDate . '.pdf';
+
+        // Enviar el PDF al navegador
+        $pdf->Output('D', $fileName); // 'D' = Download, 'I' = Inline
+        exit;
+
+    } catch (Exception $e) {
+        error_log("Error generando reporte PDF: " . $e->getMessage());
+        setWarningMessage('Error al generar el reporte. Por favor, intente nuevamente.');
+        redirect('index.php?controller=admin&action=salesManagement');
+    }
 }
 
 /**
@@ -5879,8 +5941,93 @@ private function getPendingPaymentVerifications($db) {
               JOIN payment_confirmations pc ON o.id = pc.order_id
               WHERE o.status = 'pending' AND pc.status = 'pending'
               ORDER BY pc.uploaded_at ASC";
-    
+
     $stmt = $db->prepare($query);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene datos para gráfico de ventas por estado
+ */
+private function getSalesByStatus($db, $startDate, $endDate) {
+    $query = "SELECT
+                status,
+                COUNT(*) as order_count,
+                COALESCE(SUM(total_amount), 0) as total_amount
+              FROM orders
+              WHERE DATE(created_at) BETWEEN :start_date AND :end_date
+              GROUP BY status
+              ORDER BY order_count DESC";
+
+    $stmt = $db->prepare($query);
+    $stmt->execute([':start_date' => $startDate, ':end_date' => $endDate]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene top productos más vendidos
+ */
+private function getTopProducts($db, $limit, $startDate, $endDate) {
+    $query = "SELECT
+                od.product_id,
+                COALESCE(od.product_name, p.name, 'Producto Desconocido') as product_name,
+                SUM(od.quantity) as total_quantity,
+                COALESCE(SUM(od.quantity * od.price), 0) as total_sales,
+                COUNT(DISTINCT od.order_id) as order_count
+              FROM order_details od
+              LEFT JOIN orders o ON od.order_id = o.id
+              LEFT JOIN products p ON od.product_id = p.id
+              WHERE DATE(o.created_at) BETWEEN :start_date AND :end_date
+              GROUP BY od.product_id, product_name
+              ORDER BY total_quantity DESC
+              LIMIT :limit";
+
+    $stmt = $db->prepare($query);
+    $stmt->bindValue(':start_date', $startDate, PDO::PARAM_STR);
+    $stmt->bindValue(':end_date', $endDate, PDO::PARAM_STR);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene ventas por empleado
+ */
+private function getSalesByEmployee($db, $startDate, $endDate) {
+    $query = "SELECT
+                u.id as employee_id,
+                u.username as employee_name,
+                COUNT(DISTINCT o.id) as total_orders,
+                COALESCE(SUM(o.total_amount), 0) as total_sales,
+                COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.id END) as completed_orders
+              FROM orders o
+              LEFT JOIN users u ON o.assigned_employee_id = u.id
+              WHERE o.assigned_employee_id IS NOT NULL
+                AND DATE(o.created_at) BETWEEN :start_date AND :end_date
+              GROUP BY u.id, u.username
+              ORDER BY total_sales DESC";
+
+    $stmt = $db->prepare($query);
+    $stmt->execute([':start_date' => $startDate, ':end_date' => $endDate]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene ventas diarias para gráfico de tendencia
+ */
+private function getDailySales($db, $days) {
+    $query = "SELECT
+                DATE(created_at) as sale_date,
+                COUNT(*) as order_count,
+                COALESCE(SUM(total_amount), 0) as daily_total
+              FROM orders
+              WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL :days DAY)
+              GROUP BY DATE(created_at)
+              ORDER BY sale_date ASC";
+
+    $stmt = $db->prepare($query);
+    $stmt->bindValue(':days', $days, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

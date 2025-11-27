@@ -34,6 +34,12 @@ if (!isset($endDate)) $endDate = date('Y-12-31'); // Todo el año
 if (!isset($search)) $search = '';
 if (!isset($employeeId)) $employeeId = 'all';
 
+// Variables para gráficos
+if (!isset($salesByStatus)) $salesByStatus = [];
+if (!isset($topProducts)) $topProducts = [];
+if (!isset($salesByEmployee)) $salesByEmployee = [];
+if (!isset($dailySales)) $dailySales = [];
+
 // Función auxiliar para formatear moneda
 function formatCurrency($amount) {
     if ($amount === null || $amount === '') {
@@ -89,6 +95,9 @@ function getStatusBadgeClass($status) {
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
     <style>
         body {
@@ -198,6 +207,27 @@ function getStatusBadgeClass($status) {
             margin-bottom: 1rem;
             opacity: 0.5;
         }
+
+        /* Estilos para gráficos */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-container h5 {
+            margin-bottom: 1.5rem;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .chart-container canvas {
+            max-height: 280px;
+        }
     </style>
 </head>
 <body>
@@ -295,6 +325,66 @@ function getStatusBadgeClass($status) {
             </div>
         </div>
 
+        <!-- Sección de Reportes -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                    Generar Reportes PDF
+                                </h5>
+                                <small class="text-muted">Descarga reportes estadísticos completos con gráficos y análisis detallado</small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <div class="btn-group" role="group">
+                                    <a href="index.php?controller=admin&action=generateSalesReport&type=weekly&start_date=<?php echo htmlspecialchars($startDate); ?>&end_date=<?php echo htmlspecialchars($endDate); ?>"
+                                       class="btn btn-outline-primary"
+                                       title="Reporte de la última semana">
+                                        <i class="bi bi-calendar-week"></i>
+                                        Reporte Semanal
+                                    </a>
+                                    <a href="index.php?controller=admin&action=generateSalesReport&type=monthly&start_date=<?php echo htmlspecialchars($startDate); ?>&end_date=<?php echo htmlspecialchars($endDate); ?>"
+                                       class="btn btn-outline-success"
+                                       title="Reporte del mes actual">
+                                        <i class="bi bi-calendar-month"></i>
+                                        Reporte Mensual
+                                    </a>
+                                    <a href="index.php?controller=admin&action=generateSalesReport&type=custom&start_date=<?php echo htmlspecialchars($startDate); ?>&end_date=<?php echo htmlspecialchars($endDate); ?>"
+                                       class="btn btn-outline-info"
+                                       title="Reporte con las fechas del filtro actual">
+                                        <i class="bi bi-calendar-range"></i>
+                                        Reporte Personalizado
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información adicional -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="alert alert-info mb-0">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>El reporte incluye:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Resumen ejecutivo con métricas clave</li>
+                                        <li>Productos y categorías más vendidas</li>
+                                        <li>Análisis de rendimiento por empleado</li>
+                                        <li>Días con mayor flujo de ventas</li>
+                                        <li>Tiempo promedio de entrega por producto</li>
+                                        <li>Regiones con más compras</li>
+                                        <li>Clientes más fieles</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Filtros -->
         <div class="filters-section">
             <h5 class="mb-3">
@@ -356,6 +446,55 @@ function getStatusBadgeClass($status) {
                     </div>
                 </div>
             </form>
+        </div>
+
+        <!-- Sección de Gráficos Estadísticos -->
+        <div class="row mb-4">
+            <!-- Gráfico de Tendencia de Ventas -->
+            <div class="col-md-8">
+                <div class="chart-container">
+                    <h5>
+                        <i class="bi bi-graph-up"></i>
+                        Tendencia de Ventas (Últimos 30 días)
+                    </h5>
+                    <canvas id="dailySalesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Distribución por Estado -->
+            <div class="col-md-4">
+                <div class="chart-container">
+                    <h5>
+                        <i class="bi bi-pie-chart"></i>
+                        Distribución por Estado
+                    </h5>
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Gráfico de Top Productos -->
+            <div class="col-md-8">
+                <div class="chart-container">
+                    <h5>
+                        <i class="bi bi-trophy"></i>
+                        Top 10 Productos Más Vendidos
+                    </h5>
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Ventas por Empleado -->
+            <div class="col-md-4">
+                <div class="chart-container">
+                    <h5>
+                        <i class="bi bi-person-check"></i>
+                        Ventas por Empleado
+                    </h5>
+                    <canvas id="employeeSalesChart"></canvas>
+                </div>
+            </div>
         </div>
 
         <!-- Tabla de Pedidos -->
@@ -460,6 +599,199 @@ function getStatusBadgeClass($status) {
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Scripts para gráficos -->
+    <script>
+        // Preparar datos desde PHP
+        const dailySalesData = <?php echo json_encode($dailySales); ?>;
+        const statusData = <?php echo json_encode($salesByStatus); ?>;
+        const topProductsData = <?php echo json_encode($topProducts); ?>;
+        const employeesData = <?php echo json_encode($salesByEmployee); ?>;
+
+        // ========== GRÁFICO DE VENTAS DIARIAS ==========
+        const dailySalesCtx = document.getElementById('dailySalesChart').getContext('2d');
+        new Chart(dailySalesCtx, {
+            type: 'line',
+            data: {
+                labels: dailySalesData.map(item => {
+                    const date = new Date(item.sale_date);
+                    return date.toLocaleDateString('es-CO', { month: 'short', day: 'numeric' });
+                }),
+                datasets: [{
+                    label: 'Ventas del Día',
+                    data: dailySalesData.map(item => parseFloat(item.daily_total)),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Ventas: $' + context.parsed.y.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ========== GRÁFICO DE DISTRIBUCIÓN POR ESTADO ==========
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusData.map(item => {
+                    const translations = {
+                        'pending': 'Pendiente',
+                        'paid': 'Pagado',
+                        'assigned': 'Asignado',
+                        'ready': 'Listo',
+                        'designing': 'En Diseño',
+                        'manufacturing': 'En Fabricación',
+                        'finished': 'Finalizado',
+                        'shipped': 'Enviado',
+                        'delivered': 'Entregado'
+                    };
+                    return translations[item.status] || item.status;
+                }),
+                datasets: [{
+                    data: statusData.map(item => parseInt(item.order_count)),
+                    backgroundColor: [
+                        '#ffc107',
+                        '#28a745',
+                        '#17a2b8',
+                        '#667eea',
+                        '#6f42c1',
+                        '#fd7e14',
+                        '#20c997',
+                        '#007bff',
+                        '#28a745'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 15,
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+
+        // ========== GRÁFICO DE TOP PRODUCTOS ==========
+        const topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
+        new Chart(topProductsCtx, {
+            type: 'bar',
+            data: {
+                labels: topProductsData.map(item => item.product_name.substring(0, 30) + (item.product_name.length > 30 ? '...' : '')),
+                datasets: [{
+                    label: 'Cantidad Vendida',
+                    data: topProductsData.map(item => parseInt(item.total_quantity)),
+                    backgroundColor: '#667eea',
+                    borderColor: '#667eea',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const product = topProductsData[context.dataIndex];
+                                return 'Ventas: $' + parseFloat(product.total_sales).toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // ========== GRÁFICO DE VENTAS POR EMPLEADO ==========
+        const employeeSalesCtx = document.getElementById('employeeSalesChart').getContext('2d');
+        new Chart(employeeSalesCtx, {
+            type: 'bar',
+            data: {
+                labels: employeesData.map(item => item.employee_name),
+                datasets: [{
+                    label: 'Ventas Totales',
+                    data: employeesData.map(item => parseFloat(item.total_sales)),
+                    backgroundColor: '#28a745',
+                    borderColor: '#28a745',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Ventas: $' + context.parsed.y.toLocaleString('es-CO');
+                            },
+                            afterLabel: function(context) {
+                                const employee = employeesData[context.dataIndex];
+                                return 'Pedidos: ' + employee.total_orders;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
 
 </body>
 </html>

@@ -1,1642 +1,1300 @@
-
-<link rel="stylesheet" href="public/css/style-admin-sales.css">
-
 <?php
-// 🔒 Función para verificar pedidos bloqueados en la vista de administrador
-function displayBlockedOrderIndicator($order) {
-    if (hasRejectedPayment($order['id'])) {
-        $rejectionReason = getLastRejectionReason($order['id']);
-        ?>
-        <div class="blocked-order-indicator">
-            <div class="blocked-badge">
-                <img src="public/icons/advertencia.png" alt="Bloqueado" class="blocked-icon">
-                <span class="blocked-text">BLOQUEADO</span>
-            </div>
-            <div class="blocked-tooltip">
-                <h4>🚫 Pedido Bloqueado por Pago Rechazado</h4>
-                <p><strong>Motivo:</strong> <?php echo htmlspecialchars($rejectionReason ?? 'No especificado'); ?></p>
-                <p><strong>Acción requerida:</strong> El cliente debe subir un nuevo comprobante válido</p>
-                <small>Todas las operaciones están suspendidas hasta nueva aprobación</small>
-            </div>
-        </div>
-        <?php
-    }
+/**
+ * SALES MANAGEMENT SYSTEM - HandheldHearts
+ * ========================================
+ * Sistema completo de gestión de ventas con reportes, análisis y exportación
+ * 
+ * CARACTERÍSTICAS PRINCIPALES:
+ * - Dashboard con estadísticas generales
+ * - Visualización interactiva con Chart.js
+ * - Filtros avanzados por fecha, estado, empleado
+ * - Análisis de productos más vendidos
+ * - Exportación a PDF y Excel
+ * - Sistema de búsqueda en tiempo real
+ * 
+ * AUTOR: Sistema HandheldHearts
+ * VERSIÓN: 2.0
+ * FECHA: 2025-11-26
+ */
+
+// ==================== CONFIGURACIÓN DE BASE DE DATOS ====================
+// IMPORTANTE: Ajusta estos valores según tu configuración de XAMPP
+$db_config = [
+    'host' => 'localhost',
+    'port' => '3307',  // Tu puerto MySQL personalizado
+    'database' => 'handheldhearts_db',
+    'username' => 'root',
+    'password' => ''
+];
+
+// Crear conexión con mysqli
+$conn = new mysqli(
+    $db_config['host'], 
+    $db_config['username'], 
+    $db_config['password'], 
+    $db_config['database'],
+    $db_config['port']
+);
+
+// Verificar conexión
+if ($conn->connect_error) {
+    die("Error de conexión: " . $conn->connect_error);
 }
+
+// Configurar charset para evitar problemas con caracteres especiales
+$conn->set_charset("utf8mb4");
+
+// ==================== INICIO DE SESIÓN Y SEGURIDAD ====================
+session_start();
+
+// OPCIONAL: Descomentar para requerir autenticación de administrador
+/*
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+    header("Location: login.php");
+    exit();
+}
+*/
+
+// ==================== FUNCIONES DE CONSULTA ====================
+
+/**
+ * Obtiene estadísticas generales de ventas
+ * Retorna: total de ventas, número de pedidos, ticket promedio, etc.
+ */
+function getGeneralStats($conn, $start_date = null, $end_date = null) {
+    $where_clause = "WHERE 1=1";
+    
+    if ($start_date && $end_date) {
+        $where_clause .= " AND DATE(o.created_at) BETWEEN '$start_date' AND '$end_date'";
+    }
+    
+    $query = "
+        SELECT 
+            COUNT(DISTINCT o.id) as total_orders,
+            COALESCE(SUM(o.total_amount), 0) as total_sales,
+            COALESCE(AVG(o.total_amount), 0) as average_ticket,
+            COALESCE(SUM(o.subtotal), 0) as total_subtotal,
+            COALESCE(SUM(o.shipping_cost), 0) as total_shipping,
+            COALESCE(SUM(o.discount_amount), 0) as total_discounts,
+            COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.id END) as completed_orders,
+            COUNT(DISTINCT CASE WHEN o.status = 'pending' THEN o.id END) as pending_orders,
+            COUNT(DISTINCT CASE WHEN o.status IN ('assigned', 'designing', 'manufacturing', 'finished') THEN o.id END) as in_process_orders,
+            COUNT(DISTINCT o.user_id) as unique_customers
+        FROM orders o
+        $where_clause
+    ";
+    
+    $result = $conn->query($query);
+    return $result->fetch_assoc();
+}
+
+/**
+ * Obtiene ventas por estado de pedido
+ * Útil para gráficos de distribución
+ */
+function getSalesByStatus($conn, $start_date = null, $end_date = null) {
+    $where_clause = "WHERE 1=1";
+    
+    if ($start_date && $end_date) {
+        $where_clause .= " AND DATE(created_at) BETWEEN '$start_date' AND '$end_date'";
+    }
+    
+    $query = "
+        SELECT 
+            status,
+            COUNT(*) as order_count,
+            COALESCE(SUM(total_amount), 0) as total_amount
+        FROM orders
+        $where_clause
+        GROUP BY status
+        ORDER BY order_count DESC
+    ";
+    
+    $result = $conn->query($query);
+    $data = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $data[] = $row;
+    }
+    
+    return $data;
+}
+
+/**
+ * Obtiene productos más vendidos
+ * Incluye cantidad y monto total de ventas
+ */
+function getTopProducts($conn, $limit = 10, $start_date = null, $end_date = null) {
+    $where_clause = "WHERE 1=1";
+    
+    if ($start_date && $end_date) {
+        $where_clause .= " AND DATE(o.created_at) BETWEEN '$start_date' AND '$end_date'";
+    }
+    
+    $query = "
+        SELECT 
+            od.product_id,
+            COALESCE(od.product_name, p.name, 'Producto Desconocido') as product_name,
+            SUM(od.quantity) as total_quantity,
+            COALESCE(SUM(od.quantity * od.price), 0) as total_sales,
+            COALESCE(AVG(od.price), 0) as average_price,
+            COUNT(DISTINCT od.order_id) as order_count
+        FROM order_details od
+        LEFT JOIN orders o ON od.order_id = o.id
+        LEFT JOIN products p ON od.product_id = p.id
+        $where_clause
+        GROUP BY od.product_id, product_name
+        ORDER BY total_quantity DESC
+        LIMIT $limit
+    ";
+    
+    $result = $conn->query($query);
+    $data = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $data[] = $row;
+    }
+    
+    return $data;
+}
+
+/**
+ * Obtiene ventas por empleado
+ * Muestra rendimiento de cada vendedor
+ */
+function getSalesByEmployee($conn, $start_date = null, $end_date = null) {
+    $where_clause = "WHERE o.assigned_employee_id IS NOT NULL";
+    
+    if ($start_date && $end_date) {
+        $where_clause .= " AND DATE(o.created_at) BETWEEN '$start_date' AND '$end_date'";
+    }
+    
+    $query = "
+        SELECT 
+            u.id as employee_id,
+            u.username as employee_name,
+            COUNT(DISTINCT o.id) as total_orders,
+            COALESCE(SUM(o.total_amount), 0) as total_sales,
+            COALESCE(AVG(o.total_amount), 0) as average_order,
+            COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.id END) as completed_orders
+        FROM orders o
+        LEFT JOIN users u ON o.assigned_employee_id = u.id
+        $where_clause
+        GROUP BY u.id, u.username
+        ORDER BY total_sales DESC
+    ";
+    
+    $result = $conn->query($query);
+    $data = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $data[] = $row;
+    }
+    
+    return $data;
+}
+
+/**
+ * Obtiene ventas diarias para gráficos de tendencia
+ * Agrupa ventas por día
+ */
+function getDailySales($conn, $days = 30) {
+    $query = "
+        SELECT 
+            DATE(created_at) as sale_date,
+            COUNT(*) as order_count,
+            COALESCE(SUM(total_amount), 0) as daily_total
+        FROM orders
+        WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL $days DAY)
+        GROUP BY DATE(created_at)
+        ORDER BY sale_date ASC
+    ";
+    
+    $result = $conn->query($query);
+    $data = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $data[] = $row;
+    }
+    
+    return $data;
+}
+
+/**
+ * Obtiene lista detallada de pedidos con filtros
+ * Función principal para el listado de ventas
+ */
+function getOrdersList($conn, $filters = []) {
+    $where_conditions = ["1=1"];
+    
+    // Filtro por rango de fechas
+    if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+        $start = $conn->real_escape_string($filters['start_date']);
+        $end = $conn->real_escape_string($filters['end_date']);
+        $where_conditions[] = "DATE(o.created_at) BETWEEN '$start' AND '$end'";
+    }
+    
+    // Filtro por estado
+    if (!empty($filters['status'])) {
+        $status = $conn->real_escape_string($filters['status']);
+        $where_conditions[] = "o.status = '$status'";
+    }
+    
+    // Filtro por empleado
+    if (!empty($filters['employee_id'])) {
+        $employee_id = intval($filters['employee_id']);
+        $where_conditions[] = "o.assigned_employee_id = $employee_id";
+    }
+    
+    // Filtro por búsqueda de texto
+    if (!empty($filters['search'])) {
+        $search = $conn->real_escape_string($filters['search']);
+        $where_conditions[] = "(o.customer_name LIKE '%$search%' 
+                               OR o.customer_phone LIKE '%$search%' 
+                               OR o.id LIKE '%$search%')";
+    }
+    
+    $where_clause = "WHERE " . implode(" AND ", $where_conditions);
+    
+    $query = "
+        SELECT 
+            o.id,
+            o.customer_name,
+            o.customer_phone,
+            o.total_amount,
+            o.subtotal,
+            o.shipping_cost,
+            o.discount_amount,
+            o.status,
+            o.created_at,
+            o.updated_at,
+            o.department,
+            o.municipality,
+            u.username as employee_name,
+            (SELECT COUNT(*) FROM order_details WHERE order_id = o.id) as item_count
+        FROM orders o
+        LEFT JOIN users u ON o.assigned_employee_id = u.id
+        $where_clause
+        ORDER BY o.created_at DESC
+    ";
+    
+    $result = $conn->query($query);
+    $data = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $data[] = $row;
+    }
+    
+    return $data;
+}
+
+/**
+ * Obtiene detalles de un pedido específico
+ * Incluye productos y toda la información
+ */
+function getOrderDetails($conn, $order_id) {
+    $order_id = intval($order_id);
+    
+    // Información general del pedido
+    $query = "
+        SELECT 
+            o.*,
+            u.username as employee_name,
+            u.email as employee_email
+        FROM orders o
+        LEFT JOIN users u ON o.assigned_employee_id = u.id
+        WHERE o.id = $order_id
+    ";
+    
+    $result = $conn->query($query);
+    $order = $result->fetch_assoc();
+    
+    if (!$order) {
+        return null;
+    }
+    
+    // Obtener productos del pedido
+    $query = "
+        SELECT 
+            od.*,
+            p.name as product_name_db,
+            p.description,
+            p.image_url
+        FROM order_details od
+        LEFT JOIN products p ON od.product_id = p.id
+        WHERE od.order_id = $order_id
+    ";
+    
+    $result = $conn->query($query);
+    $order['items'] = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $order['items'][] = $row;
+    }
+    
+    return $order;
+}
+
+// ==================== PROCESAMIENTO DE PETICIONES ====================
+
+// Procesar filtros del formulario
+$filters = [
+    'start_date' => $_GET['start_date'] ?? date('Y-m-01'), // Primer día del mes actual
+    'end_date' => $_GET['end_date'] ?? date('Y-m-d'),       // Día actual
+    'status' => $_GET['status'] ?? '',
+    'employee_id' => $_GET['employee_id'] ?? '',
+    'search' => $_GET['search'] ?? ''
+];
+
+// Obtener datos para el dashboard
+$stats = getGeneralStats($conn, $filters['start_date'], $filters['end_date']);
+$sales_by_status = getSalesByStatus($conn, $filters['start_date'], $filters['end_date']);
+$top_products = getTopProducts($conn, 10, $filters['start_date'], $filters['end_date']);
+$sales_by_employee = getSalesByEmployee($conn, $filters['start_date'], $filters['end_date']);
+$daily_sales = getDailySales($conn, 30);
+$orders_list = getOrdersList($conn, $filters);
+
+// Obtener lista de empleados para el filtro
+$employees_query = "SELECT id, username FROM users WHERE role = 'employee' ORDER BY username";
+$employees_result = $conn->query($employees_query);
+$employees = [];
+while ($row = $employees_result->fetch_assoc()) {
+    $employees[] = $row;
+}
+
+// ==================== FUNCIONES AUXILIARES ====================
+
+/**
+ * Formatea números a moneda colombiana
+ */
+function formatMoney($amount) {
+    return '$' . number_format($amount, 0, ',', '.');
+}
+
+/**
+ * Traduce estados del pedido al español
+ */
+function translateStatus($status) {
+    $translations = [
+        'pending' => 'Pendiente',
+        'assigned' => 'Asignado',
+        'paid' => 'Pagado',
+        'ready' => 'Listo',
+        'designing' => 'En Diseño',
+        'manufacturing' => 'En Fabricación',
+        'finished' => 'Finalizado',
+        'shipped' => 'Enviado',
+        'delivered' => 'Entregado'
+    ];
+    
+    return $translations[$status] ?? ucfirst($status);
+}
+
+/**
+ * Obtiene clase CSS según el estado
+ */
+function getStatusClass($status) {
+    $classes = [
+        'pending' => 'warning',
+        'assigned' => 'info',
+        'paid' => 'success',
+        'ready' => 'primary',
+        'designing' => 'info',
+        'manufacturing' => 'info',
+        'finished' => 'success',
+        'shipped' => 'primary',
+        'delivered' => 'success'
+    ];
+    
+    return $classes[$status] ?? 'secondary';
+}
+
 ?>
-
-<div class="sales-management">
-    <div class="management-header">
-        <h1>Gestión de Ventas</h1>
-        <div class="header-actions">
-            <a href="index.php?controller=admin&action=dashboard" class="btn-back">
-                <img src="public/icons/cancelar.png" alt="Volver">
-                Volver al Dashboard
-            </a>
-            <button onclick="exportSalesData()" class="btn-export">
-                <img src="/handhelhearts/public/icons/exportar.png" alt="Exportar">
-                Exportar Datos
-            </button>
-        </div>
-    </div>
-
-    <!-- Alertas de pagos pendientes -->
-    <?php if (!empty($pendingPayments)): ?>
-    <div class="pending-payments-alert">
-        <div class="alert-header">
-            <img src="public/icons/advertencia.png" alt="Alerta">
-            <h3>Pagos Pendientes de Verificación</h3>
-            <span class="count-badge"><?php echo count($pendingPayments); ?></span>
-        </div>
-        <div class="pending-payments-list">
-            <?php foreach (array_slice($pendingPayments, 0, 3) as $payment): ?>
-            <div class="pending-payment-item">
-                <div class="payment-info">
-                    <strong>Orden #<?php echo str_pad($payment['id'], 5, '0', STR_PAD_LEFT); ?></strong>
-                    <span class="customer"><?php echo htmlspecialchars($payment['customer_name']); ?></span>
-                    <span class="amount">$<?php echo number_format($payment['total_amount'], 0); ?></span>
-                    <span class="time">
-                        <?php if (!empty($payment['payment_uploaded_at'])): ?>
-                            Subido <?php echo date('d/m/Y H:i', strtotime($payment['payment_uploaded_at'])); ?>
-                        <?php else: ?>
-                            Fecha no disponible
-                        <?php endif; ?>
-                    </span>
-                </div>
-                <div class="payment-actions">
-                    <a href="index.php?controller=admin&action=paymentProofViewer&order_id=<?php echo $payment['id']; ?>" 
-                       class="btn-view-payment">
-                        <img src="public/icons/ojo.png" alt="Ver">
-                        Verificar
-                    </a>
-                </div>
-            </div>
-            <?php endforeach; ?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Ventas - HandheldHearts</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* ========== ESTILOS PERSONALIZADOS ========== */
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Estilos de la barra superior */
+        .top-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Tarjetas de estadísticas */
+        .stat-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Colores para las tarjetas de estadísticas */
+        .stat-card-primary { border-left: 4px solid #667eea; }
+        .stat-card-success { border-left: 4px solid #28a745; }
+        .stat-card-info { border-left: 4px solid #17a2b8; }
+        .stat-card-warning { border-left: 4px solid #ffc107; }
+        
+        /* Contenedor de gráficos */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        /* Tabla de pedidos */
+        .orders-table {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .orders-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .orders-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        
+        .orders-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Filtros */
+        .filters-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        /* Badges de estado */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        /* Botones de acción */
+        .action-btn {
+            padding: 0.375rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Tabs personalizados */
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            background: transparent;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
             
-            <?php if (count($pendingPayments) > 3): ?>
-            <div class="show-more">
-                <a href="#" onclick="toggleAllPendingPayments()">
-                    Ver todos los <?php echo count($pendingPayments); ?> pagos pendientes
-                </a>
-            </div>
-            <?php endif; ?>
-        </div>
-    </div>
-    <?php endif; ?>
-
-    <!-- Filtros de búsqueda -->
-    <div class="filters-section">
-        <form method="GET" class="filters-form">
-            <input type="hidden" name="controller" value="admin">
-            <input type="hidden" name="action" value="salesManagement">
-            
-            <div class="form-row">
-                    <div class="form-group">
-                        <label for="status">Estado</label>
-                        <select id="status" name="status">
-                            <option value="all" <?php echo ($status ?? 'all') == 'all' ? 'selected' : ''; ?>>Todos los Estados</option>
-                            <option value="pending" <?php echo ($status ?? '') == 'pending' ? 'selected' : ''; ?>>Pendiente</option>
-                            <option value="assigned" <?php echo ($status ?? '') == 'assigned' ? 'selected' : ''; ?>>Asignado (Sin Pago)</option>
-                            <option value="paid" <?php echo ($status ?? '') == 'paid' ? 'selected' : ''; ?>>Pago Verificado (Sin Empleado)</option>
-                            <option value="ready" <?php echo ($status ?? '') == 'ready' ? 'selected' : ''; ?>>Listo para Diseño</option>
-                            <option value="designing" <?php echo ($status ?? '') == 'designing' ? 'selected' : ''; ?>>En Diseño</option>
-                            <option value="manufacturing" <?php echo ($status ?? '') == 'manufacturing' ? 'selected' : ''; ?>>En Producción</option>
-                            <option value="finished" <?php echo ($status ?? '') == 'finished' ? 'selected' : ''; ?>>Terminado</option>
-                            <option value="shipped" <?php echo ($status ?? '') == 'shipped' ? 'selected' : ''; ?>>Enviado</option>
-                            <option value="delivered" <?php echo ($status ?? '') == 'delivered' ? 'selected' : ''; ?>>Entregado</option>
-                        </select>
-                    </div>
-                                    <div class="form-group">
-                    <label for="start_date">Fecha de Inicio</label>
-                    <input type="date" id="start_date" name="start_date" 
-                           value="<?php echo $_GET['start_date'] ?? date('Y-m-01'); ?>">
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <div class="top-bar">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Gestión de Ventas
+                    </h1>
+                    <small>Panel de análisis y reportes</small>
                 </div>
-                
-                <div class="form-group">
-                    <label for="end_date">Fecha de Fin</label>
-                    <input type="date" id="end_date" name="end_date" 
-                           value="<?php echo $_GET['end_date'] ?? date('Y-m-d'); ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label for="employee_id">Empleado</label>
-                    <select id="employee_id" name="employee_id">
-                        <option value="all">Todos los Empleados</option>
-                        <?php foreach ($employees as $employee): ?>
-                        <option value="<?php echo $employee['id']; ?>" 
-                                <?php echo ($employeeId ?? '') == $employee['id'] ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($employee['first_name'] . ' ' . $employee['last_name']); ?>
-                        </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="search">Buscar</label>
-                    <input type="text" id="search" name="search" 
-                           placeholder="Cliente, orden #..."
-                           value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>">
-                </div>
-                
-                <div class="form-group">
-                    <button type="submit" class="btn-filter">
-                        <img src="public/icons/filtrar.png" alt="Filtrar">
-                        Filtrar
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-light" onclick="window.print()">
+                        <i class="bi bi-printer"></i> Imprimir
+                    </button>
+                    <button class="btn btn-light" onclick="exportToExcel()">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
                     </button>
                 </div>
             </div>
-        </form>
-    </div>
-
-    <!-- Estadísticas de ventas -->
-    <div class="stats-container">
-        <div class="stat-card">
-            <div class="stat-icon">
-                <img src="public/icons/hacer-un-pedido.png" alt="Pedidos">
-            </div>
-            <div class="stat-info">
-                <h3><?php echo $salesStats['total_orders'] ?? 0; ?></h3>
-                <p>Total de Pedidos</p>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">
-                <img src="public/icons/tarjeta-de-credito.png" alt="Ingresos">
-            </div>
-            <div class="stat-info">
-                <h3>$<?php echo number_format($salesStats['total_revenue'] ?? 0, 0); ?></h3>
-                <p>Ingresos Totales</p>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">
-                <img src="public/icons/celebracion.png" alt="Promedio">
-            </div>
-            <div class="stat-info">
-                <h3>$<?php echo number_format($salesStats['average_order'] ?? 0, 0); ?></h3>
-                <p>Pedido Promedio</p>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">
-                <img src="public/icons/entrega-de-pedidos.png" alt="Completados">
-            </div>
-            <div class="stat-info">
-                <h3><?php echo $salesStats['completed_orders'] ?? 0; ?></h3>
-                <p>Pedidos Completados</p>
-            </div>
         </div>
     </div>
-
-    <!-- Lista de ventas mejorada -->
-<div class="sales-list">
-    <div class="sales-header">
-        <h2>
-            <img src="public/icons/ventas.png" alt="Ventas" class="section-icon">
-            Ventas del Período
-        </h2>
+    
+    <div class="container-fluid py-4">
         
-        <!-- Controles de la tabla -->
-        <div class="table-controls">
-            <div class="search-box">
-                <input type="text" id="searchOrders" placeholder="Buscar por cliente o ID..." onkeyup="filterOrders()">
-                <img src="public/icons/search-icon.png" alt="Buscar">
+        <!-- ==================== SECCIÓN DE FILTROS ==================== -->
+        <div class="filters-section fade-in">
+            <form method="GET" action="" id="filtersForm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Inicial</label>
+                        <input type="date" class="form-control" name="start_date" 
+                               value="<?php echo $filters['start_date']; ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Final</label>
+                        <input type="date" class="form-control" name="end_date" 
+                               value="<?php echo $filters['end_date']; ?>">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" name="status">
+                            <option value="">Todos los estados</option>
+                            <option value="pending" <?php echo $filters['status'] == 'pending' ? 'selected' : ''; ?>>Pendiente</option>
+                            <option value="assigned" <?php echo $filters['status'] == 'assigned' ? 'selected' : ''; ?>>Asignado</option>
+                            <option value="paid" <?php echo $filters['status'] == 'paid' ? 'selected' : ''; ?>>Pagado</option>
+                            <option value="ready" <?php echo $filters['status'] == 'ready' ? 'selected' : ''; ?>>Listo</option>
+                            <option value="designing" <?php echo $filters['status'] == 'designing' ? 'selected' : ''; ?>>En Diseño</option>
+                            <option value="manufacturing" <?php echo $filters['status'] == 'manufacturing' ? 'selected' : ''; ?>>En Fabricación</option>
+                            <option value="finished" <?php echo $filters['status'] == 'finished' ? 'selected' : ''; ?>>Finalizado</option>
+                            <option value="shipped" <?php echo $filters['status'] == 'shipped' ? 'selected' : ''; ?>>Enviado</option>
+                            <option value="delivered" <?php echo $filters['status'] == 'delivered' ? 'selected' : ''; ?>>Entregado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Empleado</label>
+                        <select class="form-select" name="employee_id">
+                            <option value="">Todos los empleados</option>
+                            <?php foreach ($employees as $emp): ?>
+                                <option value="<?php echo $emp['id']; ?>" 
+                                        <?php echo $filters['employee_id'] == $emp['id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($emp['username']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="search" 
+                               placeholder="Buscar por cliente, teléfono o número de pedido..."
+                               value="<?php echo htmlspecialchars($filters['search']); ?>">
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- ==================== TARJETAS DE ESTADÍSTICAS ==================== -->
+        <div class="row mb-4 fade-in">
+            <div class="col-md-3">
+                <div class="card stat-card stat-card-primary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="stat-label">Ventas Totales</p>
+                                <h3 class="stat-value"><?php echo formatMoney($stats['total_sales']); ?></h3>
+                                <small class="text-muted"><?php echo $stats['total_orders']; ?> pedidos</small>
+                            </div>
+                            <div class="stat-icon text-primary">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             
-            <div class="filter-buttons">
-                <button class="filter-btn" onclick="filterByStatus('all')" data-status="all">
-                    📋 Todos
-                </button>
-                <button class="filter-btn filter-blocked-orders" onclick="toggleBlockedOrdersFilter()">
-                    🚫 Ver Solo Bloqueados
-                </button>
-                <button class="filter-btn" onclick="filterByStatus('pending')" data-status="pending">
-                    ⏳ Pendientes
-                </button>
-                <button class="filter-btn" onclick="filterByStatus('ready')" data-status="ready">
-                    ✅ Listos
-                </button>
-                <button class="filter-btn" onclick="filterByStatus('delivered')" data-status="delivered">
-                    📦 Entregados
-                </button>
+            <div class="col-md-3">
+                <div class="card stat-card stat-card-success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="stat-label">Ticket Promedio</p>
+                                <h3 class="stat-value"><?php echo formatMoney($stats['average_ticket']); ?></h3>
+                                <small class="text-muted">Por pedido</small>
+                            </div>
+                            <div class="stat-icon text-success">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card stat-card stat-card-info">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="stat-label">Pedidos Completados</p>
+                                <h3 class="stat-value"><?php echo $stats['completed_orders']; ?></h3>
+                                <small class="text-muted">
+                                    <?php 
+                                    $completion_rate = $stats['total_orders'] > 0 
+                                        ? round(($stats['completed_orders'] / $stats['total_orders']) * 100) 
+                                        : 0;
+                                    echo $completion_rate . '% completado';
+                                    ?>
+                                </small>
+                            </div>
+                            <div class="stat-icon text-info">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card stat-card stat-card-warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="stat-label">Clientes Únicos</p>
+                                <h3 class="stat-value"><?php echo $stats['unique_customers']; ?></h3>
+                                <small class="text-muted">Total de clientes</small>
+                            </div>
+                            <div class="stat-icon text-warning">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-    
-    <?php if (!empty($sales)): ?>
-        <div class="table-container">
-            <table class="sales-table">
-                <thead>
-                    <tr>
-                        <th class="col-id">
-                            <span>ID</span>
-                            <img src="public/icons/papel.png" alt="ID" class="th-icon">
-                        </th>
-                        <th class="col-customer">
-                            <span>Cliente</span>
-                            <img src="public/icons/usuario.png" alt="Cliente" class="th-icon">
-                        </th>
-                        <th class="col-employee">
-                            <span>Empleado</span>
-                            <img src="public/icons/empleado.png" alt="Empleado" class="th-icon">
-                        </th>
-                        <th class="col-amount">
-                            <span>Monto</span>
-                            <img src="public/icons/tarjeta-de-credito.png" alt="Monto" class="th-icon">
-                        </th>
-                        <th class="col-status">
-                            <span>Estado</span>
-                            <img src="public/icons/controlar.png" alt="Estado" class="th-icon">
-                        </th>
-                        <th class="col-payment">
-                            <span>Pago</span>
-                            <img src="public/icons/marca-de-verificacion.png" alt="Pago" class="th-icon">
-                        </th>
-                        <th class="col-date">
-                            <span>Fecha</span>
-                            <img src="public/icons/papel.png" alt="Fecha" class="th-icon">
-                        </th>
-                        <th class="col-actions">
-                            <span>Acciones</span>
-                            <img src="public/icons/llave-inglesa.png" alt="Acciones" class="th-icon">
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($sales as $sale): ?>
-                        <?php $isBlocked = hasRejectedPayment($sale['id']); ?>
-                        <tr class="order-row <?php echo $isBlocked ? 'blocked-order' : ''; ?>" 
-                            data-status="<?php echo $sale['status']; ?>" 
-                            data-customer="<?php echo strtolower(htmlspecialchars($sale['customer_name'] ?? '')); ?>"
-                            data-order-id="<?php echo $sale['id']; ?>">
-                            
-                            <!-- ID del Pedido -->
-                            <td class="col-id">
-                                <div class="order-id-container">
-                                    <span class="order-number">#<?php echo str_pad($sale['id'], 5, '0', STR_PAD_LEFT); ?></span>
-                                    <?php if ($isBlocked): ?>
-                                        <?php displayBlockedOrderIndicator($sale); ?>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                            
-                            <!-- Cliente -->
-                            <td class="col-customer">
-                                <div class="customer-info">
-                                    <div class="customer-main">
-                                        <strong class="customer-name">
-                                            <?php echo htmlspecialchars($sale['customer_name'] ?? 'Cliente eliminado'); ?>
-                                        </strong>
-                                        <small class="customer-username">
-                                            @<?php echo htmlspecialchars($sale['customer_username'] ?? 'N/A'); ?>
-                                        </small>
+        
+        <!-- ==================== TABS DE NAVEGACIÓN ==================== -->
+        <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" 
+                        data-bs-target="#dashboard" type="button" role="tab">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="orders-tab" data-bs-toggle="tab" 
+                        data-bs-target="#orders" type="button" role="tab">
+                    <i class="bi bi-list-ul"></i> Lista de Pedidos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="products-tab" data-bs-toggle="tab" 
+                        data-bs-target="#products" type="button" role="tab">
+                    <i class="bi bi-box-seam"></i> Productos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="employees-tab" data-bs-toggle="tab" 
+                        data-bs-target="#employees" type="button" role="tab">
+                    <i class="bi bi-person-badge"></i> Empleados
+                </button>
+            </li>
+        </ul>
+        
+        <!-- ==================== CONTENIDO DE TABS ==================== -->
+        <div class="tab-content" id="mainTabsContent">
+            
+            <!-- TAB: DASHBOARD -->
+            <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+                <div class="row">
+                    <!-- Gráfico de ventas diarias -->
+                    <div class="col-md-8 mb-4">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="bi bi-graph-up"></i>
+                                Tendencia de Ventas (Últimos 30 días)
+                            </h5>
+                            <canvas id="dailySalesChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Gráfico de estados -->
+                    <div class="col-md-4 mb-4">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="bi bi-pie-chart"></i>
+                                Distribución por Estado
+                            </h5>
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Estadísticas adicionales -->
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-bar-chart"></i>
+                                    Resumen Detallado
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3 border-end">
+                                        <h6 class="text-muted">Subtotal Productos</h6>
+                                        <h4><?php echo formatMoney($stats['total_subtotal']); ?></h4>
                                     </div>
-                                    
-                                    <?php if ($isBlocked): ?>
-                                        <div class="customer-blocked-notice">
-                                            <img src="public/icons/advertencia.png" alt="Atención">
-                                            <small>⚠️ Requiere nuevo comprobante</small>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                            
-                            <!-- Empleado -->
-                            <td class="col-employee">
-                                <?php if ($sale['employee_name']): ?>
-                                    <div class="employee-assigned">
-                                        <img src="public/icons/empleado.png" alt="Empleado" class="employee-icon">
-                                        <span><?php echo htmlspecialchars($sale['employee_name']); ?></span>
+                                    <div class="col-md-3 border-end">
+                                        <h6 class="text-muted">Costos de Envío</h6>
+                                        <h4><?php echo formatMoney($stats['total_shipping']); ?></h4>
                                     </div>
+                                    <div class="col-md-3 border-end">
+                                        <h6 class="text-muted">Descuentos Aplicados</h6>
+                                        <h4><?php echo formatMoney($stats['total_discounts']); ?></h4>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h6 class="text-muted">Pedidos en Proceso</h6>
+                                        <h4><?php echo $stats['in_process_orders']; ?></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB: LISTA DE PEDIDOS -->
+            <div class="tab-pane fade" id="orders" role="tabpanel">
+                <div class="orders-table">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Teléfono</th>
+                                    <th>Ubicación</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Empleado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (empty($orders_list)): ?>
+                                    <tr>
+                                        <td colspan="10" class="text-center py-4">
+                                            <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                            <p class="text-muted mt-2">No se encontraron pedidos con los filtros aplicados</p>
+                                        </td>
+                                    </tr>
                                 <?php else: ?>
-                                    <div class="employee-unassigned">
-                                        <img src="public/icons/usuario.png" alt="Sin asignar" class="employee-icon">
-                                        <span>Sin asignar</span>
-                                    </div>
+                                    <?php foreach ($orders_list as $order): ?>
+                                        <tr>
+                                            <td><strong>#<?php echo $order['id']; ?></strong></td>
+                                            <td><?php echo htmlspecialchars($order['customer_name']); ?></td>
+                                            <td><?php echo htmlspecialchars($order['customer_phone']); ?></td>
+                                            <td>
+                                                <small>
+                                                    <?php echo htmlspecialchars($order['municipality']); ?>,
+                                                    <?php echo htmlspecialchars($order['department']); ?>
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary"><?php echo $order['item_count']; ?> items</span>
+                                            </td>
+                                            <td><strong><?php echo formatMoney($order['total_amount']); ?></strong></td>
+                                            <td>
+                                                <span class="status-badge bg-<?php echo getStatusClass($order['status']); ?>">
+                                                    <?php echo translateStatus($order['status']); ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <?php echo $order['employee_name'] ? htmlspecialchars($order['employee_name']) : '<span class="text-muted">Sin asignar</span>'; ?>
+                                            </td>
+                                            <td>
+                                                <small><?php echo date('d/m/Y', strtotime($order['created_at'])); ?></small>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-primary action-btn" 
+                                                        onclick="viewOrderDetails(<?php echo $order['id']; ?>)"
+                                                        title="Ver detalles">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
                                 <?php endif; ?>
-                            </td>
-                            
-                            <!-- Monto -->
-                            <td class="col-amount">
-                                <div class="amount-container">
-                                    <strong class="amount-value">$<?php echo number_format($sale['total_amount'], 0); ?></strong>
-                                    <?php if (!empty($sale['discount_amount']) && $sale['discount_amount'] > 0): ?>
-                                        <small class="discount-info">
-                                            <img src="public/icons/celebracion.png" alt="Descuento">
-                                            Desc: $<?php echo number_format($sale['discount_amount'], 0); ?>
-                                        </small>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                            
-                            <!-- Estado -->
-                            <td class="col-status">
-                                <?php 
-                                $statusLabels = [
-                                    'pending' => 'Pendiente',
-                                    'assigned' => 'Asignado',
-                                    'paid' => 'Pago Verificado',
-                                    'ready' => 'Listo para Diseño',
-                                    'designing' => 'En Diseño',
-                                    'manufacturing' => 'En Producción',
-                                    'finished' => 'Terminado',
-                                    'shipped' => 'Enviado',
-                                    'delivered' => 'Entregado'
-                                ];
-                                ?>
-                                <span class="status-badge <?php echo $sale['status']; ?> <?php echo $isBlocked ? 'blocked' : ''; ?>">
-                                    <?php if ($isBlocked): ?>
-                                        <img src="public/icons/advertencia.png" alt="Bloqueado" class="status-icon">
-                                        🚫 Bloqueado (<?php echo $statusLabels[$sale['status']] ?? $sale['status']; ?>)
-                                    <?php else: ?>
-                                        <?php echo $statusLabels[$sale['status']] ?? ucfirst($sale['status']); ?>
-                                    <?php endif; ?>
-                                </span>
-                            </td>
-                            
-                            <!-- Estado del Pago -->
-                            <td class="col-payment">
-                                <?php if ($sale['payment_status']): ?>
-                                    <span class="payment-status <?php echo $sale['payment_status']; ?>">
-                                        <?php 
-                                        $paymentLabels = [
-                                            'pending' => '⏳ Pendiente',
-                                            'verified' => '✅ Verificado',
-                                            'rejected' => '❌ Rechazado'
-                                        ];
-                                        echo $paymentLabels[$sale['payment_status']] ?? ucfirst($sale['payment_status']);
-                                        ?>
-                                    </span>
-                                <?php else: ?>
-                                    <span class="payment-status none">
-                                        <img src="public/icons/advertencia.png" alt="Sin comprobante">
-                                        Sin comprobante
-                                    </span>
-                                <?php endif; ?>
-                            </td>
-                            
-                            <!-- Fecha -->
-                            <td class="col-date">
-                                <div class="date-info">
-                                    <strong><?php echo date('d/m/Y', strtotime($sale['created_at'])); ?></strong>
-                                    <small><?php echo date('H:i', strtotime($sale['created_at'])); ?></small>
-                                </div>
-                            </td>
-                            
-                            <!-- Acciones -->
-                            <td class="col-actions">
-                                <?php if ($isBlocked): ?>
-                                    <!-- Acciones para pedidos bloqueados -->
-                                    <div class="blocked-actions">
-                                        <div class="blocked-action-notice">
-                                            <img src="public/icons/advertencia.png" alt="Bloqueado">
-                                            <span>🚫 Acciones limitadas</span>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB: PRODUCTOS MÁS VENDIDOS -->
+            <div class="tab-pane fade" id="products" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="bi bi-trophy"></i>
+                                Top 10 Productos Más Vendidos
+                            </h5>
+                            <canvas id="topProductsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Ranking de Productos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <?php foreach (array_slice($top_products, 0, 10) as $index => $product): ?>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-bold"><?php echo $index + 1; ?>. <?php echo htmlspecialchars($product['product_name']); ?></div>
+                                                <small class="text-muted"><?php echo $product['total_quantity']; ?> vendidos</small>
+                                            </div>
+                                            <span class="badge bg-primary rounded-pill">
+                                                <?php echo formatMoney($product['total_sales']); ?>
+                                            </span>
                                         </div>
-                                        <div class="action-buttons limited">
-                                            <a href="index.php?controller=admin&action=paymentProofViewer&order_id=<?php echo $sale['id']; ?>" 
-                                               class="btn-view-proof priority" title="Ver comprobante rechazado">
-                                                <img src="public/icons/ojo.png" alt="Ver">
-                                                <span>Ver Comprobante</span>
-                                            </a>
-                                            <a href="index.php?controller=admin&action=orderDetailsViewer&order_id=<?php echo $sale['id']; ?>" 
-                                               class="btn-view" title="Ver detalles">
-                                                <img src="public/icons/expediente.png" alt="Ver">
-                                                <span>Detalles</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                <?php else: ?>
-                                    <!-- Acciones normales -->
-                                    <div class="action-buttons">
-                                        <a href="index.php?controller=admin&action=orderDetailsViewer&order_id=<?php echo $sale['id']; ?>" 
-                                           class="btn-view" title="Ver detalles completos">
-                                            <img src="public/icons/ojo.png" alt="Ver">
-                                        </a>
-                                        
-                                        <?php if ($sale['payment_status'] === 'pending'): ?>
-                                            <a href="index.php?controller=admin&action=paymentProofViewer&order_id=<?php echo $sale['id']; ?>" 
-                                               class="btn-payment" title="Verificar pago">
-                                                <img src="public/icons/tarjeta-de-credito.png" alt="Pago">
-                                            </a>
-                                        <?php endif; ?>
-                                        
-                                        <?php if ((!isset($sale['assigned_employee_id']) || !$sale['assigned_employee_id']) && $sale['payment_status'] === 'verified'): ?>
-                                            <button onclick="showAssignModal(<?php echo $sale['id']; ?>)" 
-                                                    class="btn-assign" title="Asignar empleado">
-                                                <img src="public/icons/empleado.png" alt="Asignar">
-                                            </button>
-                                        <?php endif; ?>
-                                        
-                                        <div class="dropdown">
-                                            <button class="btn-more" onclick="toggleDropdown(this)" title="Más opciones">
-                                                <img src="public/icons/masoptions.png" alt="Más">
-                                            </button>
-                                            <div class="dropdown-content">
-                                                <a href="index.php?controller=admin&action=orderHistoryViewer&order_id=<?php echo $sale['id']; ?>">
-                                                    <img src="public/icons/expediente.png" alt="Historial">
-                                                    Ver Historial
-                                                </a>
-                                                <a href="#" onclick="sendEmailToCustomer(<?php echo $sale['id']; ?>)">
-                                                    <img src="public/icons/correo-electronico.png" alt="Email">
-                                                    Enviar Email
-                                                </a>
-                                                <a href="#" onclick="generateInvoice(<?php echo $sale['id']; ?>)">
-                                                    <img src="public/icons/folleto.png" alt="Factura">
-                                                    Generar Factura
-                                                </a>
-                                                <?php if ($sale['status'] !== 'delivered'): ?>
-                                                    <a href="#" onclick="updateOrderStatus(<?php echo $sale['id']; ?>)">
-                                                        <img src="public/icons/marca-de-verificacion.png" alt="Actualizar">
-                                                        Actualizar Estado
-                                                    </a>
-                                                <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB: RENDIMIENTO DE EMPLEADOS -->
+            <div class="tab-pane fade" id="employees" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="chart-container">
+                            <h5 class="mb-3">
+                                <i class="bi bi-person-check"></i>
+                                Ventas por Empleado
+                            </h5>
+                            <canvas id="employeeSalesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Ranking de Empleados</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <?php foreach ($sales_by_employee as $index => $employee): ?>
+                                        <div class="list-group-item">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="fw-bold">
+                                                    <?php echo $index + 1; ?>. <?php echo htmlspecialchars($employee['employee_name']); ?>
+                                                </div>
+                                                <span class="badge bg-success">
+                                                    <?php echo formatMoney($employee['total_sales']); ?>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between text-muted small">
+                                                <span><?php echo $employee['total_orders']; ?> pedidos</span>
+                                                <span><?php echo $employee['completed_orders']; ?> completados</span>
+                                            </div>
+                                            <div class="progress mt-2" style="height: 5px;">
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: <?php echo ($employee['completed_orders'] / $employee['total_orders']) * 100; ?>%">
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        
-        <!-- Resumen de la tabla -->
-        <div class="table-summary">
-            <div class="summary-stats">
-                <div class="stat-item">
-                    <span class="stat-label">Total de pedidos:</span>
-                    <span class="stat-value" id="totalOrders"><?php echo count($sales); ?></span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Pedidos bloqueados:</span>
-                    <span class="stat-value blocked" id="blockedOrders">
-                        <?php echo count(array_filter($sales, function($sale) { return hasRejectedPayment($sale['id']); })); ?>
-                    </span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Ingresos totales:</span>
-                    <span class="stat-value">$<?php echo number_format(array_sum(array_column($sales, 'total_amount')), 0); ?></span>
-                </div>
-            </div>
-        </div>
-        
-    <?php else: ?>
-        <div class="empty-state">
-            <img src="public/icons/ventas.png" alt="Sin ventas" class="empty-icon">
-            <h3>No hay ventas en el período seleccionado</h3>
-            <p>Ajusta los filtros de fecha para ver más resultados.</p>
-            <button onclick="resetFilters()" class="btn-reset-filters">
-                <img src="public/icons/marca-de-verificacion.png" alt="Reset">
-                Restablecer Filtros
-            </button>
-        </div>
-    <?php endif; ?>
-</div>
-
-    <!-- Modal para verificación de pagos -->
-    <div id="paymentVerificationModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Verificar Pago</h3>
-                <span class="close" onclick="closePaymentModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <form id="paymentVerificationForm" method="POST" action="index.php?controller=admin&action=processPaymentVerification">
-                    <input type="hidden" id="modal_order_id" name="order_id">
-                    
-                    <div class="payment-proof-preview">
-                        <img id="proof_image" src="" alt="Comprobante de pago" style="max-width: 100%; height: auto;">
-                    </div>
-                    
-                    <div class="verification-actions">
-                        <button type="button" class="btn-approve" onclick="submitPaymentAction('approve')">
-                            <img src="public/icons/marca-de-verificacion.png" alt="Aprobar">
-                            Aprobar Pago
-                        </button>
-                        
-                        <button type="button" class="btn-reject" onclick="showRejectionForm()">
-                            <img src="public/icons/cancelar.png" alt="Rechazar">
-                            Rechazar Pago
-                        </button>
-                    </div>
-                    
-                    <div id="rejectionForm" style="display: none;">
-                        <div class="form-group">
-                            <label for="rejection_reason">Razón del rechazo:</label>
-                            <textarea id="rejection_reason" name="rejection_reason" rows="3" 
-                                      placeholder="Especifica por qué se rechaza este comprobante..."></textarea>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
                         </div>
-                        <button type="button" class="btn-confirm-reject" onclick="submitPaymentAction('reject')">
-                            Confirmar Rechazo
-                        </button>
                     </div>
-                </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- ==================== MODAL PARA DETALLES DEL PEDIDO ==================== -->
+    <div class="modal fade" id="orderDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalles del Pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="orderDetailContent">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
-<style>
-/* Estilos mejorados para la tabla de ventas */
-.sales-list {
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-    overflow: hidden;
-    margin: 20px 0;
-}
-
-.sales-header {
-    background: linear-gradient(135deg, #9b4dca 0%, #c8aa39 100%);
-    color: white;
-    padding: 25px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.sales-header h2 {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: 0;
-    font-size: 1.8rem;
-}
-
-.section-icon {
-    width: 32px;
-    height: 32px;
-    filter: brightness(0) invert(1);
-}
-
-.table-controls {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.search-box input {
-    background: rgba(255,255,255,0.2);
-    border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 25px;
-    padding: 10px 15px 10px 40px;
-    color: white;
-    font-size: 14px;
-    min-width: 250px;
-    transition: all 0.3s ease;
-}
-
-.search-box input::placeholder {
-    color: rgba(255,255,255,0.8);
-}
-
-.search-box input:focus {
-    background: rgba(255,255,255,0.3);
-    border-color: rgba(255,255,255,0.6);
-    outline: none;
-}
-
-.search-box img {
-    position: absolute;
-    left: 12px;
-    width: 18px;
-    height: 18px;
-    filter: brightness(0) invert(1);
-    opacity: 0.8;
-}
-
-.filter-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.filter-btn {
-    background: rgba(255,255,255,0.2);
-    border: 2px solid rgba(255,255,255,0.3);
-    color: white;
-    padding: 8px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-}
-
-.filter-btn:hover, .filter-btn.active {
-    background: rgba(255,255,255,0.3);
-    border-color: rgba(255,255,255,0.6);
-    transform: translateY(-2px);
-}
-
-.filter-blocked-orders {
-    background: rgba(244, 67, 54, 0.8) !important;
-    border-color: rgba(244, 67, 54, 0.9) !important;
-}
-
-.filter-blocked-orders:hover, .filter-blocked-orders.active {
-    background: rgba(244, 67, 54, 1) !important;
-    border-color: #f44336 !important;
-}
-
-/* Tabla mejorada */
-.table-container {
-    overflow-x: auto;
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-.sales-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-.sales-table thead {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-
-.sales-table th {
-    padding: 15px 12px;
-    text-align: left;
-    font-weight: 600;
-    color: #495057;
-    border-bottom: 2px solid #dee2e6;
-    white-space: nowrap;
-}
-
-.sales-table th span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.th-icon {
-    width: 16px;
-    height: 16px;
-    opacity: 0.7;
-}
-
-/* Columnas específicas */
-.col-id { width: 8%; min-width: 100px; }
-.col-customer { width: 20%; min-width: 180px; }
-.col-employee { width: 15%; min-width: 140px; }
-.col-amount { width: 12%; min-width: 100px; }
-.col-status { width: 15%; min-width: 140px; }
-.col-payment { width: 12%; min-width: 120px; }
-.col-date { width: 10%; min-width: 90px; }
-.col-actions { width: 8%; min-width: 120px; }
-
-/* Filas de la tabla */
-.sales-table tbody tr {
-    border-bottom: 1px solid #dee2e6;
-    transition: all 0.3s ease;
-}
-
-.sales-table tbody tr:hover {
-    background-color: #f8f9fa;
-    transform: translateX(3px);
-}
-
-.sales-table td {
-    padding: 15px 12px;
-    vertical-align: middle;
-}
-
-/* Pedidos bloqueados */
-.blocked-order {
-    background: linear-gradient(135deg, #ffebee 0%, #fff 100%) !important;
-    border-left: 4px solid #f44336 !important;
-    position: relative;
-}
-
-.blocked-order::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, #f44336 0%, #d32f2f 100%);
-}
-
-/* ID del Pedido */
-.order-id-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.order-number {
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
-    color: #495057;
-    font-size: 14px;
-}
-
-/* Indicador de bloqueo */
-.blocked-order-indicator {
-    position: relative;
-    display: inline-block;
-}
-
-.blocked-badge {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-    color: white;
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 9px;
-    font-weight: bold;
-    cursor: help;
-    animation: blockPulse 2s infinite;
-}
-
-.blocked-icon {
-    width: 10px;
-    height: 10px;
-    filter: brightness(0) invert(1);
-}
-
-.blocked-text {
-    font-size: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.blocked-tooltip {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    background: white;
-    border: 2px solid #f44336;
-    border-radius: 8px;
-    padding: 15px;
-    box-shadow: 0 8px 25px rgba(244, 67, 54, 0.3);
-    z-index: 100;
-    min-width: 300px;
-    display: none;
-}
-
-.blocked-order-indicator:hover .blocked-tooltip {
-    display: block;
-}
-
-.blocked-tooltip h4 {
-    color: #d32f2f;
-    margin: 0 0 10px 0;
-    font-size: 13px;
-}
-
-.blocked-tooltip p {
-    margin: 5px 0;
-    font-size: 12px;
-    color: #5d4037;
-}
-
-.blocked-tooltip small {
-    color: #757575;
-    font-style: italic;
-}
-
-/* Información del cliente */
-.customer-info {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.customer-main {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.customer-name {
-    color: #495057;
-    font-size: 14px;
-}
-
-.customer-username {
-    color: #6c757d;
-    font-size: 12px;
-    font-style: italic;
-}
-
-.customer-blocked-notice {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(244, 67, 54, 0.1);
-    padding: 3px 8px;
-    border-radius: 10px;
-    border: 1px solid rgba(244, 67, 54, 0.3);
-}
-
-.customer-blocked-notice img {
-    width: 12px;
-    height: 12px;
-}
-
-.customer-blocked-notice small {
-    color: #d32f2f;
-    font-weight: 600;
-    font-size: 10px;
-}
-
-/* Empleado */
-.employee-assigned, .employee-unassigned {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 8px;
-}
-
-.employee-assigned {
-    background: rgba(76, 175, 80, 0.1);
-    border: 1px solid rgba(76, 175, 80, 0.3);
-    color: #2e7d32;
-}
-
-.employee-unassigned {
-    background: rgba(158, 158, 158, 0.1);
-    border: 1px solid rgba(158, 158, 158, 0.3);
-    color: #616161;
-}
-
-.employee-icon {
-    width: 14px;
-    height: 14px;
-}
-
-/* Monto */
-.amount-container {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.amount-value {
-    color: #2e7d32;
-    font-size: 15px;
-    font-weight: bold;
-}
-
-.discount-info {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #ff9800;
-    font-size: 11px;
-}
-
-.discount-info img {
-    width: 12px;
-    height: 12px;
-}
-
-/* Estados */
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 15px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.status-badge.pending { background: #fff3cd; color: #856404; }
-.status-badge.assigned { background: #cce5ff; color: #0056b3; }
-.status-badge.paid { background: #d4edda; color: #155724; }
-.status-badge.ready { background: #d1ecf1; color: #0c5460; }
-.status-badge.designing { background: #e2e3e5; color: #383d41; }
-.status-badge.manufacturing { background: #ffeaa7; color: #b7950b; }
-.status-badge.finished { background: #a8e6cf; color: #27ae60; }
-.status-badge.shipped { background: #74b9ff; color: #0984e3; }
-.status-badge.delivered { background: #00b894; color: white; }
-
-.status-badge.blocked {
-    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
-    color: white !important;
-    position: relative;
-    animation: blockPulse 2s infinite;
-}
-
-.status-icon {
-    width: 14px;
-    height: 14px;
-    filter: brightness(0) invert(1);
-}
-
-/* Estados de pago */
-.payment-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.payment-status.pending { background: #fff3cd; color: #856404; }
-.payment-status.verified { background: #d4edda; color: #155724; }
-.payment-status.rejected { background: #f8d7da; color: #721c24; }
-.payment-status.none { background: #e2e3e5; color: #6c757d; }
-
-.payment-status img {
-    width: 12px;
-    height: 12px;
-}
-
-/* Fecha */
-.date-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    text-align: center;
-}
-
-.date-info strong {
-    color: #495057;
-    font-size: 13px;
-}
-
-.date-info small {
-    color: #6c757d;
-    font-size: 11px;
-}
-
-/* Acciones */
-.action-buttons {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.action-buttons.limited {
-    flex-direction: column;
-    gap: 5px;
-}
-
-.btn-view, .btn-payment, .btn-assign, .btn-more {
-    background: #007bff;
-    border: none;
-    border-radius: 6px;
-    padding: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.btn-view { background: #17a2b8; }
-.btn-payment { background: #28a745; }
-.btn-assign { background: #ffc107; }
-.btn-more { background: #6c757d; }
-
-.btn-view:hover { background: #138496; transform: scale(1.1); }
-.btn-payment:hover { background: #218838; transform: scale(1.1); }
-.btn-assign:hover { background: #e0a800; transform: scale(1.1); }
-.btn-more:hover { background: #5a6268; transform: scale(1.1); }
-
-.btn-view img, .btn-payment img, .btn-assign img, .btn-more img {
-    width: 16px;
-    height: 16px;
-    filter: brightness(0) invert(1);
-}
-
-/* Acciones para pedidos bloqueados */
-.blocked-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-}
-
-.blocked-action-notice {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: #ffcdd2;
-    color: #d32f2f;
-    padding: 4px 8px;
-    border-radius: 8px;
-    font-size: 10px;
-    font-weight: bold;
-    text-align: center;
-}
-
-.blocked-action-notice img {
-    width: 12px;
-    height: 12px;
-}
-
-.btn-view-proof.priority {
-    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-    color: white;
-    padding: 6px 12px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 11px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
-}
-
-.btn-view-proof.priority:hover {
-    background: linear-gradient(135deg, #f57c00 0%, #ef6c00 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(255, 152, 0, 0.4);
-    color: white;
-}
-
-.btn-view-proof.priority img {
-    width: 14px;
-    height: 14px;
-    filter: brightness(0) invert(1);
-}
-
-/* Dropdown */
-.dropdown {
-    position: relative;
-    display: inline-block;
-}
-
-.dropdown-content {
-    display: none;
-    position: absolute;
-    right: 0;
-    background-color: white;
-    min-width: 180px;
-    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-    border-radius: 8px;
-    z-index: 1000;
-    border: 1px solid #dee2e6;
-}
-
-.dropdown-content a {
-    color: #495057;
-    padding: 10px 15px;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    transition: all 0.3s ease;
-}
-
-.dropdown-content a:hover {
-    background-color: #f8f9fa;
-    color: #007bff;
-}
-
-.dropdown-content a img {
-    width: 16px;
-    height: 16px;
-}
-
-.dropdown.show .dropdown-content {
-    display: block;
-}
-
-/* Resumen de la tabla */
-.table-summary {
-    background: #f8f9fa;
-    padding: 20px;
-    border-top: 1px solid #dee2e6;
-}
-
-.summary-stats {
-    display: flex;
-    gap: 30px;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-}
-
-.stat-label {
-    color: #6c757d;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.stat-value {
-    color: #495057;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.stat-value.blocked {
-    color: #f44336;
-}
-
-/* Estado vacío */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 60px 20px;
-    text-align: center;
-    color: #6c757d;
-}
-
-.empty-icon {
-    width: 80px;
-    height: 80px;
-    opacity: 0.5;
-    margin-bottom: 20px;
-}
-
-.empty-state h3 {
-    margin: 0 0 15px 0;
-    color: #495057;
-}
-
-.empty-state p {
-    margin: 0 0 25px 0;
-    max-width: 400px;
-    line-height: 1.5;
-}
-
-.btn-reset-filters {
-    background: linear-gradient(135deg, #9b4dca 0%, #c8aa39 100%);
-    color: white;
-    border: none;
-    padding: 12px 25px;
-    border-radius: 25px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.3s ease;
-}
-
-.btn-reset-filters:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(155, 77, 202, 0.4);
-}
-
-.btn-reset-filters img {
-    width: 16px;
-    height: 16px;
-    filter: brightness(0) invert(1);
-}
-
-/* Animaciones */
-@keyframes blockPulse {
-    0%, 100% { 
-        box-shadow: 0 0 5px rgba(244, 67, 54, 0.4);
-        transform: scale(1);
-    }
-    50% { 
-        box-shadow: 0 0 15px rgba(244, 67, 54, 0.6);
-        transform: scale(1.02);
-    }
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-    .sales-header {
-        flex-direction: column;
-        align-items: stretch;
-    }
     
-    .table-controls {
-        justify-content: center;
-    }
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    .search-box input {
-        min-width: 200px;
-    }
-}
-
-@media (max-width: 768px) {
-    .sales-table {
-        font-size: 12px;
-    }
-    
-    .sales-table th,
-    .sales-table td {
-        padding: 10px 8px;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-        gap: 5px;
-    }
-    
-    .filter-buttons {
-        justify-content: center;
-    }
-    
-    .summary-stats {
-        flex-direction: column;
-        gap: 15px;
-    }
-    
-    .blocked-tooltip {
-        min-width: 250px;
-        right: 0;
-        left: auto;
-    }
-}
-
-@media (max-width: 576px) {
-    .sales-header {
-        padding: 20px 15px;
-    }
-    
-    .sales-header h2 {
-        font-size: 1.5rem;
-    }
-    
-    .search-box input {
-        min-width: 180px;
-    }
-    
-    .table-container {
-        font-size: 11px;
-    }
-    
-    .col-customer,
-    .col-employee {
-        min-width: 120px;
-    }
-}
-</style>
-
-<script>
-// JavaScript para funcionalidad de la página
-function toggleDropdown(button) {
-    const dropdown = button.parentElement;
-    const content = dropdown.querySelector('.dropdown-content');
-    
-    // Cerrar otros dropdowns
-    document.querySelectorAll('.dropdown-content').forEach(other => {
-        if (other !== content) {
-            other.style.display = 'none';
-        }
-    });
-    
-    // Toggle actual dropdown
-    content.style.display = content.style.display === 'block' ? 'none' : 'block';
-}
-
-// Función para asignar empleado
-function assignEmployeeToOrder(orderId) {
-    // Crear modal dinámico para seleccionar empleado
-    const employeeModal = `
-        <div id="employeeModal" class="modal" style="display: block;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3>Asignar Empleado a la Orden</h3>
-                    <span class="close" onclick="closeEmployeeModal()">&times;</span>
-                </div>
-                <div class="modal-body">
-                    <form id="assignEmployeeForm" method="POST" action="index.php?controller=admin&action=assignEmployeeToOrder">
-                        <input type="hidden" name="order_id" value="${orderId}">
-                        <div class="form-group">
-                            <label for="employee_select">Seleccionar Empleado:</label>
-                            <select id="employee_select" name="employee_id" required>
-                                <option value="">-- Seleccionar empleado --</option>
-                                <?php foreach ($employees as $employee): ?>
-                                <option value="<?php echo $employee['id']; ?>">
-                                    <?php echo htmlspecialchars($employee['first_name'] . ' ' . $employee['last_name']); ?>
-                                    (<?php echo ucfirst($employee['department']); ?>)
-                                </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="form-actions">
-                            <button type="button" class="btn-cancel" onclick="closeEmployeeModal()">Cancelar</button>
-                            <button type="submit" class="btn-primary">Asignar Empleado</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.insertAdjacentHTML('beforeend', employeeModal);
-}
-
-function closeEmployeeModal() {
-    const modal = document.getElementById('employeeModal');
-    if (modal) {
-        modal.remove();
-    }
-}
-
-
-function verifyPayment(orderId, imageUrl) {
-    document.getElementById('modal_order_id').value = orderId;
-    document.getElementById('proof_image').src = imageUrl;
-    document.getElementById('paymentVerificationModal').style.display = 'block';
-}
-
-function closePaymentModal() {
-    document.getElementById('paymentVerificationModal').style.display = 'none';
-    document.getElementById('rejectionForm').style.display = 'none';
-}
-
-function showRejectionForm() {
-    document.getElementById('rejectionForm').style.display = 'block';
-}
-
-function submitPaymentAction(action) {
-    const form = document.getElementById('paymentVerificationForm');
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = 'action';
-    input.value = action;
-    form.appendChild(input);
-    form.submit();
-}
-
-function exportSalesData() {
-    const params = new URLSearchParams(window.location.search);
-    params.set('controller', 'admin');
-    params.set('action', 'exportSalesData');
-    window.location.href = 'index.php?' + params.toString();
-}
-
-function sendEmailToCustomer(orderId) {
-    if (confirm('¿Enviar email de actualización al cliente?')) {
-        fetch('index.php?controller=admin&action=sendCustomerEmail', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: 'order_id=' + orderId
-        }).then(response => response.json())
-          .then(data => {
-              alert(data.message);
-          });
-    }
-}
-
-// JavaScript para filtrar pedidos bloqueados
-function toggleBlockedOrdersFilter() {
-    const rows = document.querySelectorAll('.order-row');
-    const filterBtn = document.querySelector('.filter-blocked-orders');
-    const isActive = filterBtn.classList.contains('active');
-    
-    if (isActive) {
-        // Mostrar todos
-        rows.forEach(row => row.style.display = '');
-        filterBtn.classList.remove('active');
-        filterBtn.textContent = '🚫 Ver Solo Bloqueados';
-    } else {
-        // Mostrar solo bloqueados
-        rows.forEach(row => {
-            if (row.classList.contains('blocked-order')) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-        filterBtn.classList.add('active');
-        filterBtn.textContent = '👁️ Ver Todos';
-    }
-}
-
-// JavaScript para funcionalidades de la tabla
-document.addEventListener('DOMContentLoaded', function() {
-    initializeTableFeatures();
-});
-
-// Agregar botón de filtro al panel de controles
-document.addEventListener('DOMContentLoaded', function() {
-    const controlsPanel = document.querySelector('.filters-section') || document.querySelector('.sales-controls');
-    if (controlsPanel) {
-        const filterBtn = document.createElement('button');
-        filterBtn.className = 'filter-blocked-orders';
-        filterBtn.textContent = '🚫 Ver Solo Bloqueados';
-        filterBtn.onclick = toggleBlockedOrdersFilter;
-        controlsPanel.appendChild(filterBtn);
-    }
-});
-
-function generateInvoice(orderId) {
-    window.open('index.php?controller=admin&action=generateInvoice&order_id=' + orderId, '_blank');
-}
-
-function updateOrderStatus(orderId) {
-    const newStatus = prompt('Nuevo estado (pending, paid, designing, manufacturing, finished, shipped, delivered):');
-    if (newStatus) {
-        fetch('index.php?controller=admin&action=updateOrderStatus', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: 'order_id=' + orderId + '&status=' + newStatus
-        }).then(response => response.json())
-          .then(data => {
-              alert(data.message);
-              if (data.success) location.reload();
-          });
-    }
-}
-
-function toggleAllPendingPayments() {
-    const hiddenItems = document.querySelectorAll('.pending-payment-item.hidden');
-    hiddenItems.forEach(item => item.classList.remove('hidden'));
-    event.target.style.display = 'none';
-}
-
-// Cerrar dropdowns al hacer clic fuera
-document.addEventListener('click', function(event) {
-    if (!event.target.closest('.dropdown')) {
-        document.querySelectorAll('.dropdown-content').forEach(dropdown => {
-            dropdown.style.display = 'none';
-        });
-    }
-});
-
-function initializeTableFeatures() {
-    // Cerrar dropdowns al hacer clic fuera
-    document.addEventListener('click', function(event) {
-        if (!event.target.matches('.btn-more')) {
-            closeAllDropdowns();
-        }
-    });
-}
-
-// Búsqueda en tiempo real
-function filterOrders() {
-    const searchTerm = document.getElementById('searchOrders').value.toLowerCase();
-    const rows = document.querySelectorAll('.order-row');
-    let visibleCount = 0;
-    
-    rows.forEach(row => {
-        const customerName = row.dataset.customer || '';
-        const orderId = row.dataset.orderId || '';
+    <!-- ==================== SCRIPTS DE GRÁFICOS ==================== -->
+    <script>
+        // ========== CONFIGURACIÓN DE DATOS PARA GRÁFICOS ==========
         
-        if (customerName.includes(searchTerm) || orderId.includes(searchTerm)) {
-            row.style.display = '';
-            visibleCount++;
-        } else {
-            row.style.display = 'none';
-        }
-    });
-    
-    updateVisibleCount(visibleCount);
-}
-
-// Filtrar por estado
-function filterByStatus(status) {
-    const rows = document.querySelectorAll('.order-row');
-    const filterBtns = document.querySelectorAll('.filter-btn[data-status]');
-    let visibleCount = 0;
-    
-    // Actualizar botones activos
-    filterBtns.forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.dataset.status === status) {
-            btn.classList.add('active');
-        }
-    });
-    
-    rows.forEach(row => {
-        if (status === 'all' || row.dataset.status === status) {
-            row.style.display = '';
-            visibleCount++;
-        } else {
-            row.style.display = 'none';
-        }
-    });
-    
-    updateVisibleCount(visibleCount);
-}
-
-// Filtrar pedidos bloqueados
-function toggleBlockedOrdersFilter() {
-    const rows = document.querySelectorAll('.order-row');
-    const filterBtn = document.querySelector('.filter-blocked-orders');
-    const isActive = filterBtn.classList.contains('active');
-    let visibleCount = 0;
-    
-    // Desactivar otros filtros
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    
-    if (isActive) {
-        // Mostrar todos
-        rows.forEach(row => {
-            row.style.display = '';
-            visibleCount++;
-        });
-        filterBtn.classList.remove('active');
-        filterBtn.textContent = '🚫 Ver Solo Bloqueados';
-    } else {
-        // Mostrar solo bloqueados
-        rows.forEach(row => {
-            if (row.classList.contains('blocked-order')) {
-                row.style.display = '';
-                visibleCount++;
-            } else {
-                row.style.display = 'none';
+        // Datos de ventas diarias
+        const dailySalesData = <?php echo json_encode($daily_sales); ?>;
+        
+        // Datos de estados
+        const statusData = <?php echo json_encode($sales_by_status); ?>;
+        
+        // Datos de productos
+        const productsData = <?php echo json_encode($top_products); ?>;
+        
+        // Datos de empleados
+        const employeesData = <?php echo json_encode($sales_by_employee); ?>;
+        
+        // ========== GRÁFICO DE VENTAS DIARIAS ==========
+        const dailySalesCtx = document.getElementById('dailySalesChart').getContext('2d');
+        new Chart(dailySalesCtx, {
+            type: 'line',
+            data: {
+                labels: dailySalesData.map(item => {
+                    const date = new Date(item.sale_date);
+                    return date.toLocaleDateString('es-CO', { month: 'short', day: 'numeric' });
+                }),
+                datasets: [{
+                    label: 'Ventas Diarias',
+                    data: dailySalesData.map(item => item.daily_total),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Ventas: $' + context.parsed.y.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                }
             }
         });
-        filterBtn.classList.add('active');
-        filterBtn.textContent = '👁️ Ver Todos';
-    }
+        
+        // ========== GRÁFICO DE DISTRIBUCIÓN POR ESTADO ==========
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusData.map(item => {
+                    const translations = {
+                        'pending': 'Pendiente',
+                        'assigned': 'Asignado',
+                        'paid': 'Pagado',
+                        'ready': 'Listo',
+                        'designing': 'En Diseño',
+                        'manufacturing': 'En Fabricación',
+                        'finished': 'Finalizado',
+                        'shipped': 'Enviado',
+                        'delivered': 'Entregado'
+                    };
+                    return translations[item.status] || item.status;
+                }),
+                datasets: [{
+                    data: statusData.map(item => item.order_count),
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#28a745',
+                        '#17a2b8',
+                        '#ffc107',
+                        '#dc3545',
+                        '#6c757d',
+                        '#e83e8c',
+                        '#20c997'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + ' pedidos';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // ========== GRÁFICO DE TOP PRODUCTOS ==========
+        const topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
+        new Chart(topProductsCtx, {
+            type: 'bar',
+            data: {
+                labels: productsData.map(item => {
+                    const name = item.product_name;
+                    return name.length > 30 ? name.substring(0, 30) + '...' : name;
+                }),
+                datasets: [{
+                    label: 'Unidades Vendidas',
+                    data: productsData.map(item => item.total_quantity),
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: '#667eea',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const product = productsData[context.dataIndex];
+                                return 'Ventas: $' + product.total_sales.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        // ========== GRÁFICO DE VENTAS POR EMPLEADO ==========
+        const employeeSalesCtx = document.getElementById('employeeSalesChart').getContext('2d');
+        new Chart(employeeSalesCtx, {
+            type: 'bar',
+            data: {
+                labels: employeesData.map(item => item.employee_name),
+                datasets: [{
+                    label: 'Ventas Totales',
+                    data: employeesData.map(item => item.total_sales),
+                    backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                    borderColor: '#28a745',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const employee = employeesData[context.dataIndex];
+                                return [
+                                    'Ventas: $' + context.parsed.y.toLocaleString('es-CO'),
+                                    'Pedidos: ' + employee.total_orders,
+                                    'Completados: ' + employee.completed_orders
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CO');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // ========== FUNCIÓN PARA VER DETALLES DEL PEDIDO ==========
+        function viewOrderDetails(orderId) {
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailModal'));
+            modal.show();
+            
+            // Cargar detalles mediante AJAX
+            fetch('get_order_details.php?order_id=' + orderId)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('orderDetailContent').innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('orderDetailContent').innerHTML = 
+                        '<div class="alert alert-danger">Error al cargar los detalles del pedido</div>';
+                });
+        }
+        
+        // ========== FUNCIÓN PARA EXPORTAR A EXCEL ==========
+        function exportToExcel() {
+            // Crear una tabla HTML con los datos
+            let tableHTML = '<table border="1"><thead><tr>';
+            tableHTML += '<th>ID</th><th>Cliente</th><th>Teléfono</th><th>Total</th><th>Estado</th><th>Fecha</th>';
+            tableHTML += '</tr></thead><tbody>';
+            
+            <?php foreach ($orders_list as $order): ?>
+            tableHTML += '<tr>';
+            tableHTML += '<td><?php echo $order['id']; ?></td>';
+            tableHTML += '<td><?php echo addslashes($order['customer_name']); ?></td>';
+            tableHTML += '<td><?php echo $order['customer_phone']; ?></td>';
+            tableHTML += '<td><?php echo $order['total_amount']; ?></td>';
+            tableHTML += '<td><?php echo translateStatus($order['status']); ?></td>';
+            tableHTML += '<td><?php echo date('d/m/Y', strtotime($order['created_at'])); ?></td>';
+            tableHTML += '</tr>';
+            <?php endforeach; ?>
+            
+            tableHTML += '</tbody></table>';
+            
+            // Crear blob y descargar
+            const blob = new Blob([tableHTML], { type: 'application/vnd.ms-excel' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ventas_' + new Date().toISOString().split('T')[0] + '.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        // Auto-submit del formulario cuando cambian los filtros
+        document.querySelectorAll('#filtersForm select, #filtersForm input[type="date"]').forEach(element => {
+            element.addEventListener('change', function() {
+                document.getElementById('filtersForm').submit();
+            });
+        });
+    </script>
     
-    updateVisibleCount(visibleCount);
-}
+</body>
+</html>
 
-// Actualizar contadores
-function updateVisibleCount(count) {
-    const totalElement = document.getElementById('totalOrders');
-    if (totalElement) {
-        totalElement.textContent = count;
-    }
-}
-
-// Dropdown funcionalidad
-function toggleDropdown(button) {
-    closeAllDropdowns();
-    button.parentNode.classList.toggle('show');
-}
-
-function closeAllDropdowns() {
-    document.querySelectorAll('.dropdown').forEach(dropdown => {
-        dropdown.classList.remove('show');
-    });
-}
-
-// Restablecer filtros
-function resetFilters() {
-    document.getElementById('searchOrders').value = '';
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    document.querySelector('.filter-btn[data-status="all"]').classList.add('active');
-    
-    document.querySelectorAll('.order-row').forEach(row => {
-        row.style.display = '';
-    });
-    
-    updateVisibleCount(document.querySelectorAll('.order-row').length);
-}
-
-// Funcionalidades específicas (implementar según necesidades)
-function showAssignModal(orderId) {
-    // Implementar modal de asignación
-    console.log('Asignar empleado a orden:', orderId);
-}
-
-function sendEmailToCustomer(orderId) {
-    // Implementar envío de email
-    console.log('Enviar email para orden:', orderId);
-}
-
-function generateInvoice(orderId) {
-    // Implementar generación de factura
-    console.log('Generar factura para orden:', orderId);
-}
-
-function updateOrderStatus(orderId) {
-    // Implementar actualización de estado
-    console.log('Actualizar estado de orden:', orderId);
-}
-
-// Cerrar modal al hacer clic fuera
-window.onclick = function(event) {
-    const modal = document.getElementById('paymentVerificationModal');
-    if (event.target === modal) {
-        closePaymentModal();
-    }
-}
-</script>
+<?php
+// Cerrar conexión
+$conn->close();
+?>
