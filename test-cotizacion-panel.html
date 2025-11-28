@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Panel de Cotización</title>
+    <link rel="stylesheet" href="public/css/cotizacion-panel.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: #f3f4f6;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .test-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .test-btn:hover {
+            background: #4338ca;
+        }
+        .console-log {
+            background: #1f2937;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .console-log p {
+            margin: 5px 0;
+        }
+        .campo-precio {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        .campo-precio label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+        .campo-precio input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test del Panel de Cotización</h1>
+        <p>Prueba la integración del sistema de cotización.</p>
+
+        <div style="margin-top: 20px;">
+            <button class="test-btn" onclick="abrirPanel()">📱 Abrir Panel</button>
+            <button class="test-btn" onclick="cerrarPanel()">❌ Cerrar Panel</button>
+            <button class="test-btn" onclick="sincronizar()">🔄 Sincronizar</button>
+            <button class="test-btn" onclick="verDatos()">📊 Ver Datos</button>
+            <button class="test-btn" onclick="limpiarConsola()">🧹 Limpiar</button>
+        </div>
+
+        <div class="campo-precio">
+            <label for="price">💰 Precio del Producto:</label>
+            <input type="number" id="price" name="price" placeholder="El precio se sincronizará aquí...">
+        </div>
+
+        <div class="console-log" id="consoleLog">
+            <p>✅ Sistema de test cargado</p>
+            <p>👉 Usa los botones de arriba para probar el panel</p>
+        </div>
+    </div>
+
+    <script src="public/js/cotizacion-panel.js"></script>
+    <script>
+        const consoleLog = document.getElementById('consoleLog');
+
+        function addLog(message, type = 'info') {
+            const p = document.createElement('p');
+            const icon = {
+                'info': 'ℹ️',
+                'success': '✅',
+                'error': '❌',
+                'warning': '⚠️'
+            }[type] || 'ℹ️';
+
+            p.textContent = `${icon} ${message}`;
+            p.style.color = {
+                'info': '#3b82f6',
+                'success': '#10b981',
+                'error': '#ef4444',
+                'warning': '#f59e0b'
+            }[type] || '#10b981';
+
+            consoleLog.appendChild(p);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function abrirPanel() {
+            addLog('Abriendo panel de cotización...', 'info');
+            window.openCotizacionPanel();
+        }
+
+        function cerrarPanel() {
+            addLog('Cerrando panel de cotización...', 'info');
+            window.closeCotizacionPanel();
+        }
+
+        function sincronizar() {
+            addLog('Intentando sincronizar precio...', 'info');
+            window.syncCotizacionPrice();
+        }
+
+        function verDatos() {
+            const datos = window.cotizacionPanel.getCotizacionData();
+            if (datos && Object.keys(datos).length > 0) {
+                addLog('Datos encontrados:', 'success');
+                addLog(JSON.stringify(datos, null, 2), 'info');
+            } else {
+                addLog('No hay datos de cotización guardados', 'warning');
+            }
+        }
+
+        function limpiarConsola() {
+            consoleLog.innerHTML = '<p>✅ Consola limpiada</p>';
+        }
+
+        // Interceptar console.log para mostrarlo en la página
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '), 'info');
+        };
+
+        const originalError = console.error;
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+
+        const originalWarn = console.warn;
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addLog(args.join(' '), 'warning');
+        };
+
+        // Esperar a que el panel esté listo
+        setTimeout(() => {
+            if (window.cotizacionPanel) {
+                addLog('Panel de cotización cargado correctamente', 'success');
+            } else {
+                addLog('Error: Panel no se cargó', 'error');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

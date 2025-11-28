@@ -4,7 +4,8 @@
       "Bash(dir:*)",
       "Bash(grep:*)",
       "Bash(composer require:*)",
-      "Bash(php -r:*)"
+      "Bash(php -r:*)",
+      "Bash(mysql:*)"
     ],
     "deny": [],
     "ask": []

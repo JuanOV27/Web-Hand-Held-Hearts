@@ -231,38 +231,48 @@
         <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
         
         <!-- Rating y número de reseñas -->
+        <?php if (isset($product['average_rating']) && $product['average_rating'] > 0): ?>
         <div class="product-rating-container">
             <div class="product-stars">
-                <?php 
-                $rating = isset($product['average_rating']) ? floatval($product['average_rating']) : 0;
+                <?php
+                $rating = floatval($product['average_rating']);
                 $fullStars = floor($rating);
                 $hasHalfStar = ($rating - $fullStars) >= 0.5;
-                
+
                 // Estrellas completas
                 for ($i = 0; $i < $fullStars; $i++): ?>
                     <span class="star filled">★</span>
                 <?php endfor; ?>
-                
+
                 <?php // Media estrella si aplica
                 if ($hasHalfStar): ?>
                     <span class="star half">★</span>
                 <?php endif; ?>
-                
+
                 <?php // Estrellas vacías
                 $emptyStars = 5 - $fullStars - ($hasHalfStar ? 1 : 0);
                 for ($i = 0; $i < $emptyStars; $i++): ?>
                     <span class="star empty">★</span>
                 <?php endfor; ?>
             </div>
-            
+
             <!-- Número de reseñas -->
             <div class="review-count">
-                <?php 
-                $reviewCount = isset($product['review_count']) ? intval($product['review_count']) : 0;
-                echo $reviewCount;
-                ?>
+                (<?php echo intval($product['review_count'] ?? 0); ?>)
             </div>
         </div>
+        <?php endif; ?>
+
+        <!-- Número de compradores -->
+        <?php if (isset($product['buyer_count']) && $product['buyer_count'] > 0): ?>
+        <div class="buyer-count-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <?php echo intval($product['buyer_count']); ?> compradores
+        </div>
+        <?php endif; ?>
         
         <!-- Precio -->
         <div class="product-price-container">

@@ -592,19 +592,22 @@ public function checkout() {
     
     // Código existente para checkout normal...
     $cartDetails = $this->getCartDetails();
-    
+
     if (empty($cartDetails['items'])) {
         setWarningMessage('Tu carrito está vacío');
         redirect('index.php?controller=cart&action=view');
         return;
     }
 
-    // Verificar que el usuario esté logueado
+    // 🔥 MODIFICADO: Permitir checkout sin login (comentado el requisito de login)
+    // Los usuarios invitados ahora pueden comprar sin crear una cuenta
+    /*
     if (!isLoggedIn()) {
         setWarningMessage('Debes iniciar sesión para continuar con la compra');
         redirect('index.php?controller=user&action=login');
         return;
     }
+    */
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $this->processCheckout();
@@ -808,6 +811,11 @@ private function processBuyNowCheckout($cartDetails) {
      * Procesar checkout - Crear orden
      */
     private function processCheckout() {
+        // 🔥 NUEVO: Manejar datos guardados del usuario/invitado
+        $saveData = isset($_POST['save_data']) && $_POST['save_data'] === '1';
+        $saveAddress = isset($_POST['save_address']) && $_POST['save_address'] === '1';
+        $savedAddressId = $_POST['saved_address_id'] ?? null;
+
         // Validar datos del formulario
         $customerName = sanitizeInput($_POST['customer_name'] ?? '');
         $customerPhone = sanitizeInput($_POST['customer_phone'] ?? '');
@@ -817,7 +825,7 @@ private function processBuyNowCheckout($cartDetails) {
         $shippingAddress = sanitizeInput($_POST['shipping_address'] ?? '');
 
         // Validaciones
-        if (empty($customerName) || empty($customerPhone) || empty($department) || 
+        if (empty($customerName) || empty($customerPhone) || empty($department) ||
             empty($municipality) || empty($shippingAddress)) {
             setWarningMessage('Por favor, complete todos los campos obligatorios');
             return;
@@ -856,7 +864,7 @@ private function processBuyNowCheckout($cartDetails) {
 
             $stmt = $db->prepare($query);
             $result = $stmt->execute([
-                ':user_id' => $_SESSION['user_id'],
+                ':user_id' => isLoggedIn() ? $_SESSION['user_id'] : null,  // 🔥 MODIFICADO: Permitir null para invitados
                 ':customer_name' => $customerName,
                 ':customer_phone' => $customerPhone,
                 ':department' => $department,
@@ -926,6 +934,24 @@ private function processBuyNowCheckout($cartDetails) {
 
             $db->commit();
 
+            // 🔥 NUEVO: Guardar datos del usuario si es necesario
+            if (isLoggedIn()) {
+                // Actualizar datos del usuario si han cambiado
+                $this->updateUserDataIfChanged($db, $_SESSION['user_id'], $customerName, $customerPhone);
+
+                // Guardar nueva dirección si se solicitó
+                if ($saveAddress && (!$savedAddressId || $savedAddressId === 'new')) {
+                    $this->saveNewAddress($db, $_SESSION['user_id'], [
+                        'department' => $department,
+                        'municipality' => $municipality,
+                        'address' => $shippingAddress
+                    ]);
+                }
+            } elseif ($saveData) {
+                // Guardar datos de invitado en cookies
+                $this->saveGuestCustomerData($customerName, $customerPhone);
+            }
+
             // Limpiar carrito
             $_SESSION['cart'] = [];
 
@@ -935,7 +961,13 @@ private function processBuyNowCheckout($cartDetails) {
             }
 
             setPurchaseMessage("¡Pedido realizado exitosamente! Número de orden: #{$orderId}. Nos contactaremos contigo pronto.");
-            redirect('index.php?controller=user&action=orders');
+
+            // 🔥 MODIFICADO: Redirigir según tipo de usuario
+            if (isLoggedIn()) {
+                redirect('index.php?controller=user&action=orders');
+            } else {
+                redirect('index.php'); // Invitados van al home
+            }
 
         } catch (Exception $e) {
             $db->rollback();
@@ -1290,4 +1322,106 @@ public function getCount() {
     ]);
     exit;
 }
+
+    /**
+     * 🔥 NUEVO: Actualiza datos de usuario si han cambiado
+     */
+    private function updateUserDataIfChanged($db, $userId, $newName, $newPhone) {
+        // Obtener datos actuales
+        $query = "SELECT first_name, last_name, phone FROM users WHERE id = :user_id";
+        $stmt = $db->prepare($query);
+        $stmt->execute([':user_id' => $userId]);
+        $currentData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$currentData) return;
+
+        $currentFullName = trim($currentData['first_name'] . ' ' . $currentData['last_name']);
+        $currentPhone = $currentData['phone'] ?? '';
+
+        // Verificar si hay cambios
+        $nameChanged = $currentFullName !== $newName;
+        $phoneChanged = $currentPhone !== $newPhone;
+
+        if ($nameChanged || $phoneChanged) {
+            $updateFields = [];
+            $params = [':user_id' => $userId];
+
+            if ($nameChanged) {
+                // Dividir nombre completo en nombre y apellido
+                $nameParts = explode(' ', $newName, 2);
+                $firstName = $nameParts[0];
+                $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
+
+                $updateFields[] = "first_name = :first_name";
+                $updateFields[] = "last_name = :last_name";
+                $params[':first_name'] = $firstName;
+                $params[':last_name'] = $lastName;
+            }
+
+            if ($phoneChanged) {
+                $updateFields[] = "phone = :phone";
+                $params[':phone'] = $newPhone;
+            }
+
+            if (!empty($updateFields)) {
+                $updateQuery = "UPDATE users SET " . implode(', ', $updateFields) . " WHERE id = :user_id";
+                $stmt = $db->prepare($updateQuery);
+                $stmt->execute($params);
+
+                if (function_exists('logActivity')) {
+                    logActivity('Actualización de Datos', "Datos de usuario actualizados desde checkout");
+                }
+            }
+        }
+    }
+
+    /**
+     * 🔥 NUEVO: Guarda datos de cliente invitado en cookies
+     */
+    private function saveGuestCustomerData($name, $phone) {
+        $guestData = [
+            'name' => $name,
+            'phone' => $phone,
+            'saved_at' => time()
+        ];
+
+        // Guardar en cookie por 30 días
+        $cookieValue = base64_encode(json_encode($guestData));
+        setcookie('guest_checkout_data', $cookieValue, time() + (30 * 24 * 60 * 60), '/', '', false, true);
+    }
+
+    /**
+     * 🔥 NUEVO: Guarda nueva dirección de usuario
+     */
+    private function saveNewAddress($db, $userId, $addressData) {
+        $alias = sanitizeInput($_POST['address_alias'] ?? '');
+
+        // Si no hay alias, crear uno automático
+        if (empty($alias)) {
+            $alias = 'Dirección ' . date('Y-m-d H:i');
+        }
+
+        // Verificar si es la primera dirección (será por defecto)
+        $countQuery = "SELECT COUNT(*) FROM user_addresses WHERE user_id = :user_id";
+        $stmt = $db->prepare($countQuery);
+        $stmt->execute([':user_id' => $userId]);
+        $isFirstAddress = $stmt->fetchColumn() == 0;
+
+        $insertQuery = "INSERT INTO user_addresses (user_id, alias, department, municipality, address, is_default, created_at)
+                        VALUES (:user_id, :alias, :department, :municipality, :address, :is_default, NOW())";
+
+        $stmt = $db->prepare($insertQuery);
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':alias' => $alias,
+            ':department' => $addressData['department'],
+            ':municipality' => $addressData['municipality'],
+            ':address' => $addressData['address'],
+            ':is_default' => $isFirstAddress ? 1 : 0
+        ]);
+
+        if (function_exists('logActivity')) {
+            logActivity('Nueva Dirección', "Dirección guardada: {$alias}");
+        }
+    }
 }

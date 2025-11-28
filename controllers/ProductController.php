@@ -2284,19 +2284,22 @@ private function getProductsWithActiveOffers($userAge = null, $limit = null) {
 public function catalog() {
     $database = new Database();
     $db = $database->getConnection();
-    
+
     // Obtener edad del usuario para restricciones
     $userAge = $this->getUserAge();
 
-    // Obtener filtros de la URL
+    // Verificar si se están aplicando filtros explícitamente
+    $applyFilters = isset($_GET['apply_filters']);
+
+    // Obtener filtros de la URL solo si se activaron explícitamente
     $filters = [
-        'category_id' => intval($_GET['category'] ?? 0) ?: null,
-        'search' => sanitizeInput($_GET['search'] ?? ''),
-        'type' => $_GET['type'] ?? null,
-        'price_min' => floatval($_GET['price_min'] ?? 0) ?: null,
-        'price_max' => floatval($_GET['price_max'] ?? 0) ?: null,
-        'featured' => isset($_GET['featured']) ? 1 : null,
-        'in_stock' => isset($_GET['in_stock']) ? 1 : null,
+        'category_id' => $applyFilters && isset($_GET['category']) ? (intval($_GET['category']) ?: null) : null,
+        'search' => $applyFilters && isset($_GET['search']) ? sanitizeInput($_GET['search']) : '',
+        'type' => $applyFilters && isset($_GET['type']) ? $_GET['type'] : null,
+        'price_min' => $applyFilters && isset($_GET['price_min']) ? (floatval($_GET['price_min']) ?: null) : null,
+        'price_max' => $applyFilters && isset($_GET['price_max']) ? (floatval($_GET['price_max']) ?: null) : null,
+        'featured' => $applyFilters && isset($_GET['featured']) ? 1 : null,
+        'in_stock' => $applyFilters && isset($_GET['in_stock']) ? 1 : null,
         'order_by' => $_GET['order_by'] ?? 'created_at',
         'order_dir' => $_GET['order_dir'] ?? 'DESC',
         'limit' => 24,
@@ -2335,8 +2338,8 @@ public function catalog() {
         $dropsQuery .= " AND ad.category_id = " . $filters['category_id'];
     }
 
-    if ($filters['type'] && $filters['type'] !== 'independent') {
-        // Solo mostrar drops si no se filtró por independientes
+    // Mostrar drops siempre, excepto si se filtró específicamente por productos independientes
+    if (!$filters['type'] || $filters['type'] !== 'independent') {
         $dropsQuery .= " ORDER BY ad.created_at DESC LIMIT 12";
         $stmt = $db->prepare($dropsQuery);
         $stmt->execute();
@@ -2347,26 +2350,32 @@ public function catalog() {
 
     // Obtener productos independientes
     $productsQuery = "SELECT p.*, c.name as category_name,
-                             (SELECT pi.image_path FROM product_images pi 
+                             (SELECT pi.image_path FROM product_images pi
                               WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discounted_price 
-                                 ELSE p.price 
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discounted_price
+                                 ELSE p.price
                              END as current_price,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discount_percentage 
-                                 ELSE 0 
-                             END as current_discount
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discount_percentage
+                                 ELSE 0
+                             END as current_discount,
+                             COALESCE(AVG(r.rating), 0) as average_rating,
+                             COUNT(DISTINCT r.id) as review_count,
+                             COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count
                       FROM products p
                       LEFT JOIN categories c ON p.category_id = c.id
                       LEFT JOIN offer_products op ON p.id = op.product_id
-                      LEFT JOIN product_offers po ON op.offer_id = po.id 
-                                                   AND po.is_active = 1 
+                      LEFT JOIN product_offers po ON op.offer_id = po.id
+                                                   AND po.is_active = 1
                                                    AND NOW() BETWEEN po.start_date AND po.end_date
+                      LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                      LEFT JOIN order_details od ON p.id = od.product_id
+                      LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
                       WHERE p.status = 'active' AND p.is_independent = 1";
 
     // Aplicar filtros a productos
@@ -2394,7 +2403,11 @@ public function catalog() {
         $productsQuery .= " AND p.age_restricted = 0";
     }
 
-    if ($filters['type'] && $filters['type'] !== 'drops') {
+    // Agrupar por producto
+    $productsQuery .= " GROUP BY p.id";
+
+    // Mostrar productos siempre, excepto si se filtró específicamente por drops
+    if (!$filters['type'] || $filters['type'] !== 'drops') {
         $productsQuery .= " ORDER BY p." . $filters['order_by'] . " " . $filters['order_dir'];
         $productsQuery .= " LIMIT " . $filters['limit'] . " OFFSET " . $filters['offset'];
 
@@ -2468,33 +2481,39 @@ public function news() {
     // Para cada drop, obtener sus productos recientes
     foreach ($recentDrops as &$drop) {
         $productsQuery = "SELECT p.*, c.name as category_name,
-                                 (SELECT pi.image_path FROM product_images pi 
+                                 (SELECT pi.image_path FROM product_images pi
                                   WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
-                                 CASE 
-                                     WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                          AND NOW() BETWEEN po.start_date AND po.end_date 
-                                     THEN po.discounted_price 
-                                     ELSE p.price 
+                                 CASE
+                                     WHEN po.id IS NOT NULL AND po.is_active = 1
+                                          AND NOW() BETWEEN po.start_date AND po.end_date
+                                     THEN po.discounted_price
+                                     ELSE p.price
                                  END as current_price,
-                                 CASE 
-                                     WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                          AND NOW() BETWEEN po.start_date AND po.end_date 
-                                     THEN po.discount_percentage 
-                                     ELSE 0 
-                                 END as current_discount
+                                 CASE
+                                     WHEN po.id IS NOT NULL AND po.is_active = 1
+                                          AND NOW() BETWEEN po.start_date AND po.end_date
+                                     THEN po.discount_percentage
+                                     ELSE 0
+                                 END as current_discount,
+                                 COALESCE(AVG(r.rating), 0) as average_rating,
+                                 COUNT(DISTINCT r.id) as review_count,
+                                 COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count
                           FROM products p
                           LEFT JOIN categories c ON p.category_id = c.id
                           LEFT JOIN offer_products op ON p.id = op.product_id
-                          LEFT JOIN product_offers po ON op.offer_id = po.id 
-                                                       AND po.is_active = 1 
+                          LEFT JOIN product_offers po ON op.offer_id = po.id
+                                                       AND po.is_active = 1
                                                        AND NOW() BETWEEN po.start_date AND po.end_date
+                          LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                          LEFT JOIN order_details od ON p.id = od.product_id
+                          LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
                           WHERE p.drop_id = ? AND p.status = 'active'";
 
         if ($userAge !== null && $userAge < 18) {
             $productsQuery .= " AND p.age_restricted = 0";
         }
 
-        $productsQuery .= " ORDER BY p.featured DESC, p.created_at DESC LIMIT 4";
+        $productsQuery .= " GROUP BY p.id ORDER BY p.featured DESC, p.created_at DESC LIMIT 4";
 
         $stmt = $db->prepare($productsQuery);
         $stmt->execute([$drop['id']]);
@@ -2503,27 +2522,33 @@ public function news() {
 
     // Obtener productos independientes recientes
     $independentQuery = "SELECT p.*, c.name as category_name,
-                                (SELECT pi.image_path FROM product_images pi 
+                                (SELECT pi.image_path FROM product_images pi
                                  WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
-                                CASE 
-                                    WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                         AND NOW() BETWEEN po.start_date AND po.end_date 
-                                    THEN po.discounted_price 
-                                    ELSE p.price 
+                                CASE
+                                    WHEN po.id IS NOT NULL AND po.is_active = 1
+                                         AND NOW() BETWEEN po.start_date AND po.end_date
+                                    THEN po.discounted_price
+                                    ELSE p.price
                                 END as current_price,
-                                CASE 
-                                    WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                         AND NOW() BETWEEN po.start_date AND po.end_date 
-                                    THEN po.discount_percentage 
-                                    ELSE 0 
-                                END as current_discount
+                                CASE
+                                    WHEN po.id IS NOT NULL AND po.is_active = 1
+                                         AND NOW() BETWEEN po.start_date AND po.end_date
+                                    THEN po.discount_percentage
+                                    ELSE 0
+                                END as current_discount,
+                                COALESCE(AVG(r.rating), 0) as average_rating,
+                                COUNT(DISTINCT r.id) as review_count,
+                                COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count
                          FROM products p
                          LEFT JOIN categories c ON p.category_id = c.id
                          LEFT JOIN offer_products op ON p.id = op.product_id
-                         LEFT JOIN product_offers po ON op.offer_id = po.id 
-                                                      AND po.is_active = 1 
+                         LEFT JOIN product_offers po ON op.offer_id = po.id
+                                                      AND po.is_active = 1
                                                       AND NOW() BETWEEN po.start_date AND po.end_date
-                         WHERE p.status = 'active' 
+                         LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                         LEFT JOIN order_details od ON p.id = od.product_id
+                         LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
+                         WHERE p.status = 'active'
                          AND p.is_independent = 1
                          AND p.created_at >= DATE_SUB(NOW(), INTERVAL $dateLimit)";
 
@@ -2535,7 +2560,7 @@ public function news() {
         $independentQuery .= " AND p.age_restricted = 0";
     }
 
-    $independentQuery .= " ORDER BY p.created_at DESC LIMIT 12";
+    $independentQuery .= " GROUP BY p.id ORDER BY p.created_at DESC LIMIT 12";
 
     $stmt = $db->prepare($independentQuery);
     $stmt->execute();
@@ -2757,28 +2782,34 @@ public function search() {
 
     // Buscar en productos
     $productsQuery = "SELECT p.*, c.name as category_name,
-                             (SELECT pi.image_path FROM product_images pi 
+                             (SELECT pi.image_path FROM product_images pi
                               WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discounted_price 
-                                 ELSE p.price 
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discounted_price
+                                 ELSE p.price
                              END as current_price,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discount_percentage 
-                                 ELSE 0 
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discount_percentage
+                                 ELSE 0
                              END as current_discount,
+                             COALESCE(AVG(r.rating), 0) as average_rating,
+                             COUNT(DISTINCT r.id) as review_count,
+                             COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count,
                              MATCH(p.name, p.description) AGAINST(? IN NATURAL LANGUAGE MODE) as relevance
                       FROM products p
                       LEFT JOIN categories c ON p.category_id = c.id
                       LEFT JOIN offer_products op ON p.id = op.product_id
-                      LEFT JOIN product_offers po ON op.offer_id = po.id 
-                                                   AND po.is_active = 1 
+                      LEFT JOIN product_offers po ON op.offer_id = po.id
+                                                   AND po.is_active = 1
                                                    AND NOW() BETWEEN po.start_date AND po.end_date
-                      WHERE p.status = 'active' 
+                      LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                      LEFT JOIN order_details od ON p.id = od.product_id
+                      LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
+                      WHERE p.status = 'active'
                       AND (MATCH(p.name, p.description) AGAINST(? IN NATURAL LANGUAGE MODE)
                            OR p.name LIKE ?
                            OR p.description LIKE ?)";
@@ -2789,7 +2820,7 @@ public function search() {
         $productsQuery .= " AND p.age_restricted = 0";
     }
 
-    $productsQuery .= " ORDER BY relevance DESC, p.featured DESC, p.created_at DESC LIMIT 24";
+    $productsQuery .= " GROUP BY p.id ORDER BY relevance DESC, p.featured DESC, p.created_at DESC LIMIT 24";
 
     $stmt = $db->prepare($productsQuery);
     $stmt->execute($searchParams);

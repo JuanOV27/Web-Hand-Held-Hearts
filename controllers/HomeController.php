@@ -47,29 +47,36 @@ public function index() {
 
     // Obtener productos destacados para la sección inferior
     $featuredQuery = "SELECT p.*, c.name as category_name,
-                             (SELECT pi.image_path FROM product_images pi 
+                             (SELECT pi.image_path FROM product_images pi
                               WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discounted_price 
-                                 ELSE p.price 
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discounted_price
+                                 ELSE p.price
                              END as current_price,
-                             CASE 
-                                 WHEN po.id IS NOT NULL AND po.is_active = 1 
-                                      AND NOW() BETWEEN po.start_date AND po.end_date 
-                                 THEN po.discount_percentage 
-                                 ELSE 0 
-                             END as current_discount
+                             CASE
+                                 WHEN po.id IS NOT NULL AND po.is_active = 1
+                                      AND NOW() BETWEEN po.start_date AND po.end_date
+                                 THEN po.discount_percentage
+                                 ELSE 0
+                             END as current_discount,
+                             COALESCE(AVG(r.rating), 0) as average_rating,
+                             COUNT(DISTINCT r.id) as review_count,
+                             COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count
                       FROM products p
                       LEFT JOIN categories c ON p.category_id = c.id
                       LEFT JOIN offer_products op ON p.id = op.product_id
-                      LEFT JOIN product_offers po ON op.offer_id = po.id 
-                                                   AND po.is_active = 1 
+                      LEFT JOIN product_offers po ON op.offer_id = po.id
+                                                   AND po.is_active = 1
                                                    AND NOW() BETWEEN po.start_date AND po.end_date
-                      WHERE p.status = 'active' 
+                      LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                      LEFT JOIN order_details od ON p.id = od.product_id
+                      LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
+                      WHERE p.status = 'active'
                       AND p.featured = 1
                       AND p.age_restricted = 0
+                      GROUP BY p.id
                       ORDER BY p.created_at DESC
                       LIMIT 8";
     
@@ -85,19 +92,26 @@ public function index() {
 
     // Obtener productos con ofertas activas (para destacar en el home)
     $offersQuery = "SELECT p.*, c.name as category_name,
-                           (SELECT pi.image_path FROM product_images pi 
+                           (SELECT pi.image_path FROM product_images pi
                             WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image,
                            po.discounted_price as current_price,
                            po.discount_percentage as current_discount,
-                           po.end_date as offer_end_date
+                           po.end_date as offer_end_date,
+                           COALESCE(AVG(r.rating), 0) as average_rating,
+                           COUNT(DISTINCT r.id) as review_count,
+                           COUNT(DISTINCT CASE WHEN o.status = 'delivered' THEN o.user_id END) as buyer_count
                     FROM products p
                     INNER JOIN offer_products op ON p.id = op.product_id
                     INNER JOIN product_offers po ON op.offer_id = po.id
                     LEFT JOIN categories c ON p.category_id = c.id
+                    LEFT JOIN reviews r ON p.id = r.product_id AND r.approved = 1
+                    LEFT JOIN order_details od ON p.id = od.product_id
+                    LEFT JOIN orders o ON od.order_id = o.id AND o.status = 'delivered'
                     WHERE p.status = 'active'
-                    AND po.is_active = 1 
+                    AND po.is_active = 1
                     AND NOW() BETWEEN po.start_date AND po.end_date
                     AND p.age_restricted = 0
+                    GROUP BY p.id
                     ORDER BY po.discount_percentage DESC
                     LIMIT 4";
 

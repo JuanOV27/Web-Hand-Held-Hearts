@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Directo de Iframe</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .iframe-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        iframe {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        .info {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .info h3 {
+            margin: 0 0 10px 0;
+            color: #92400e;
+        }
+        .buttons {
+            margin-bottom: 20px;
+        }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #4338ca;
+        }
+        .console {
+            background: #1f2937;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .console p {
+            margin: 3px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Directo del Iframe de Cotización</h1>
+
+        <div class="info">
+            <h3>ℹ️ Información de Prueba</h3>
+            <p><strong>URL del iframe:</strong> <code id="iframeUrl">http://localhost/gestion3d/cotizacion.html</code></p>
+            <p><strong>Estado:</strong> <span id="iframeStatus">Cargando...</span></p>
+            <p>Esta página carga el sistema de cotización directamente en un iframe para diagnosticar problemas.</p>
+        </div>
+
+        <div class="buttons">
+            <button onclick="recargarIframe()">🔄 Recargar Iframe</button>
+            <button onclick="abrirEnPestana()">🔗 Abrir en Nueva Pestaña</button>
+            <button onclick="inspeccionarIframe()">🔍 Inspeccionar Contenido</button>
+            <button onclick="limpiarConsola()">🧹 Limpiar Consola</button>
+        </div>
+
+        <div class="iframe-container">
+            <iframe id="testIframe" src="http://localhost/gestion3d/cotizacion.html"></iframe>
+        </div>
+
+        <div class="console" id="consoleLog">
+            <p>✅ Página de prueba cargada</p>
+            <p>⏳ Esperando a que cargue el iframe...</p>
+        </div>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('testIframe');
+        const consoleLog = document.getElementById('consoleLog');
+        const statusEl = document.getElementById('iframeStatus');
+
+        function addLog(message, color = '#10b981') {
+            const p = document.createElement('p');
+            const timestamp = new Date().toLocaleTimeString();
+            p.textContent = `[${timestamp}] ${message}`;
+            p.style.color = color;
+            consoleLog.appendChild(p);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function recargarIframe() {
+            addLog('🔄 Recargando iframe...', '#3b82f6');
+            statusEl.textContent = 'Recargando...';
+            iframe.src = iframe.src;
+        }
+
+        function abrirEnPestana() {
+            addLog('🔗 Abriendo en nueva pestaña...', '#3b82f6');
+            window.open('http://localhost/gestion3d/cotizacion.html', '_blank');
+        }
+
+        function inspeccionarIframe() {
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                addLog('🔍 Inspeccionando contenido del iframe...', '#f59e0b');
+                addLog(`  📄 Title: ${iframeDoc.title}`, '#6b7280');
+                addLog(`  📏 Body length: ${iframeDoc.body?.innerHTML.length || 0} caracteres`, '#6b7280');
+                addLog(`  🎨 Hojas de estilo: ${iframeDoc.styleSheets.length}`, '#6b7280');
+                addLog(`  📜 Scripts: ${iframeDoc.scripts.length}`, '#6b7280');
+
+                // Verificar si hay contenido visible
+                const containers = iframeDoc.querySelectorAll('.container, .main-content, body > div');
+                addLog(`  📦 Contenedores principales: ${containers.length}`, '#6b7280');
+
+                // Verificar errores
+                const errors = iframeDoc.querySelectorAll('.error, [class*="error"]');
+                if (errors.length > 0) {
+                    addLog(`  ⚠️ Elementos de error encontrados: ${errors.length}`, '#ef4444');
+                } else {
+                    addLog(`  ✅ No se encontraron elementos de error`, '#10b981');
+                }
+
+                // Verificar si los estilos se cargaron
+                let stylesLoaded = 0;
+                for (let i = 0; i < iframeDoc.styleSheets.length; i++) {
+                    try {
+                        if (iframeDoc.styleSheets[i].cssRules.length > 0) {
+                            stylesLoaded++;
+                        }
+                    } catch (e) {
+                        addLog(`  ⚠️ No se pudo acceder a stylesheet ${i}: ${e.message}`, '#f59e0b');
+                    }
+                }
+                addLog(`  🎨 Hojas de estilo accesibles: ${stylesLoaded}/${iframeDoc.styleSheets.length}`, '#6b7280');
+
+                // Verificar dimensiones del body
+                const bodyWidth = iframeDoc.body?.offsetWidth || 0;
+                const bodyHeight = iframeDoc.body?.offsetHeight || 0;
+                addLog(`  📐 Dimensiones del body: ${bodyWidth}x${bodyHeight}px`, '#6b7280');
+
+                if (bodyHeight < 100) {
+                    addLog(`  ⚠️ El body parece estar vacío o colapsado`, '#ef4444');
+                }
+
+                addLog('✅ Inspección completada', '#10b981');
+
+            } catch (e) {
+                addLog(`❌ Error al inspeccionar: ${e.message}`, '#ef4444');
+                addLog('  Esto puede ser un problema de CORS o el iframe no cargó correctamente', '#ef4444');
+            }
+        }
+
+        function limpiarConsola() {
+            consoleLog.innerHTML = '<p>✅ Consola limpiada</p>';
+        }
+
+        // Eventos del iframe
+        iframe.addEventListener('load', function() {
+            addLog('✅ Evento "load" del iframe disparado', '#10b981');
+            statusEl.textContent = 'Cargado';
+            statusEl.style.color = '#10b981';
+
+            // Esperar un momento antes de inspeccionar
+            setTimeout(inspeccionarIframe, 500);
+        });
+
+        iframe.addEventListener('error', function(e) {
+            addLog('❌ Error al cargar el iframe', '#ef4444');
+            statusEl.textContent = 'Error';
+            statusEl.style.color = '#ef4444';
+            console.error('Error del iframe:', e);
+        });
+
+        // Interceptar mensajes del iframe
+        window.addEventListener('message', function(event) {
+            addLog(`📨 Mensaje recibido del iframe: ${JSON.stringify(event.data)}`, '#8b5cf6');
+        });
+
+        // Auto-inspección después de 2 segundos
+        setTimeout(() => {
+            addLog('⏰ Auto-inspección después de 2 segundos...', '#3b82f6');
+            inspeccionarIframe();
+        }, 2000);
+    </script>
+</body>
+</html>

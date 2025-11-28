@@ -6,6 +6,9 @@
 // Incluir helper de ubicaciones
 require_once UTILS_PATH . 'location_helper.php';
 
+// 🔥 NUEVO: Incluir helpers de checkout
+require_once CONTROLLERS_PATH . 'CheckoutController.php';
+
 if (!isset($cartDetails)) {
     redirect('index.php?controller=cart&action=view');
     return;
@@ -19,6 +22,38 @@ if ($isEmpty) {
 
 // Obtener departamentos para el select
 $departments = LocationHelper::getDepartments();
+
+// 🔥 NUEVO: Preparar datos de checkout (usuarios logueados + invitados)
+$checkoutData = CheckoutDataHelper::prepareCheckoutData();
+$userData = $checkoutData['user_data'] ?? null;
+$guestData = $checkoutData['guest_data'] ?? null;
+$savedAddresses = $checkoutData['saved_addresses'] ?? [];
+
+// Preparar valores por defecto para los campos
+$defaultName = '';
+$defaultPhone = '';
+$defaultDepartment = '';
+$defaultMunicipality = '';
+$defaultAddress = '';
+
+if ($userData) {
+    // Usuario logueado
+    $defaultName = trim(($userData['first_name'] ?? '') . ' ' . ($userData['last_name'] ?? ''));
+    $defaultPhone = $userData['phone'] ?? '';
+
+    // Si tiene una dirección por defecto, usar esos datos
+    $defaultAddressArray = array_filter($savedAddresses, fn($addr) => $addr['is_default'] == 1);
+    if (!empty($defaultAddressArray)) {
+        $defaultAddressData = array_values($defaultAddressArray)[0];
+        $defaultDepartment = $defaultAddressData['department'] ?? '';
+        $defaultMunicipality = $defaultAddressData['municipality'] ?? '';
+        $defaultAddress = $defaultAddressData['address'] ?? '';
+    }
+} elseif ($guestData) {
+    // Usuario invitado con datos guardados
+    $defaultName = $guestData['name'] ?? '';
+    $defaultPhone = $guestData['phone'] ?? '';
+}
 ?>
 
 <!-- CSS específico para checkout -->
@@ -460,6 +495,105 @@ $departments = LocationHelper::getDepartments();
     color: #15803d;
 }
 
+/* 🔥 NUEVO: Estilos para direcciones guardadas */
+.saved-addresses-section {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #7dd3fc;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.saved-addresses-title {
+    font-weight: 600;
+    color: #0369a1;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.address-option {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: start;
+    gap: 0.75rem;
+}
+
+.address-option:hover {
+    border-color: #9b4dca;
+    box-shadow: 0 2px 8px rgba(155, 77, 202, 0.1);
+}
+
+.address-option.selected {
+    border-color: #9b4dca;
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+}
+
+.address-option input[type="radio"] {
+    margin-top: 0.25rem;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.address-details {
+    flex: 1;
+}
+
+.address-alias {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.address-text {
+    color: #4a5568;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.address-default-badge {
+    display: inline-block;
+    background: #38a169;
+    color: white;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+    border: 1px solid #fde047;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    margin: 0;
+    cursor: pointer;
+    color: #713f12;
+    font-weight: 500;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .checkout-grid {
@@ -533,15 +667,27 @@ $checkoutIcon = $isBuyNow ? '⚡' : '🛒';
                     <div class="form-row">
                         <div class="form-group">
                             <label for="customer_name" class="form-label required">Nombre Completo</label>
-                            <input type="text" id="customer_name" name="customer_name" class="form-input" 
-                                   placeholder="Ingrese su nombre completo" required>
+                            <input type="text" id="customer_name" name="customer_name" class="form-input"
+                                   placeholder="Ingrese su nombre completo"
+                                   value="<?= htmlspecialchars($defaultName) ?>" required>
                         </div>
                         <div class="form-group">
                             <label for="customer_phone" class="form-label required">Teléfono</label>
-                            <input type="tel" id="customer_phone" name="customer_phone" class="form-input" 
-                                   placeholder="Ej: 300 123 4567" required>
+                            <input type="tel" id="customer_phone" name="customer_phone" class="form-input"
+                                   placeholder="Ej: 300 123 4567"
+                                   value="<?= htmlspecialchars($defaultPhone) ?>" required>
                         </div>
                     </div>
+
+                    <?php if (!isLoggedIn()): ?>
+                        <!-- Checkbox para guardar datos (solo invitados) -->
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="save_data" name="save_data" value="1">
+                            <label for="save_data">
+                                <i class="fas fa-bookmark"></i> Recordar mis datos para futuras compras
+                            </label>
+                        </div>
+                    <?php endif; ?>
 
                     <!-- Información de envío -->
                     <div class="section-title" style="margin-top: 2rem;">
@@ -549,20 +695,71 @@ $checkoutIcon = $isBuyNow ? '⚡' : '🛒';
                         Información de Envío
                     </div>
 
+                    <?php if (!empty($savedAddresses)): ?>
+                        <!-- Selector de direcciones guardadas para usuarios logueados -->
+                        <div class="saved-addresses-section">
+                            <div class="saved-addresses-title">
+                                <i class="fas fa-map-marked-alt"></i>
+                                Mis Direcciones Guardadas
+                            </div>
+
+                            <?php foreach ($savedAddresses as $address): ?>
+                                <label class="address-option" for="address_<?= $address['id'] ?>">
+                                    <input type="radio"
+                                           id="address_<?= $address['id'] ?>"
+                                           name="saved_address_id"
+                                           value="<?= $address['id'] ?>"
+                                           data-department="<?= htmlspecialchars($address['department']) ?>"
+                                           data-municipality="<?= htmlspecialchars($address['municipality']) ?>"
+                                           data-address="<?= htmlspecialchars($address['address']) ?>"
+                                           <?= $address['is_default'] == 1 ? 'checked' : '' ?>>
+                                    <div class="address-details">
+                                        <div class="address-alias">
+                                            <?= htmlspecialchars($address['alias']) ?>
+                                            <?php if ($address['is_default'] == 1): ?>
+                                                <span class="address-default-badge">Predeterminada</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="address-text">
+                                            <?= htmlspecialchars($address['address']) ?><br>
+                                            <?= htmlspecialchars($address['municipality']) ?>, <?= htmlspecialchars($address['department']) ?>
+                                        </div>
+                                    </div>
+                                </label>
+                            <?php endforeach; ?>
+
+                            <label class="address-option" for="address_new">
+                                <input type="radio" id="address_new" name="saved_address_id" value="new">
+                                <div class="address-details">
+                                    <div class="address-alias">
+                                        <i class="fas fa-plus-circle"></i> Usar una nueva dirección
+                                    </div>
+                                    <div class="address-text">
+                                        Ingresa una dirección diferente para este pedido
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- 🔥 NUEVO: Selects conectados para departamento y municipio -->
-                    <div class="form-row">
+                    <div class="form-row" id="address-fields">
                         <div class="form-group">
                             <label for="department" class="form-label required">Departamento</label>
                             <select id="department" name="department" class="form-select" required>
                                 <option value="">Seleccione un departamento</option>
                                 <?php foreach ($departments as $dept): ?>
-                                    <option value="<?= htmlspecialchars($dept) ?>"><?= htmlspecialchars($dept) ?></option>
+                                    <option value="<?= htmlspecialchars($dept) ?>"
+                                            <?= $defaultDepartment === $dept ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($dept) ?>
+                                    </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="municipality" class="form-label required">Municipio</label>
-                            <select id="municipality" name="municipality" class="form-select" required disabled>
+                            <select id="municipality" name="municipality" class="form-select" required
+                                    <?= empty($defaultDepartment) ? 'disabled' : '' ?>>
                                 <option value="">Primero seleccione un departamento</option>
                             </select>
                         </div>
@@ -576,15 +773,34 @@ $checkoutIcon = $isBuyNow ? '⚡' : '🛒';
 
                     <div class="form-group">
                         <label for="shipping_address" class="form-label required">Dirección de Envío</label>
-                        <textarea id="shipping_address" name="shipping_address" class="form-input form-textarea" 
-                                  placeholder="Ingrese su dirección completa de envío (calle, número, barrio, referencias)" required></textarea>
+                        <textarea id="shipping_address" name="shipping_address" class="form-input form-textarea"
+                                  placeholder="Ingrese su dirección completa de envío (calle, número, barrio, referencias)"
+                                  required><?= htmlspecialchars($defaultAddress) ?></textarea>
                     </div>
 
                     <div class="form-group">
                         <label for="postal_code" class="form-label">Código Postal</label>
-                        <input type="text" id="postal_code" name="postal_code" class="form-input" 
+                        <input type="text" id="postal_code" name="postal_code" class="form-input"
                                placeholder="Código postal (opcional)">
                     </div>
+
+                    <?php if (isLoggedIn() && empty($savedAddresses)): ?>
+                        <!-- Checkbox para guardar dirección (usuarios logueados sin direcciones) -->
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="save_address" name="save_address" value="1" checked>
+                            <label for="save_address">
+                                <i class="fas fa-save"></i> Guardar esta dirección para futuras compras
+                            </label>
+                        </div>
+                    <?php elseif (isLoggedIn()): ?>
+                        <!-- Checkbox para guardar dirección nueva (usuarios logueados con direcciones) -->
+                        <div class="checkbox-group" id="save-address-group" style="display: none;">
+                            <input type="checkbox" id="save_address" name="save_address" value="1">
+                            <label for="save_address">
+                                <i class="fas fa-save"></i> Guardar esta dirección para futuras compras
+                            </label>
+                        </div>
+                    <?php endif; ?>
 
                     <!-- Información de uso de datos -->
                     <div class="data-usage-info">
@@ -851,14 +1067,122 @@ class LocationSelector {
     }
 }
 
+// 🔥 NUEVO: Clase para manejar direcciones guardadas
+class SavedAddressHandler {
+    constructor() {
+        this.addressRadios = document.querySelectorAll('input[name="saved_address_id"]');
+        this.departmentSelect = document.getElementById('department');
+        this.municipalitySelect = document.getElementById('municipality');
+        this.addressTextarea = document.getElementById('shipping_address');
+        this.saveAddressGroup = document.getElementById('save-address-group');
+        this.addressFields = document.getElementById('address-fields');
+
+        this.init();
+    }
+
+    init() {
+        this.addressRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => this.handleAddressChange(e.target));
+
+            // Marcar la opción seleccionada visualmente
+            radio.closest('.address-option').addEventListener('click', function() {
+                document.querySelectorAll('.address-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+        });
+
+        // Si hay una dirección por defecto seleccionada, cargarla
+        const defaultSelected = document.querySelector('input[name="saved_address_id"]:checked');
+        if (defaultSelected) {
+            defaultSelected.closest('.address-option').classList.add('selected');
+            this.handleAddressChange(defaultSelected);
+        }
+    }
+
+    async handleAddressChange(radio) {
+        if (radio.value === 'new') {
+            // Nueva dirección: habilitar campos y mostrar checkbox de guardar
+            this.enableAddressFields();
+            this.clearAddressFields();
+            if (this.saveAddressGroup) {
+                this.saveAddressGroup.style.display = 'flex';
+            }
+        } else {
+            // Dirección guardada: llenar campos y ocultar checkbox
+            const department = radio.dataset.department;
+            const municipality = radio.dataset.municipality;
+            const address = radio.dataset.address;
+
+            await this.fillAddressFields(department, municipality, address);
+
+            if (this.saveAddressGroup) {
+                this.saveAddressGroup.style.display = 'none';
+            }
+        }
+    }
+
+    enableAddressFields() {
+        if (this.addressFields) {
+            this.addressFields.style.opacity = '1';
+            this.addressFields.style.pointerEvents = 'auto';
+        }
+        this.departmentSelect.disabled = false;
+        this.addressTextarea.disabled = false;
+        this.addressTextarea.required = true;
+    }
+
+    clearAddressFields() {
+        this.departmentSelect.value = '';
+        this.municipalitySelect.value = '';
+        this.municipalitySelect.disabled = true;
+        this.municipalitySelect.innerHTML = '<option value="">Primero seleccione un departamento</option>';
+        this.addressTextarea.value = '';
+    }
+
+    async fillAddressFields(department, municipality, address) {
+        // Llenar departamento
+        this.departmentSelect.value = department;
+
+        // Cargar municipios para ese departamento
+        if (window.locationSelector) {
+            await window.locationSelector.handleDepartmentChange(department);
+
+            // Esperar un poco para asegurar que los municipios se cargaron
+            setTimeout(() => {
+                this.municipalitySelect.value = municipality;
+            }, 300);
+        }
+
+        // Llenar dirección
+        this.addressTextarea.value = address;
+    }
+}
+
 // Inicialización cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', function() {
     // 🔥 NUEVO: Inicializar selector de ubicación
     const departmentSelect = document.getElementById('department');
     const municipalitySelect = document.getElementById('municipality');
-    
+
     if (departmentSelect && municipalitySelect) {
-        new LocationSelector(departmentSelect, municipalitySelect);
+        window.locationSelector = new LocationSelector(departmentSelect, municipalitySelect);
+
+        // 🔥 NUEVO: Si hay un municipio por defecto, cargarlo
+        <?php if (!empty($defaultDepartment) && !empty($defaultMunicipality)): ?>
+            setTimeout(async () => {
+                await window.locationSelector.handleDepartmentChange('<?= addslashes($defaultDepartment) ?>');
+                setTimeout(() => {
+                    municipalitySelect.value = '<?= addslashes($defaultMunicipality) ?>';
+                }, 300);
+            }, 100);
+        <?php endif; ?>
+    }
+
+    // 🔥 NUEVO: Inicializar manejador de direcciones guardadas
+    if (document.querySelector('input[name="saved_address_id"]')) {
+        new SavedAddressHandler();
     }
     
     // Preview del archivo seleccionado

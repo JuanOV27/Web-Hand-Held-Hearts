@@ -2941,14 +2941,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         
                         <div class="image-controls">
                             ${!isPrimary ? `
-                                <button type="button" class="control-btn btn-make-primary" 
-                                        onclick="imageManager.setPrimary(${index})" 
+                                <button type="button" class="control-btn btn-make-primary"
+                                        onclick="if(window.imageManager && window.imageManager.setPrimary) window.imageManager.setPrimary(${index})"
                                         title="Hacer principal">
                                     ⭐
                                 </button>
                             ` : ''}
-                            <button type="button" class="control-btn btn-remove" 
-                                    onclick="imageManager.removeImage(${index})" 
+                            <button type="button" class="control-btn btn-remove"
+                                    onclick="if(window.imageManager && window.imageManager.removeImage) window.imageManager.removeImage(${index})"
                                     title="Eliminar">
                                 ✕
                             </button>
@@ -3135,6 +3135,14 @@ document.addEventListener('DOMContentLoaded', function() {
         // Inicializar el gestor de imágenes cuando el DOM esté listo
 
         let imageManager;
+
+        // Crear un placeholder temporal para evitar errores antes de la inicialización
+        window.imageManager = {
+            setPrimary: function() { console.warn('⚠️ imageManager aún no está listo'); },
+            removeImage: function() { console.warn('⚠️ imageManager aún no está listo'); },
+            clearAllImages: function() { console.warn('⚠️ imageManager aún no está listo'); }
+        };
+
         function initImageManagerAndGlobals() {
             imageManager = new EnhancedImageManager();
             window.imageManager = imageManager;
@@ -4790,6 +4798,22 @@ const advancedStyles = `
 </style>
 `;
 
-console.log('📜 Script corregido cargado exitosamente para modo:', 
+console.log('📜 Script corregido cargado exitosamente para modo:',
     IS_EDIT_MODE ? 'EDICIÓN' : (IS_DROP_MODE ? 'DROP' : 'INDEPENDIENTE'));
+</script>
+
+<!-- ============================================ -->
+<!-- INTEGRACIÓN DEL SISTEMA DE COTIZACIÓN 3D -->
+<!-- ============================================ -->
+
+<!-- Estilos del panel lateral de cotización -->
+<link rel="stylesheet" href="public/css/cotizacion-panel.css">
+
+<!-- Script del panel lateral de cotización -->
+<script src="public/js/cotizacion-panel.js"></script>
+
+<script>
+// Mensaje de bienvenida para el sistema de cotización
+console.log('💰 Sistema de cotización 3D integrado y listo para usar');
+console.log('📌 Presiona el botón flotante lateral para abrir el panel de cotización');
 </script>

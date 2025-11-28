@@ -109,12 +109,39 @@
                                     
                                     <div class="product-info">
                                         <h4><?php echo htmlspecialchars($product['name']); ?></h4>
-                                        
+
+                                        <?php if (isset($product['average_rating']) && $product['average_rating'] > 0): ?>
                                         <div class="product-rating">
-                                            <?php for ($i = 1; $i <= 5; $i++): ?>
-                                                <span class="star <?php echo $i <= 4 ? 'filled' : ''; ?>">★</span>
+                                            <?php
+                                            $rating = floatval($product['average_rating']);
+                                            $fullStars = floor($rating);
+                                            $hasHalfStar = ($rating - $fullStars) >= 0.5;
+
+                                            for ($i = 0; $i < $fullStars; $i++): ?>
+                                                <span class="star filled">★</span>
+                                            <?php endfor;
+
+                                            if ($hasHalfStar): ?>
+                                                <span class="star half">★</span>
+                                            <?php endif;
+
+                                            $emptyStars = 5 - $fullStars - ($hasHalfStar ? 1 : 0);
+                                            for ($i = 0; $i < $emptyStars; $i++): ?>
+                                                <span class="star empty">★</span>
                                             <?php endfor; ?>
+                                            <span class="review-count">(<?php echo intval($product['review_count'] ?? 0); ?>)</span>
                                         </div>
+                                        <?php endif; ?>
+
+                                        <?php if (isset($product['buyer_count']) && $product['buyer_count'] > 0): ?>
+                                        <div class="buyer-count-badge">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                                <circle cx="12" cy="7" r="4"></circle>
+                                            </svg>
+                                            <?php echo intval($product['buyer_count']); ?> compradores
+                                        </div>
+                                        <?php endif; ?>
                                         
                                         <div class="product-price">
                                             <?php if ($product['current_discount'] > 0): ?>
@@ -192,12 +219,39 @@
                             <div class="product-info">
                                 <h3><?php echo htmlspecialchars($product['name']); ?></h3>
                                 <p class="product-category"><?php echo htmlspecialchars($product['category_name']); ?></p>
-                                
+
+                                <?php if (isset($product['average_rating']) && $product['average_rating'] > 0): ?>
                                 <div class="product-rating">
-                                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <span class="star <?php echo $i <= 4 ? 'filled' : ''; ?>">★</span>
+                                    <?php
+                                    $rating = floatval($product['average_rating']);
+                                    $fullStars = floor($rating);
+                                    $hasHalfStar = ($rating - $fullStars) >= 0.5;
+
+                                    for ($i = 0; $i < $fullStars; $i++): ?>
+                                        <span class="star filled">★</span>
+                                    <?php endfor;
+
+                                    if ($hasHalfStar): ?>
+                                        <span class="star half">★</span>
+                                    <?php endif;
+
+                                    $emptyStars = 5 - $fullStars - ($hasHalfStar ? 1 : 0);
+                                    for ($i = 0; $i < $emptyStars; $i++): ?>
+                                        <span class="star empty">★</span>
                                     <?php endfor; ?>
+                                    <span class="review-count">(<?php echo intval($product['review_count'] ?? 0); ?>)</span>
                                 </div>
+                                <?php endif; ?>
+
+                                <?php if (isset($product['buyer_count']) && $product['buyer_count'] > 0): ?>
+                                <div class="buyer-count-badge">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    <?php echo intval($product['buyer_count']); ?> compradores
+                                </div>
+                                <?php endif; ?>
                                 
                                 <div class="product-price">
                                     <?php if ($product['current_discount'] > 0): ?>
