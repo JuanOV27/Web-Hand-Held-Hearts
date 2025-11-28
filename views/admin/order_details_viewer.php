@@ -17,12 +17,17 @@
             </a>
             <?php endif; ?>
             
-            <a href="index.php?controller=admin&action=orderHistoryViewer&order_id=<?php echo $orderData['id']; ?>" 
+            <a href="index.php?controller=admin&action=orderHistoryViewer&order_id=<?php echo $orderData['id']; ?>"
                class="btn-history">
                 <img src="public/icons/expediente.png" alt="Historial">
                 Ver Historial
             </a>
-            
+
+            <button onclick="generateReport()" class="btn-report">
+                <img src="public/icons/papel.png" alt="Reporte">
+                Generar Reporte
+            </button>
+
             <div class="dropdown">
                 <button class="btn-more">
                     <img src="public/icons/masoptions.png" alt="Más opciones">
@@ -586,6 +591,34 @@
 </div>
 
 <style>
+/* Botón de reporte */
+.btn-report {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.btn-report:hover {
+    background: #27ae60;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.btn-report img {
+    width: 18px;
+    height: 18px;
+    filter: brightness(0) invert(1);
+}
+
 /* Estilos para la distribución mejorada */
 .main-content-layout {
     display: flex;
@@ -1354,6 +1387,10 @@ function sendCustomerEmail(orderId) {
 
 function printOrder() {
     window.print();
+}
+
+function generateReport() {
+    window.open('index.php?controller=admin&action=generateOrderReport&order_id=<?php echo $orderData['id']; ?>', '_blank');
 }
 
 // Cerrar modal al hacer clic fuera

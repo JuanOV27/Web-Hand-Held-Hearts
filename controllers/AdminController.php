@@ -6494,7 +6494,7 @@ private function getAllCategories($db) {
 private function logStockActivity($db, $userId, $action, $description) {
     try {
         $stmt = $db->prepare("
-            INSERT INTO activity_logs (user_id, action, description, ip_address, created_at) 
+            INSERT INTO activity_logs (user_id, action, description, ip_address, created_at)
             VALUES (?, ?, ?, ?, NOW())
         ");
         $stmt->execute([
@@ -6506,6 +6506,442 @@ private function logStockActivity($db, $userId, $action, $description) {
     } catch (Exception $e) {
         error_log("Error al registrar actividad: " . $e->getMessage());
     }
+}
+
+/**
+ * Genera un reporte PDF completo de la orden
+ */
+public function generateOrderReport() {
+    if (!$this->checkAdminAccess()) return;
+
+    $orderId = $_GET['order_id'] ?? 0;
+    if (!$orderId) {
+        setWarningMessage('ID de orden no válido');
+        redirect('index.php?controller=admin&action=salesManagement');
+        return;
+    }
+
+    $database = new Database();
+    $db = $database->getConnection();
+
+    // Obtener toda la información necesaria
+    $orderInfo = $this->getBasicOrderDetails($db, $orderId);
+
+    if (!$orderInfo) {
+        setWarningMessage('Orden no encontrada');
+        redirect('index.php?controller=admin&action=salesManagement');
+        return;
+    }
+
+    $orderHistory = $this->getCompleteOrderHistory($db, $orderId);
+    $chatMessages = $this->getOrderChatHistory($db, $orderId);
+    $orderItems = $this->getOrderItems($db, $orderId);
+    $phaseEvidences = $this->getOrderPhaseEvidences($db, $orderId);
+    $paymentInfo = $this->getPaymentVerificationInfo($db, $orderId);
+
+    // Generar PDF
+    require_once __DIR__ . '/../vendor/autoload.php';
+
+    $pdf = new \TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+
+    // Configuración del documento
+    $pdf->SetCreator('HandHeldHearts');
+    $pdf->SetAuthor('Sistema HandHeldHearts');
+    $pdf->SetTitle('Reporte de Orden #' . str_pad($orderId, 8, '0', STR_PAD_LEFT));
+    $pdf->SetSubject('Reporte completo de producción y entrega');
+
+    // Remover header y footer por defecto
+    $pdf->setPrintHeader(false);
+    $pdf->setPrintFooter(false);
+
+    // Configuración de página
+    $pdf->SetMargins(15, 15, 15);
+    $pdf->SetAutoPageBreak(TRUE, 15);
+    $pdf->AddPage();
+
+    // Fuentes
+    $pdf->SetFont('helvetica', '', 10);
+
+    // Generar contenido del PDF
+    $html = $this->generatePDFContent($orderInfo, $orderHistory, $chatMessages, $orderItems, $phaseEvidences, $paymentInfo);
+
+    $pdf->writeHTML($html, true, false, true, false, '');
+
+    // Salida del PDF
+    $filename = 'Reporte_Orden_' . str_pad($orderId, 8, '0', STR_PAD_LEFT) . '_' . date('Ymd_His') . '.pdf';
+    $pdf->Output($filename, 'D');
+    exit;
+}
+
+/**
+ * Genera el contenido HTML para el PDF
+ */
+private function generatePDFContent($orderInfo, $orderHistory, $chatMessages, $orderItems, $phaseEvidences, $paymentInfo) {
+    ob_start();
+
+    $statusLabels = [
+        'pending' => 'Pendiente',
+        'assigned' => 'Asignado',
+        'paid' => 'Pago Verificado',
+        'ready' => 'Listo para Diseño',
+        'designing' => 'En Diseño',
+        'manufacturing' => 'En Producción',
+        'finished' => 'Terminado',
+        'shipped' => 'Enviado',
+        'delivered' => 'Entregado'
+    ];
+
+    ?>
+    <style>
+        h1 { color: #9b4dca; font-size: 24px; margin-bottom: 5px; }
+        h2 { color: #9b4dca; font-size: 18px; margin-top: 15px; margin-bottom: 10px; border-bottom: 2px solid #9b4dca; padding-bottom: 5px; }
+        h3 { color: #666; font-size: 14px; margin-top: 10px; margin-bottom: 5px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 15px; }
+        th { background-color: #f0e6ff; color: #9b4dca; padding: 8px; text-align: left; font-weight: bold; border: 1px solid #ddd; }
+        td { padding: 8px; border: 1px solid #ddd; }
+        .info-box { background-color: #f9f9f9; padding: 10px; margin-bottom: 10px; border-left: 4px solid #9b4dca; }
+        .phase-box { background-color: #f0f8ff; padding: 10px; margin-bottom: 10px; border-left: 4px solid #2196f3; }
+        .chat-message { background-color: #fff; padding: 8px; margin-bottom: 5px; border-left: 3px solid #ccc; }
+        .chat-employee { border-left-color: #9b4dca; }
+        .chat-customer { border-left-color: #4caf50; }
+        .header-logo { text-align: center; margin-bottom: 20px; }
+        .footer { text-align: center; font-size: 9px; color: #999; margin-top: 20px; }
+        .status-badge { padding: 3px 8px; border-radius: 3px; font-weight: bold; color: white; }
+        .evidence-item { background-color: #f5f5f5; padding: 8px; margin-bottom: 5px; }
+    </style>
+
+    <!-- PORTADA -->
+    <div class="header-logo">
+        <h1>HAND HELD HEARTS</h1>
+        <p style="font-size: 12px; color: #666;">Reporte Completo de Producción y Entrega</p>
+        <p style="font-size: 16px; font-weight: bold; color: #9b4dca;">
+            Orden #<?php echo str_pad($orderInfo['id'], 8, '0', STR_PAD_LEFT); ?>
+        </p>
+        <p style="font-size: 10px; color: #999;">
+            Generado el <?php echo date('d/m/Y H:i:s'); ?>
+        </p>
+    </div>
+
+    <hr style="border: 1px solid #9b4dca; margin: 20px 0;">
+
+    <!-- INFORMACIÓN GENERAL -->
+    <h2>Informacion General del Pedido</h2>
+    <table>
+        <tr>
+            <th style="width: 30%;">Campo</th>
+            <th>Información</th>
+        </tr>
+        <tr>
+            <td><strong>ID de Orden</strong></td>
+            <td><?php echo str_pad($orderInfo['id'], 8, '0', STR_PAD_LEFT); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Estado Actual</strong></td>
+            <td><?php echo $statusLabels[$orderInfo['status']] ?? $orderInfo['status']; ?></td>
+        </tr>
+        <tr>
+            <td><strong>Monto Total</strong></td>
+            <td><strong>$<?php echo number_format($orderInfo['total_amount'], 0); ?></strong></td>
+        </tr>
+        <tr>
+            <td><strong>Fecha de Creación</strong></td>
+            <td><?php echo date('d/m/Y H:i:s', strtotime($orderInfo['created_at'])); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Fecha de Asignación</strong></td>
+            <td><?php echo $orderInfo['assigned_at'] ? date('d/m/Y H:i:s', strtotime($orderInfo['assigned_at'])) : 'No asignado'; ?></td>
+        </tr>
+    </table>
+
+    <!-- INFORMACIÓN DEL CLIENTE -->
+    <h2>Informacion del Cliente</h2>
+    <table>
+        <tr>
+            <th style="width: 30%;">Campo</th>
+            <th>Información</th>
+        </tr>
+        <tr>
+            <td><strong>Nombre</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['customer_name']); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['customer_email']); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Teléfono</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['contact_phone'] ?? 'No proporcionado'); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Dirección de Envío</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['shipping_address'] ?? 'No especificada'); ?></td>
+        </tr>
+    </table>
+
+    <!-- INFORMACIÓN DEL EMPLEADO -->
+    <h2>Informacion del Empleado Asignado</h2>
+    <table>
+        <tr>
+            <th style="width: 30%;">Campo</th>
+            <th>Información</th>
+        </tr>
+        <tr>
+            <td><strong>Nombre del Empleado</strong></td>
+            <td><?php echo $orderInfo['employee_first_name'] && $orderInfo['employee_last_name']
+                ? htmlspecialchars($orderInfo['employee_first_name'] . ' ' . $orderInfo['employee_last_name'])
+                : 'Sin asignar'; ?></td>
+        </tr>
+        <tr>
+            <td><strong>Usuario</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['employee_username'] ?? 'N/A'); ?></td>
+        </tr>
+        <tr>
+            <td><strong>Email del Empleado</strong></td>
+            <td><?php echo htmlspecialchars($orderInfo['employee_email'] ?? 'N/A'); ?></td>
+        </tr>
+    </table>
+
+    <!-- PRODUCTOS DEL PEDIDO -->
+    <h2>Productos del Pedido</h2>
+    <table>
+        <tr>
+            <th style="width: 50%;">Producto</th>
+            <th style="width: 15%;">Cantidad</th>
+            <th style="width: 20%;">Precio Unit.</th>
+            <th style="width: 15%;">Subtotal</th>
+        </tr>
+        <?php foreach ($orderItems as $item): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($item['product_name']); ?></td>
+            <td style="text-align: center;"><?php echo $item['quantity']; ?></td>
+            <td style="text-align: right;">$<?php echo number_format($item['price'], 0); ?></td>
+            <td style="text-align: right;"><strong>$<?php echo number_format($item['quantity'] * $item['price'], 0); ?></strong></td>
+        </tr>
+        <?php endforeach; ?>
+        <tr>
+            <td colspan="3" style="text-align: right;"><strong>TOTAL:</strong></td>
+            <td style="text-align: right; background-color: #f0e6ff;"><strong>$<?php echo number_format($orderInfo['total_amount'], 0); ?></strong></td>
+        </tr>
+    </table>
+
+    <!-- INFORMACIÓN DE PAGO -->
+    <?php if ($paymentInfo): ?>
+    <h2>Informacion de Verificacion de Pago</h2>
+    <table>
+        <tr>
+            <th style="width: 30%;">Campo</th>
+            <th>Información</th>
+        </tr>
+        <tr>
+            <td><strong>Estado del Pago</strong></td>
+            <td><?php
+                if ($paymentInfo['status'] === 'verified') {
+                    echo 'Verificado';
+                } elseif ($paymentInfo['status'] === 'rejected') {
+                    echo 'Rechazado';
+                } else {
+                    echo 'Pendiente';
+                }
+            ?></td>
+        </tr>
+        <tr>
+            <td><strong>Verificado por</strong></td>
+            <td><?php echo isset($paymentInfo['admin_name']) && $paymentInfo['admin_name'] ? htmlspecialchars($paymentInfo['admin_name']) : 'N/A'; ?></td>
+        </tr>
+        <tr>
+            <td><strong>Fecha de Verificacion</strong></td>
+            <td><?php echo isset($paymentInfo['verified_at']) && $paymentInfo['verified_at'] ? date('d/m/Y H:i:s', strtotime($paymentInfo['verified_at'])) : 'N/A'; ?></td>
+        </tr>
+        <?php if (isset($paymentInfo['payment_proof']) && $paymentInfo['payment_proof']): ?>
+        <tr>
+            <td colspan="2"><strong>Comprobante de Pago:</strong></td>
+        </tr>
+        <tr>
+            <td colspan="2" style="text-align:center;">
+                <img src="<?php echo htmlspecialchars($paymentInfo['payment_proof']); ?>" style="max-width:400px; max-height:300px; border:1px solid #ccc;"/>
+            </td>
+        </tr>
+        <?php endif; ?>
+        <?php if (isset($paymentInfo['admin_notes']) && $paymentInfo['admin_notes']): ?>
+        <tr>
+            <td><strong>Motivo de Rechazo</strong></td>
+            <td><?php echo htmlspecialchars($paymentInfo['admin_notes']); ?></td>
+        </tr>
+        <?php endif; ?>
+    </table>
+    <?php endif; ?>
+
+    <!-- EVIDENCIAS POR FASE -->
+    <?php if (!empty($phaseEvidences)): ?>
+    <h2>Evidencias de Produccion por Fase</h2>
+    <?php
+    $phaseNames = [
+        'designing' => 'FASE DE DISENO',
+        'manufacturing' => 'FASE DE PRODUCCION',
+        'finished' => 'FASE DE TERMINADO',
+        'shipped' => 'FASE DE ENVIO'
+    ];
+
+    $groupedEvidences = [];
+    foreach ($phaseEvidences as $evidence) {
+        $groupedEvidences[$evidence['phase']][] = $evidence;
+    }
+
+    foreach ($groupedEvidences as $phase => $evidences):
+    ?>
+    <h3><?php echo $phaseNames[$phase] ?? strtoupper($phase); ?></h3>
+    <?php foreach ($evidences as $evidence):
+        $filePath = htmlspecialchars($evidence['file_path']);
+        $fileExt = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $isImage = in_array($fileExt, ['jpg', 'jpeg', 'png', 'gif']);
+    ?>
+    <div style="margin-bottom:15px; padding:10px; background:#f9f9f9; border:1px solid #ddd;">
+        <p style="margin:0 0 5px 0;"><strong>Descripcion:</strong> <?php echo htmlspecialchars($evidence['description']); ?></p>
+        <p style="margin:0 0 10px 0; font-size:9px; color:#666;">Subido: <?php echo date('d/m/Y H:i', strtotime($evidence['created_at'])); ?></p>
+        <?php if ($isImage && file_exists($filePath)): ?>
+            <div style="text-align:center;">
+                <img src="<?php echo $filePath; ?>" style="max-width:500px; max-height:400px; border:2px solid #9b4dca;"/>
+            </div>
+        <?php else: ?>
+            <p style="margin:5px 0; font-style:italic;">Archivo: <?php echo htmlspecialchars($evidence['file_name']); ?></p>
+        <?php endif; ?>
+    </div>
+    <?php endforeach; ?>
+    <?php endforeach; ?>
+    <?php endif; ?>
+
+    <!-- HISTORIAL DE LA ORDEN -->
+    <h2>Historial Completo de Cambios de Estado</h2>
+    <?php
+    // Calcular tiempo total del proceso
+    if (!empty($orderHistory)) {
+        $firstEntry = end($orderHistory);
+        $lastEntry = reset($orderHistory);
+        $startDate = new DateTime($firstEntry['created_at']);
+        $endDate = new DateTime($lastEntry['created_at']);
+        $interval = $startDate->diff($endDate);
+
+        $timeElapsed = '';
+        if ($interval->d > 0) $timeElapsed .= $interval->d . ' dias ';
+        if ($interval->h > 0) $timeElapsed .= $interval->h . ' horas ';
+        if ($interval->i > 0) $timeElapsed .= $interval->i . ' minutos';
+    ?>
+    <div class="info-box">
+        <strong>Tiempo Total del Proceso:</strong> <?php echo $timeElapsed ?: 'Menos de 1 minuto'; ?>
+    </div>
+    <?php } ?>
+
+    <table>
+        <tr>
+            <th style="width: 25%;">Estado</th>
+            <th style="width: 35%;">Notas</th>
+            <th style="width: 20%;">Usuario</th>
+            <th style="width: 20%;">Fecha</th>
+        </tr>
+        <?php foreach ($orderHistory as $entry): ?>
+        <tr>
+            <td><strong><?php
+                $historyStatusLabels = [
+                    'pending' => 'Pendiente',
+                    'assigned' => 'Asignado',
+                    'paid' => 'Pago Verificado',
+                    'ready' => 'Listo',
+                    'designing' => 'Diseno',
+                    'manufacturing' => 'Produccion',
+                    'finished' => 'Terminado',
+                    'shipped' => 'Enviado',
+                    'delivered' => 'Entregado',
+                    'payment_rejected' => 'Pago Rechazado'
+                ];
+                echo $historyStatusLabels[$entry['status']] ?? ucfirst($entry['status']);
+            ?></strong></td>
+            <td><?php echo isset($entry['notes']) && $entry['notes'] ? htmlspecialchars($entry['notes']) : '-'; ?></td>
+            <td><?php echo isset($entry['first_name']) && isset($entry['last_name']) && $entry['first_name'] && $entry['last_name']
+                ? htmlspecialchars($entry['first_name'] . ' ' . $entry['last_name'])
+                : 'Sistema'; ?></td>
+            <td><?php echo date('d/m/Y H:i', strtotime($entry['created_at'])); ?></td>
+        </tr>
+        <?php endforeach; ?>
+    </table>
+
+    <!-- COMUNICACIONES (CHAT) -->
+    <?php if (!empty($chatMessages)): ?>
+    <h2>Historial de Chat Cliente-Empleado</h2>
+    <p style="font-size: 9px; color: #666; margin-bottom: 10px;">
+        Total de mensajes intercambiados: <strong><?php echo count($chatMessages); ?></strong>
+    </p>
+    <?php foreach ($chatMessages as $msg): ?>
+    <div class="chat-message <?php echo $msg['sender_type'] === 'employee' ? 'chat-employee' : 'chat-customer'; ?>">
+        <p style="margin: 0; font-size: 9px; color: #666;">
+            <strong><?php echo htmlspecialchars($msg['first_name'] . ' ' . $msg['last_name']); ?></strong>
+            (<?php echo $msg['sender_type'] === 'employee' ? 'Empleado' : 'Cliente'; ?>)
+            - <?php echo date('d/m/Y H:i', strtotime($msg['created_at'])); ?>
+        </p>
+        <p style="margin: 5px 0 0 0; font-size: 10px;">
+            <?php echo nl2br(htmlspecialchars($msg['message'])); ?>
+        </p>
+    </div>
+    <?php endforeach; ?>
+    <?php endif; ?>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <hr style="border: 0.5px solid #ccc; margin: 20px 0 10px 0;">
+        <p>
+            <strong>HandHeldHearts</strong> - Sistema de Gestión de Pedidos<br>
+            Reporte generado automáticamente el <?php echo date('d/m/Y H:i:s'); ?><br>
+            Este documento es confidencial y de uso exclusivo para fines administrativos.
+        </p>
+    </div>
+
+    <?php
+    return ob_get_clean();
+}
+
+/**
+ * Obtiene los items de una orden
+ */
+private function getOrderItems($db, $orderId) {
+    $query = "SELECT oi.*, p.name as product_name
+              FROM order_items oi
+              JOIN products p ON oi.product_id = p.id
+              WHERE oi.order_id = :order_id
+              ORDER BY oi.id";
+
+    $stmt = $db->prepare($query);
+    $stmt->execute([':order_id' => $orderId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene las evidencias de fases de una orden
+ */
+private function getOrderPhaseEvidences($db, $orderId) {
+    $query = "SELECT * FROM order_phase_evidence
+              WHERE order_id = :order_id
+              ORDER BY phase, created_at";
+
+    $stmt = $db->prepare($query);
+    $stmt->execute([':order_id' => $orderId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Obtiene la información de verificación de pago
+ */
+private function getPaymentVerificationInfo($db, $orderId) {
+    $query = "SELECT pc.*,
+              CONCAT(u.first_name, ' ', u.last_name) as admin_name,
+              pc.payment_image as payment_proof
+              FROM payment_confirmations pc
+              LEFT JOIN users u ON pc.verified_by = u.id
+              WHERE pc.order_id = :order_id
+              ORDER BY pc.uploaded_at DESC
+              LIMIT 1";
+
+    $stmt = $db->prepare($query);
+    $stmt->execute([':order_id' => $orderId]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 }

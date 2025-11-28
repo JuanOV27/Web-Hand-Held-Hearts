@@ -3,7 +3,7 @@
         'name' => 'handheldhearts/web-app',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'cb766a99fa80b47d15093dce5d55286bc67f31f1',
+        'reference' => 'b7ab7d4ba9955eac8477b9cdf9053e614965fd41',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'handheldhearts/web-app' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'cb766a99fa80b47d15093dce5d55286bc67f31f1',
+            'reference' => 'b7ab7d4ba9955eac8477b9cdf9053e614965fd41',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -252,6 +252,15 @@
             'install_path' => __DIR__ . '/../staabm/side-effects-detector',
             'aliases' => array(),
             'dev_requirement' => true,
+        ),
+        'tecnickcom/tcpdf' => array(
+            'pretty_version' => '6.10.1',
+            'version' => '6.10.1.0',
+            'reference' => '7a2701251e5d52fc3d508fd71704683eb54f5939',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../tecnickcom/tcpdf',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'theseer/tokenizer' => array(
             'pretty_version' => '1.2.3',

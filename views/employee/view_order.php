@@ -235,8 +235,8 @@ if ($isBlocked): ?>
 // Verificar si se puede avanzar a la siguiente fase
 function canAdvanceToNextPhase($currentPhase, $orderId, $db) {
     // Verificar si hay evidencias para la fase actual
-    if (in_array($currentPhase, ['designing', 'manufacturing', 'finished'])) {
-        $evidenceQuery = "SELECT COUNT(*) as evidence_count FROM order_phase_evidence 
+    if (in_array($currentPhase, ['designing', 'manufacturing', 'finished', 'shipped'])) {
+        $evidenceQuery = "SELECT COUNT(*) as evidence_count FROM order_phase_evidence
                          WHERE order_id = :order_id AND phase = :phase";
         $stmt = $db->prepare($evidenceQuery);
         $stmt->execute([':order_id' => $orderId, ':phase' => $currentPhase]);
@@ -677,26 +677,86 @@ if ($order['status'] === 'delivered') {
     </div>
     
     <?php if (empty($order['employee_confirmed_at'])): ?>
+        <!-- Sección de evidencias de entrega -->
+        <div class="delivery-evidence-section">
+            <h6>📎 Evidencia de Entrega</h6>
+            <p class="evidence-instruction-delivery">
+                Sube evidencia de que el pedido fue entregado correctamente (fotos, comprobantes, guías de rastreo, etc.)
+            </p>
+
+            <!-- Mostrar evidencias existentes para la fase shipped -->
+            <?php if (isset($evidencesByPhase['shipped']) && count($evidencesByPhase['shipped']) > 0): ?>
+            <div class="existing-evidence-delivery">
+                <h6>📁 Evidencias Subidas (<?php echo count($evidencesByPhase['shipped']); ?>)</h6>
+                <?php foreach ($evidencesByPhase['shipped'] as $evidence): ?>
+                <div class="evidence-item-delivery">
+                    <img src="public/icons/imagen.png" alt="Evidencia" class="evidence-icon">
+                    <div class="evidence-info">
+                        <span class="evidence-name"><?php echo htmlspecialchars($evidence['file_name']); ?></span>
+                        <small class="evidence-description"><?php echo htmlspecialchars($evidence['description']); ?></small>
+                        <small class="evidence-date">Subido: <?php echo date('d/m/Y H:i', strtotime($evidence['created_at'])); ?></small>
+                    </div>
+                    <a href="<?php echo htmlspecialchars($evidence['file_path']); ?>" target="_blank" class="btn-view-evidence-delivery">
+                        <img src="public/icons/ojo.png" alt="Ver">
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php else: ?>
+            <div class="no-evidence-delivery">
+                <p>⚠️ Aún no has subido evidencia de entrega</p>
+            </div>
+            <?php endif; ?>
+
+            <!-- Formulario para subir evidencia de entrega -->
+            <div class="upload-evidence-delivery">
+                <h6>⬆️ Subir Evidencia de Entrega</h6>
+                <form method="POST" action="index.php?controller=employee&action=uploadPhaseEvidence"
+                      enctype="multipart/form-data" class="evidence-form-delivery">
+                    <input type="hidden" name="order_id" value="<?php echo $order['id']; ?>">
+                    <input type="hidden" name="phase" value="shipped">
+
+                    <div class="form-group">
+                        <label for="evidence_file_shipped">Archivo de Evidencia:</label>
+                        <input type="file" id="evidence_file_shipped" name="evidence_file"
+                               accept="image/*,application/pdf,.doc,.docx" required>
+                        <small class="file-info">Formatos: JPG, PNG, PDF, DOC, DOCX (Máx. 10MB)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="evidence_description_shipped">Descripción:</label>
+                        <textarea id="evidence_description_shipped" name="evidence_description"
+                                 rows="3" placeholder="Ej: Foto del paquete entregado, comprobante de entrega firmado, número de guía de rastreo..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-upload-evidence-delivery">
+                        <img src="public/icons/carga-en-la-nube.png" alt="Subir">
+                        Subir Evidencia
+                    </button>
+                </form>
+            </div>
+        </div>
+
         <!-- Formulario de confirmación del empleado -->
         <div class="employee-confirm-form">
             <h6>✅ Confirmar Entrega como Empleado</h6>
             <p>Confirma que el pedido ha sido entregado exitosamente al cliente.</p>
-            
+
             <form method="POST" action="index.php?controller=employee&action=confirmDelivery" class="confirm-delivery-form">
                 <input type="hidden" name="order_id" value="<?php echo $order['id']; ?>">
-                
+
                 <div class="form-group">
                     <label for="delivery_notes">Notas de Entrega:</label>
-                    <textarea name="delivery_notes" id="delivery_notes" rows="3" 
+                    <textarea name="delivery_notes" id="delivery_notes" rows="3"
                              placeholder="Detalles sobre la entrega, estado del pedido, etc."></textarea>
                 </div>
-                
-                <button type="submit" class="btn-confirm-delivery" 
+
+                <button type="submit" class="btn-confirm-delivery"
                         onclick="return confirm('¿Confirmas que este pedido ha sido entregado exitosamente?')">
                     <img src="public/icons/me-gusta.png" alt="Confirmar">
                     ✅ Confirmar Entrega
                 </button>
-                
+
                 <?php if (!empty($order['customer_confirmed_at'])): ?>
                     <div class="info-note">
                         ℹ️ El cliente ya confirmó la recepción. Tu confirmación completará el proceso.
@@ -715,13 +775,35 @@ if ($order['status'] === 'delivered') {
                 <img src="public/icons/celebracion.png" alt="Completado">
                 <h6>✅ ¡Entrega Confirmada!</h6>
                 <p>Ya confirmaste la entrega de este pedido el <?php echo date('d/m/Y H:i', strtotime($order['employee_confirmed_at'])); ?></p>
-                
+
                 <?php if (!empty($order['customer_confirmed_at']) && !empty($order['employee_confirmed_at'])): ?>
                     <div class="both-confirmed-notice">
                         🎉 <strong>Proceso completado:</strong> Tanto tú como el cliente han confirmado la entrega.
                     </div>
                 <?php endif; ?>
             </div>
+
+            <!-- Mostrar evidencias de entrega -->
+            <?php if (isset($evidencesByPhase['shipped']) && count($evidencesByPhase['shipped']) > 0): ?>
+            <div class="confirmed-delivery-evidence">
+                <h6>📁 Evidencias de Entrega (<?php echo count($evidencesByPhase['shipped']); ?>)</h6>
+                <?php foreach ($evidencesByPhase['shipped'] as $evidence): ?>
+                <div class="evidence-item-delivery completed">
+                    <img src="public/icons/imagen.png" alt="Evidencia" class="evidence-icon">
+                    <div class="evidence-info">
+                        <a href="<?php echo htmlspecialchars($evidence['file_path']); ?>" target="_blank" class="evidence-link">
+                            <?php echo htmlspecialchars($evidence['file_name']); ?>
+                        </a>
+                        <small><?php echo htmlspecialchars($evidence['description']); ?></small>
+                        <small class="evidence-date"><?php echo date('d/m/Y H:i', strtotime($evidence['created_at'])); ?></small>
+                    </div>
+                    <a href="<?php echo htmlspecialchars($evidence['file_path']); ?>" target="_blank" class="btn-view-evidence-delivery">
+                        <img src="public/icons/ojo.png" alt="Ver">
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </div>
@@ -2101,11 +2183,254 @@ document.querySelector('.status-form').addEventListener('submit', function(e) {
     .confirmation-status {
         grid-template-columns: 1fr;
     }
-    
+
     .status-item {
         flex-direction: column;
         text-align: center;
         gap: 5px;
+    }
+}
+
+/* Estilos para la sección de evidencia de entrega */
+.delivery-evidence-section {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 2px solid #90caf9;
+}
+
+.delivery-evidence-section h6 {
+    color: #1976d2;
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+}
+
+.evidence-instruction-delivery {
+    color: #666;
+    font-size: 0.95rem;
+    margin: 0 0 15px 0;
+    font-style: italic;
+}
+
+.existing-evidence-delivery {
+    background: #f0f8ff;
+    padding: 15px;
+    border-radius: var(--border-radius);
+    margin-bottom: 15px;
+    border: 1px solid #90caf9;
+}
+
+.existing-evidence-delivery h6 {
+    color: #1565c0;
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+}
+
+.evidence-item-delivery {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: white;
+    border-radius: var(--border-radius);
+    margin-bottom: 10px;
+    border: 1px solid #e3f2fd;
+    transition: all 0.3s ease;
+}
+
+.evidence-item-delivery:hover {
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+    transform: translateY(-2px);
+}
+
+.evidence-item-delivery.completed {
+    background-color: #e8f5e9;
+    border-color: #4caf50;
+}
+
+.evidence-item-delivery .evidence-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.evidence-item-delivery .evidence-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.evidence-item-delivery .evidence-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.evidence-item-delivery .evidence-description {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.evidence-item-delivery .evidence-date {
+    color: #999;
+    font-size: 0.8rem;
+}
+
+.btn-view-evidence-delivery {
+    padding: 8px;
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: white;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.btn-view-evidence-delivery:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+.btn-view-evidence-delivery img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+}
+
+.no-evidence-delivery {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.no-evidence-delivery p {
+    color: #856404;
+    margin: 0;
+    font-weight: 500;
+}
+
+.upload-evidence-delivery {
+    background: #f8f9fa;
+    border: 2px dashed #90caf9;
+    border-radius: var(--border-radius);
+    padding: 20px;
+}
+
+.upload-evidence-delivery h6 {
+    color: #1976d2;
+    margin: 0 0 15px 0;
+    font-size: 1rem;
+}
+
+.evidence-form-delivery {
+    display: grid;
+    gap: 15px;
+}
+
+.evidence-form-delivery .form-group {
+    margin-bottom: 0;
+}
+
+.evidence-form-delivery label {
+    display: block;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 0.95rem;
+}
+
+.evidence-form-delivery input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    background: white;
+    font-family: inherit;
+}
+
+.evidence-form-delivery input[type="file"]:focus {
+    border-color: #2196f3;
+    outline: none;
+}
+
+.evidence-form-delivery textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    font-family: inherit;
+    resize: vertical;
+}
+
+.evidence-form-delivery textarea:focus {
+    border-color: #2196f3;
+    outline: none;
+}
+
+.btn-upload-evidence-delivery {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+.btn-upload-evidence-delivery:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+}
+
+.btn-upload-evidence-delivery img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+.confirmed-delivery-evidence {
+    background: #f0f8ff;
+    padding: 20px;
+    border-radius: var(--border-radius);
+    margin-top: 20px;
+    border: 2px solid #90caf9;
+}
+
+.confirmed-delivery-evidence h6 {
+    color: #1565c0;
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+}
+
+/* Responsive para evidencia de entrega */
+@media (max-width: 768px) {
+    .delivery-evidence-section {
+        padding: 15px;
+    }
+
+    .evidence-item-delivery {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .btn-view-evidence-delivery {
+        width: 100%;
     }
 }
 

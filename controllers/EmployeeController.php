@@ -950,7 +950,7 @@ public function uploadPhaseEvidence() {
     }
 
     // Validar que la fase sea válida
-    $validPhases = ['designing', 'manufacturing', 'finished'];
+    $validPhases = ['designing', 'manufacturing', 'finished', 'shipped'];
     if (!in_array($phase, $validPhases)) {
         setWarningMessage('Fase no válida.');
         redirect('index.php?controller=employee&action=viewOrder&id=' . $orderId);
